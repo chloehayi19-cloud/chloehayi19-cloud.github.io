@@ -98,6 +98,36 @@ fetch('./index.html?t=' + Date.now())
     for (var q = 0; q < 40 * 60 && g.status === 'playing'; q++) GC.stepRobberMode(g, 1 / 60, {});
     ok('K crewmates loot on their own', g.stolen >= 1 || g.caught >= 1, { stolen: g.stolen, caughtMates: g.caught, status: g.status });
 
+    // L. cop mode: the catch input flag from the joypad/keyboard path
+    var g4 = GC.createGame();
+    g4.robbers[0].x = g4.player.x + 30; g4.robbers[0].y = g4.player.y;
+    GC.step(g4, 1 / 60, { mx: 0, my: 0, catch: true });
+    ok('L catch input flag takes a robber', g4.caught === 1, { caught: g4.caught });
+
+    // M. can a simple scripted player loot 5/5 with live cops? (6 tries)
+    function bot() {
+      var g = GC.createRobberGame();
+      for (var i = 0; i < 60 * 60 && g.status === 'playing'; i++) {
+        var p = g.player, best = null, bd = 1e9, gem, d;
+        for (var k = 0; k < g.gems.length; k++) {
+          gem = g.gems[k];
+          if (gem.taken) continue;
+          d = Math.hypot(gem.x - p.x, gem.y - p.y);
+          if (d < bd) { bd = d; best = gem; }
+        }
+        var mx = 0, my = 0, hold = false;
+        if (best) {
+          if (bd < 36) { hold = true; } else { mx = (best.x - p.x) / bd; my = (best.y - p.y) / bd; }
+        }
+        GC.stepRobberMode(g, 1 / 60, { mx: mx, my: my, hold: hold });
+      }
+      return { st: g.status, taken: g.stolen, left: Math.round(g.timeLeft) };
+    }
+    var trials = [];
+    for (var q2 = 0; q2 < 6; q2++) trials.push(bot());
+    var wins = trials.filter(function (t) { return t.st === 'robbers'; }).length;
+    ok('M scripted player can win the robber round (' + wins + '/6)', wins >= 2, trials);
+
     say('DONE');
   })
   .catch(function (e) { say('ERROR ' + (e && e.message)); });
