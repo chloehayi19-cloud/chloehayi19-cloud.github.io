@@ -951,7 +951,7 @@ var GameCore = (function () {
     copRadius: 15,
     copSpeed: 92,
     copChase: 132,
-    copLightRange: 340,
+    copLightRange: 310,
     copLightHalfAngle: 0.42,
     copAmbient: 78,
     copCatchRange: 28,
@@ -965,8 +965,8 @@ var GameCore = (function () {
   };
 
   var COP_STARTS = [
-    { x: 300, y: 220 },
-    { x: 1290, y: 930 }
+    { x: 120, y: 120 },
+    { x: 1380, y: 960 }
   ];
 
   var PATROL_POINTS = [
@@ -999,6 +999,7 @@ var GameCore = (function () {
       phase: Math.random() * TAU,
       chaseT: 0,
       seeT: 0,
+      waitT: 1.8 + i * 0.6,
       target: null,
       lastSeen: null,
       alert: 0
@@ -1102,6 +1103,12 @@ var GameCore = (function () {
 
   function updateCop(g, c, dt) {
     c.walk += dt;
+    if (c.waitT > 0) {
+      // vài giây đầu cảnh sát đứng quét đèn tại chỗ
+      c.waitT -= dt;
+      c.facing = c.dir + Math.sin(g.t * 1.25 + c.phase) * 0.95;
+      return;
+    }
     var seen = copSpot(g, c);
     if (seen) {
       // cảnh sát cần một nhịp mới nhận ra — người chơi có 0.3s để né
