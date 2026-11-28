@@ -980,7 +980,7 @@ var GameCore = (function () {
     return Math.sqrt(dx * dx + dy * dy);
   }
 
-  // cảnh sát AI: đi tuần, quét đèn, đuổi theo tên trộm lọt vào đèn
+  // AI cop: patrols, sweeps the light and chases any robber it catches in it
   function makeCop(i) {
     var s = nearestFreePoint(COP_STARTS[i].x, COP_STARTS[i].y, CFG_R.copRadius + 6) || COP_STARTS[i];
     return {
@@ -1070,7 +1070,7 @@ var GameCore = (function () {
     return g;
   }
 
-  // đèn pin của cảnh sát có chiếu trúng điểm (x,y) không
+  // does this cop's flashlight land on (x, y)
   function copLightHits(c, x, y, d) {
     if (d > CFG_R.copLightRange) return false;
     var ang = Math.atan2(y - c.y, x - c.x);
@@ -1082,7 +1082,7 @@ var GameCore = (function () {
     if (!r || r.caught) return false;
     var d = distXY(r.x, r.y, c.x, c.y);
     if (r === g.player && r.hidden) {
-      // đang trốn: cảnh sát đi ngang qua không thấy, chỉ lộ khi đèn rọi trúng chỗ trốn
+      // hidden: a cop walking past does not see you, only a light landing on the spot
       return d < CFG_R.hiddenDiscover && copLightHits(c, r.x, r.y, d);
     }
     if (d < CFG_R.copAmbient) return hasLOS(c.x, c.y, r.x, r.y);
@@ -1104,14 +1104,14 @@ var GameCore = (function () {
   function updateCop(g, c, dt) {
     c.walk += dt;
     if (c.waitT > 0) {
-      // vài giây đầu cảnh sát đứng quét đèn tại chỗ
+      // the first couple of seconds a cop just stands and sweeps
       c.waitT -= dt;
       c.facing = c.dir + Math.sin(g.t * 1.25 + c.phase) * 0.95;
       return;
     }
     var seen = copSpot(g, c);
     if (seen) {
-      // cảnh sát cần một nhịp mới nhận ra — người chơi có 0.3s để né
+      // a cop needs a beat to react — that is the player's window to slip away
       if (c.seeT === 0 && c.state !== 'chase') g.events.push({ type: 'spotted', x: seen.x, y: seen.y });
       c.seeT += dt;
     } else {
@@ -1164,7 +1164,7 @@ var GameCore = (function () {
 
     var mvx = c.x - px, mvy = c.y - py;
     if (Math.abs(mvx) + Math.abs(mvy) > 0.01) c.dir = Math.atan2(mvy, mvx);
-    // quét đèn qua lại khi đi tuần, chĩa thẳng khi đuổi
+    // sweeps side to side on patrol, points straight while chasing
     c.facing = c.state === 'chase' ? c.dir : c.dir + Math.sin(g.t * 1.25 + c.phase) * 0.95;
   }
 
@@ -1189,7 +1189,7 @@ var GameCore = (function () {
     return false;
   }
 
-  // điểm trốn gần người chơi (trong hoặc sát mép)
+  // the hiding spot the player is in or right next to
   function hideSpotNear(g, e) {
     var best = null, bd = Infinity;
     for (var i = 0; i < HIDING.length; i++) {
@@ -1250,7 +1250,7 @@ var GameCore = (function () {
 
     if (pl.hidden) {
       pl.moving = false;
-      if (mag > 0.55) unhide(g);          // đẩy cần gạt mạnh = chui ra
+      if (mag > 0.55) unhide(g);          // a firm push on the stick climbs out
     }
     if (!pl.hidden && mag > 0.08) {
       var spd = CFG.playerSpeed * Math.min(1, mag) * 0.94;
@@ -1271,7 +1271,7 @@ var GameCore = (function () {
       else if (pl.nearSpot) hideIn(g, pl.nearSpot);
     }
 
-    // trộm kim cương: giữ nút hành động khi đứng cạnh viên kim cương
+    // stealing: hold the action button while standing at a diamond
     if (!pl.hidden && input.hold && pl.nearGem) {
       pl.stealT += dt;
       if (pl.stealT >= CFG.stealTime) {
@@ -1289,7 +1289,7 @@ var GameCore = (function () {
       pl.stealT = Math.max(0, pl.stealT - dt * decay);
     }
 
-    // đồng đội AI
+    // AI crewmates
     for (var i = 0; i < g.mates.length; i++) {
       var m = g.mates[i];
       if (m.caught) continue;
@@ -1299,10 +1299,10 @@ var GameCore = (function () {
       robberThink(g, m, dt, mateScared(g, m), th ? th.d : 9999);
     }
 
-    // cảnh sát AI
+    // AI cops
     for (var j = 0; j < g.cops.length; j++) updateCop(g, g.cops[j], dt);
 
-    // bị bắt (đang trốn thì cảnh sát phải rọi đèn trúng mới thấy — xem copSees)
+    // busted (while hidden a cop has to land the light on you first — see copSees)
     for (var b = 0; b < g.cops.length; b++) {
       var cb = g.cops[b];
       if (!pl.hidden && distXY(cb.x, cb.y, pl.x, pl.y) <= CFG_R.copCatchRange) {
@@ -2407,7 +2407,7 @@ var GameCore = (function () {
     fctx.scale(zoom, zoom);
     fctx.globalCompositeOperation = 'destination-out';
 
-    // vùng nhìn rõ quanh mình (bị tường chắn)
+    // the wide circle the robber can see, blocked by walls
     var R = C.CFG_R.playerVision;
     var poly = visionPolygon(p, R);
     var grad = fctx.createRadialGradient(p.x, p.y, 18, p.x, p.y, R);
@@ -2422,7 +2422,7 @@ var GameCore = (function () {
     fctx.fillStyle = grad;
     fctx.fill();
 
-    // vệt đèn pin của cảnh sát AI — thấy được từ xa
+    // the AI cops' flashlight beams — visible from far away
     for (var c = 0; c < g.cops.length; c++) {
       var cop = g.cops[c];
       var pts = copBeamPts(cop);
@@ -2482,7 +2482,7 @@ var GameCore = (function () {
     var g = game, i, sx, sy, d;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-    // kim cương lấp lánh trong bóng tối để biết đường tìm
+    // diamonds glint through the dark so you know where to look
     for (i = 0; i < g.gems.length; i++) {
       var gem = g.gems[i];
       if (gem.taken) continue;
@@ -2502,7 +2502,7 @@ var GameCore = (function () {
       ctx.restore();
     }
 
-    // mũi tên chỉ viên kim cương gần nhất khi nó ở ngoài màn hình
+    // arrow to the nearest diamond when it is off screen
     var best = null, bd = Infinity;
     for (i = 0; i < g.gems.length; i++) {
       if (g.gems[i].taken) continue;
@@ -2534,7 +2534,7 @@ var GameCore = (function () {
       }
     }
 
-    // dấu hiệu đang trốn
+    // hidden marker
     if (g.player.hidden) {
       sx = (g.player.x - cam.x) * zoom;
       sy = (g.player.y - cam.y) * zoom;
@@ -2547,7 +2547,7 @@ var GameCore = (function () {
       ctx.restore();
     }
 
-    // cảnh sát đang đuổi
+    // a cop in chase
     for (i = 0; i < g.cops.length; i++) {
       var c = g.cops[i];
       if (c.state !== 'chase') continue;
@@ -2615,7 +2615,7 @@ var GameCore = (function () {
     drawGhostWalls(cam, shakeX, shakeY);
     drawRobberExtras(cam);
 
-    // cảnh báo đỏ khi bị đèn pin bắt gặp
+    // red warning when a flashlight catches you
     if (g.spotted > 0) {
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       var a = Math.min(1, g.spotted) * 0.18;
@@ -2626,7 +2626,7 @@ var GameCore = (function () {
       ctx.fillRect(0, 0, viewW, viewH);
     }
 
-    // chữ nổi (toạ độ thế giới)
+    // floating text (world coordinates)
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.save();
     ctx.translate(-cam.x * zoom, -cam.y * zoom);
@@ -2634,7 +2634,7 @@ var GameCore = (function () {
     drawFloats(dt || 0.016);
     ctx.restore();
 
-    // viền tối
+    // vignette
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     var vig = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.42, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.75);
     vig.addColorStop(0, 'rgba(0,0,0,0)');
