@@ -18,12 +18,12 @@ Pick a side on the start screen.
 
 ### 🥷 Play as Robber
 
-- You are a **robber** with **2 AI crewmates**, up against **2 AI cops** patrolling with real sweeping flashlight beams.
+- You are a **robber** with **2 AI crewmates**, up against **2 AI cops** patrolling with real sweeping flashlight beams. You get **75 seconds**; the cops can see roughly as far as you can, so watch their beams.
 - You see a wide circle around yourself in the dark (walls block the view) and you can **see the cops' light beams from far away** — use them to dodge.
 - The button in the bottom-right does whatever fits the spot you are standing in:
   - **🥷 Hide** near a locker, crate or bush, then **👁️ Unhide** to come back out. While you are hidden a cop passing by cannot see you — unless the light lands right on your hiding spot.
   - **💎 Steal** next to a diamond: hold the button and the ring fills up. Let go or get lit and the progress slips away.
-- Steal all **5/5** diamonds → **Robbers win**. Get caught by a cop → **Busted! Cops win.**
+- Steal all **5/5** diamonds before the **75-second** clock runs out → **Robbers win**. Get caught by a cop, or still be short when time is up → **Cops win**.
 
 ## Controls
 
