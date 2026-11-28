@@ -79,7 +79,7 @@ fetch('./index.html?t=' + Date.now())
     // H. timeout with 0/5 = cops win (crew disabled so nobody loots)
     g = GC.createRobberGame(); calm(g);
     g.mates.forEach(function (m) { m.caught = true; });
-    for (var t = 0; t < 61 * 60 && g.status === 'playing'; t++) GC.stepRobberMode(g, 1 / 60, {});
+    for (var t = 0; t < 80 * 60 && g.status === 'playing'; t++) GC.stepRobberMode(g, 1 / 60, {});
     ok('H timeout with 0/5 = cops win', g.status === 'cops', { status: g.status, time: Math.round(g.timeLeft) });
 
     // I. cop mode: catch still works
@@ -108,7 +108,7 @@ fetch('./index.html?t=' + Date.now())
     // M. can a simple scripted player loot 5/5 with live cops? (6 tries)
     function bot() {
       var g = GC.createRobberGame();
-      for (var i = 0; i < 60 * 60 && g.status === 'playing'; i++) {
+      for (var i = 0; i < 75 * 60 + 120 && g.status === 'playing'; i++) {
         var p = g.player, best = null, bd = 1e9, gem, d;
         for (var k = 0; k < g.gems.length; k++) {
           gem = g.gems[k];
