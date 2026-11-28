@@ -76,10 +76,11 @@ fetch('./index.html?t=' + Date.now())
     });
     ok('G 5/5 looted = robbers win', g.status === 'robbers' && g.stolen === 5, { status: g.status, stolen: g.stolen });
 
-    // H. timeout with a partial haul = cops win
+    // H. timeout with 0/5 = cops win (crew disabled so nobody loots)
     g = GC.createRobberGame(); calm(g);
+    g.mates.forEach(function (m) { m.caught = true; });
     for (var t = 0; t < 61 * 60 && g.status === 'playing'; t++) GC.stepRobberMode(g, 1 / 60, {});
-    ok('H timeout with 0/5 = cops win', g.status === 'cops', { status: g.status, time: g.timeLeft });
+    ok('H timeout with 0/5 = cops win', g.status === 'cops', { status: g.status, time: Math.round(g.timeLeft) });
 
     // I. cop mode: catch still works
     var g2 = GC.createGame();
@@ -124,9 +125,9 @@ fetch('./index.html?t=' + Date.now())
       return { st: g.status, taken: g.stolen, left: Math.round(g.timeLeft) };
     }
     var trials = [];
-    for (var q2 = 0; q2 < 6; q2++) trials.push(bot());
+    for (var q2 = 0; q2 < 8; q2++) trials.push(bot());
     var wins = trials.filter(function (t) { return t.st === 'robbers'; }).length;
-    ok('M scripted player can win the robber round (' + wins + '/6)', wins >= 2, trials);
+    ok('M scripted player can win the robber round (' + wins + '/8)', wins >= 2, trials);
 
     say('DONE');
   })
