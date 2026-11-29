@@ -6380,6 +6380,52 @@ var GameCore = (function () {
     UI().onlineReset();
     NM.Net.conns = {};
 
+    /* ---------- 16b. cash stolen online, by the host and by the guest ---------- */
+    c.setMap('bank');
+    var bankRoom = [
+      { slot: 0, side: 'robber', name: 'Host', peerId: 'pa' },
+      { slot: 1, side: 'cop', name: 'P2', peerId: 'pb' }
+    ];
+    var hb = c.createOnlineGame(bankRoom);
+    c.bindMySlot(hb, 0);
+    var hostRob = hb.robbers[0];
+    var hostCash = 0;
+    for (i = 0; i < 5; i++) {
+      hostRob.x = hb.gems[i].x + 6;
+      hostRob.y = hb.gems[i].y;
+      hostRob.hidden = false;
+      var oneB = {};
+      oneB[0] = { mx: 0, my: 0, act: 1, hold: 0 };
+      c.stepOnline(hb, 0.02, oneB);
+      oneB[0] = { mx: 0, my: 0, act: 0, hold: 0 };
+      for (var sb = 0; sb < 40 && !hb.gems[i].taken; sb++) c.stepOnline(hb, 0.05, oneB);
+      if (hb.gems[i].taken) hostCash++;
+    }
+    ok('the host robber takes all 5 cash bundles on the bank', hostCash === 5 && hb.status === 'robbers',
+      hostCash + '/5 ' + hb.status);
+
+    var guestRoom = [
+      { slot: 0, side: 'cop', name: 'Host', peerId: 'pa' },
+      { slot: 1, side: 'robber', name: 'Guest', peerId: 'pb' }
+    ];
+    var gb2 = c.createOnlineGame(guestRoom);
+    c.bindMySlot(gb2, 1);
+    var guestRob = gb2.robbers[0];
+    var guestCash = 0;
+    for (i = 0; i < 5; i++) {
+      guestRob.x = gb2.gems[i].x + 6;
+      guestRob.y = gb2.gems[i].y;
+      guestRob.hidden = false;
+      var inB = {};
+      inB[1] = { mx: 0, my: 0, act: 1, hold: 0 };
+      c.stepOnline(gb2, 0.02, inB);
+      inB[1] = { mx: 0, my: 0, act: 0, hold: 0 };
+      for (var sg = 0; sg < 40 && !gb2.gems[i].taken; sg++) c.stepOnline(gb2, 0.05, inB);
+      if (gb2.gems[i].taken) guestCash++;
+    }
+    ok('the guest robber takes all 5 cash bundles on the bank', guestCash === 5, guestCash + '/5');
+    c.setMap('mansion');
+
     /* ---------- 17. the Speaker and Mic pills on a 390 x 844 iPhone screen ---------- */
     var frame = document.createElement('iframe');
     frame.setAttribute('title', 'iPhone 390x844');
