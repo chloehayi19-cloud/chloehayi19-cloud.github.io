@@ -539,7 +539,12 @@ window.addEventListener('unhandledrejection', function (e) {
 <div id="ov">
   <div class="card" id="card">
     <h1>🚔 Cops <span class="vs">vs</span> Robbers</h1>
-    <p class="sub">Furnished villa heist · 5 diamonds · solo or up to 10 players</p>
+    <p class="sub">🏰 Mansion heist · 5 diamonds · solo or up to 10 players</p>
+    <div class="mapLabel">🗺 Pick a map</div>
+    <div class="mapChips" id="mapChipsStart">
+      <button class="mapChip on" data-map="mansion"><b>🏰</b><span>Mansion</span><i>💎 5 diamonds</i></button>
+      <button class="mapChip" data-map="bank"><b>🏦</b><span>Bank</span><i>💵 5 cash bundles</i></button>
+    </div>
     <div class="modeBox">
       <div class="modeTitle">👤 Solo vs AI</div>
       <button class="big sm" id="btnCop">👮 Play as Cop</button>
@@ -549,7 +554,7 @@ window.addEventListener('unhandledrejection', function (e) {
       <div class="modeTitle">🌐 Online · 2–10 players <span class="tag">Voice · No AI</span></div>
       <button class="big sm green" id="btnCreate">🏠 Create Room</button>
       <button class="big sm ghost" id="btnJoin">🔗 Join Room</button>
-      <p class="note">One code, up to 10 phones. Real players only — no AI in a room; the sides are drawn at random.</p>
+      <p class="note">One code, up to 10 phones. Real players only — no AI in a room; the host picks the map and the sides are drawn at random.</p>
     </div>
     <p class="kbd">👮 <b>Cop:</b> sweep the light, get close, hit <b>Catch!</b> — catch every robber or run the clock out.<br>
     🥷 <b>Robber:</b> loot 5 diamonds before the clock runs out, <b>Hide</b> in wardrobes, under tables, behind plants.<br>
@@ -3853,6 +3858,8 @@ var GameCore = (function () {
   function setActionUi() {
     var g = game;
     if (!g || !(g.mode === 'robber' || (g.mode === 'online' && g.mySide === 'robber'))) {
+      var tipOff = document.getElementById('stealTip');
+      if (tipOff) tipOff.classList.add('hide');
       if (lastActKey !== 'cop') {
         btnCatch.innerHTML = '<span class="ico">🔦</span><span>Catch!</span>';
         btnCatch.setAttribute('aria-label', 'Catch a robber');
