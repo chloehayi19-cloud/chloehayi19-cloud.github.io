@@ -1972,10 +1972,13 @@ var GameCore = (function () {
       if (d > 1.5) e.walk += 0.05;
       e.moving = d > 0.8;
     } else {
-      var moved = Math.abs(nx - e.x) + Math.abs(ny - e.y);
-      e.x = nx; e.y = ny;
-      if (moved > 0.8) { e.walk += 0.05; e.moving = true; }
-      else e.moving = movingIdx >= 0 ? !!a[movingIdx] : false;
+      // the guest glides toward the host's position instead of jumping to it
+      if (e.tx === undefined || Math.abs(nx - e.x) + Math.abs(ny - e.y) > 90) {
+        e.x = nx; e.y = ny;
+      }
+      e.tx = nx;
+      e.ty = ny;
+      e.moving = movingIdx >= 0 ? !!a[movingIdx] : true;
     }
     e.facing = a[2] / 100;
     var nm = ST_NAME[a[3]] || e.state;
@@ -2009,6 +2012,23 @@ var GameCore = (function () {
       g.reason = s.rs || '';
     }
     return g;
+  }
+
+  // every frame on the guest: close the gap to the last snapshot position
+  function smoothRemote(g, dt) {
+    var list = g.cops.concat(g.robbers);
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (!e || (e.human && e.owner === 'guest')) continue;
+      if (e.tx === undefined) continue;
+      var dx = e.tx - e.x, dy = e.ty - e.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 0.2) { e.x = e.tx; e.y = e.ty; continue; }
+      var k = Math.min(1, dt * 13);
+      e.x += dx * k;
+      e.y += dy * k;
+      if (d > 1.2) e.walk += dt;
+    }
   }
 
   // the guest moves its own character right away and is corrected by the host
@@ -2083,6 +2103,7 @@ var GameCore = (function () {
     encodeState: encodeState,
     applyState: applyState,
     predictLocal: predictLocal,
+    smoothRemote: smoothRemote,
     tryCatchAt: tryCatchAt,
     nearestCatchableFor: nearestCatchableFor,
     allCops: allCops,
@@ -4105,6 +4126,7 @@ var GameCore = (function () {
       }
     } else {
       C.predictLocal(game, dt, { mx: input.mx, my: input.my });
+      C.smoothRemote(game, dt);
       if (catchQueued) game.catchFlash = 0.3;
       online.inT += dt;
       if (online.inT >= 0.04) {
@@ -4509,14 +4531,16 @@ var GameCore = (function () {
     }
 
     /* ---------- 7. hide and get flushed out ---------- */
+    function ins(ent, obj) { return ent.owner === 'host' ? [obj, {}] : [{}, obj]; }
     g = c.createOnlineGame('cop');
     c.bindSides(g, 'host');
     g.cops = [];
     var hr = g.robbers.filter(function (o) { return o.human; })[0];
     var spot = c.HIDING[0];
     hr.x = spot.x + spot.w / 2; hr.y = spot.y + spot.h / 2;
-    c.stepOnline(g, 0.05, { act: 1 }, {});
-    ok('the action button hides a robber in the wardrobe', hr.hidden === true);
+    var pair = ins(hr, { act: 1 });
+    c.stepOnline(g, 0.05, pair[0], pair[1]);
+    ok('the action button hides a robber in the wardrobe', hr.hidden === true, 'owner=' + hr.owner);
     ok('a hidden robber is not catchable at a distance', c.nearestCatchableFor(g, { x: hr.x + 40, y: hr.y }, 54) === null);
 
     /* ---------- 8. looting a diamond ---------- */
@@ -4524,10 +4548,12 @@ var GameCore = (function () {
     c.bindSides(g, 'host');
     g.cops = [];
     hr = g.robbers.filter(function (o) { return o.human; })[0];
+    for (i = 1; i < g.robbers.length; i++) g.robbers[i].caught = true;
     for (i = 0; i < g.gems.length; i++) g.gems[i].taken = false;
     g.stolen = 0;
     hr.x = g.gems[0].x; hr.y = g.gems[0].y;
-    for (i = 0; i < 90; i++) c.stepOnline(g, 0.05, { hold: 1 }, {});
+    pair = ins(hr, { hold: 1 });
+    for (i = 0; i < 90; i++) c.stepOnline(g, 0.05, pair[0], pair[1]);
     ok('holding the button at a diamond loots it', g.stolen >= 1 && g.gems[0].taken, 'stolen=' + g.stolen);
     ok('looting fires an event for the other phone', g.events.length > 0);
 
@@ -4543,16 +4569,19 @@ var GameCore = (function () {
     c.bindSides(h, 'host');
     var gu = c.createOnlineGame('cop');
     c.bindSides(gu, 'guest');
-    var worstAI = 0;
+    var worstAI = 0, worstTarget = 0;
     for (i = 0; i < 400; i++) {
       c.stepOnline(h, 0.05, { mx: 0.3, my: 0.5 }, { mx: -0.4, my: 0 });
       if (i % 2 === 0) c.applyState(gu, c.encodeState(h), 'guest');
+      c.smoothRemote(gu, 0.05);
       for (j = 0; j < h.robbers.length; j++) {
         if (h.robbers[j].human) continue;
+        worstTarget = Math.max(worstTarget, Math.abs(h.robbers[j].x - gu.robbers[j].tx), Math.abs(h.robbers[j].y - gu.robbers[j].ty));
         worstAI = Math.max(worstAI, Math.abs(h.robbers[j].x - gu.robbers[j].x), Math.abs(h.robbers[j].y - gu.robbers[j].y));
       }
     }
-    ok('the guest copy follows the host for 20 seconds (<=2 units)', worstAI <= 2, 'worst=' + worstAI.toFixed(2));
+    ok('the guest copy lands exactly where the host puts every AI', worstTarget <= 1.5, 'worst target gap=' + worstTarget.toFixed(2));
+    ok('the guest draws them within one snapshot of the host (<=12 units)', worstAI <= 12, 'worst=' + worstAI.toFixed(2));
     ok('the host copy runs 20 seconds without an exception', true);
 
     /* ---------- 11. a caught human robber ends the round ---------- */
