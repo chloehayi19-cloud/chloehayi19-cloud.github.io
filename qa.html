@@ -2238,7 +2238,7 @@ var GameCore = (function () {
   /* ---------------- drawing: the villa ---------------- */
 
   function drawFloor(cam) {
-    ctx.fillStyle = '#161c26';
+    ctx.fillStyle = '#1b2130';
     ctx.fillRect(cam.x - 60, cam.y - 60, cam.w + 120, cam.h + 120);
 
     for (var i = 0; i < C.ROOMS.length; i++) {
@@ -2251,11 +2251,11 @@ var GameCore = (function () {
       ctx.clip();
 
       if (rm.floor === 'wood') {
-        ctx.fillStyle = '#6d5439';
+        ctx.fillStyle = '#7d6244';
         ctx.fillRect(rm.x, rm.y, rm.w, rm.h);
         var ph = 44, row = 0;
         for (var y = rm.y; y < rm.y + rm.h; y += ph, row++) {
-          ctx.fillStyle = (row % 2) ? '#74593e' : '#6a5038';
+          ctx.fillStyle = (row % 2) ? '#86694b' : '#7b6044';
           ctx.fillRect(rm.x, y, rm.w, ph);
           ctx.fillStyle = 'rgba(40,26,15,0.42)';
           ctx.fillRect(rm.x, y, rm.w, 1.6);
@@ -2267,20 +2267,20 @@ var GameCore = (function () {
         ctx.fillStyle = 'rgba(255,214,160,0.07)';
         ctx.fillRect(rm.x, rm.y, rm.w, rm.h);
       } else if (rm.floor === 'tile') {
-        ctx.fillStyle = '#4f5d68';
+        ctx.fillStyle = '#5b6b77';
         ctx.fillRect(rm.x, rm.y, rm.w, rm.h);
         var ts = 52, tr = 0;
         for (var ty = rm.y; ty < rm.y + rm.h; ty += ts, tr++) {
           var tc = 0;
           for (var tx = rm.x; tx < rm.x + rm.w; tx += ts, tc++) {
-            ctx.fillStyle = ((tr + tc) % 2 === 0) ? '#586771' : '#505d67';
+            ctx.fillStyle = ((tr + tc) % 2 === 0) ? '#65757f' : '#5c6b75';
             ctx.fillRect(tx + 1.5, ty + 1.5, ts - 3, ts - 3);
           }
         }
         ctx.fillStyle = 'rgba(210,235,255,0.035)';
         ctx.fillRect(rm.x, rm.y, rm.w, rm.h);
       } else {
-        ctx.fillStyle = '#4a4552';
+        ctx.fillStyle = '#565062';
         ctx.fillRect(rm.x, rm.y, rm.w, rm.h);
         ctx.strokeStyle = 'rgba(28,24,34,0.5)';
         ctx.lineWidth = 1.6;
@@ -2294,6 +2294,9 @@ var GameCore = (function () {
       }
       ctx.restore();
     }
+    // a cool moonlight cast over the whole floor
+    ctx.fillStyle = 'rgba(64,104,180,0.055)';
+    ctx.fillRect(cam.x - 60, cam.y - 60, cam.w + 120, cam.h + 120);
   }
 
   function drawRugs() {
