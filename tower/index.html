@@ -2329,8 +2329,8 @@ function buildTowerCards(){
     b.className = 'tCard' + (t.id === selTower.id ? ' sel' : '');
     b.setAttribute('data-tower', t.id);
     var th = THEMES[t.theme];
-    b.style.background = 'linear-gradient(160deg, rgba(8,14,36,.40), rgba(8,14,36,.64)), ' +
-      'linear-gradient(160deg,' + th.sky[0] + ' 0%,' + th.sky[1] + ' 58%,' + th.sky[3] + ' 100%)';
+    b.style.background = 'linear-gradient(180deg, rgba(8,14,36,.08) 0%, rgba(8,14,36,.26) 44%, rgba(8,14,36,.74) 100%), ' +
+      'linear-gradient(160deg,' + th.sky[1] + ' 0%,' + th.sky[0] + ' 48%,' + th.sky[3] + ' 100%)';
     var rec = recText(t.id);
     b.innerHTML =
       '<span class="tEm">' + t.em + '</span>' +
