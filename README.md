@@ -1,41 +1,51 @@
 # Cops vs Robbers — Playable Demo
 
-A single-file HTML5 game (`index.html`) that runs straight in Safari on iPhone — nothing to install, and no network needed once the page has loaded.
+A single-file HTML5 game (`index.html`) that runs straight in Safari on iPhone — nothing to install. It plays offline once loaded; only the online room needs a connection.
 
 **Play:** https://chloehayi19-cloud.github.io/
 
-## Two ways to play
+## The house
 
-Pick a side on the start screen.
+Five rooms around a wide hallway: **bedroom** (bed, wardrobe, dresser), **bathroom** (tub, sink, linen closet), **living room** (L-sofa, coffee table, TV, bookshelf), **kitchen** (island, fridge, counters, dining table), **storage** (shelves, workbench, boxes) and the **dining room** (big table, sideboard). Walls and the big furniture block both movement and flashlight beams, so the rooms work as cover.
 
-### 👮 Play as Cop
+Hiding spots are part of the furniture: step into a **wardrobe**, **under a table or the workbench**, **behind a large plant**, into a **dark corner** or a **box**, and you are hidden there.
+
+## Three ways to play
+
+### 👮 Solo: Play as Cop
 
 - You are the **Cop**, alone against 3 computer-controlled robbers.
-- Sweep your **flashlight** around the map to find 3 robbers sneaking off with **5 diamonds** 💎. Walls block the light, so you have to walk around them to see.
-- Get **right up close** to a robber and press **Catch!** to take them in.
-- The moment a robber sees your light they **bolt for the nearest locker, crate or bush**. Shine into the hiding spot to flush them out.
+- Sweep your **flashlight** to find 3 robbers sneaking off with **5 diamonds** 💎. Walls and furniture block the light.
+- Get **right up close** and press **Catch!** to take one in.
+- The moment a robber sees your light they **bolt for the nearest hiding spot**. Shine into it to flush them out.
 - Catch all **3/3**, or keep them from stealing all 5 before **60 seconds** run out → Cops win.
 
-### 🥷 Play as Robber
+### 🥷 Solo: Play as Robber
 
-- You are a **robber** with **2 AI crewmates**, up against **2 AI cops** patrolling with real sweeping flashlight beams. You get **75 seconds**; the cops can see roughly as far as you can, so watch their beams.
-- You see a wide circle around yourself in the dark (walls block the view) and you can **see the cops' light beams from far away** — use them to dodge.
-- The button in the bottom-right does whatever fits the spot you are standing in:
-  - **🥷 Hide** near a locker, crate or bush, then **👁️ Unhide** to come back out. While you are hidden a cop passing by cannot see you — unless the light lands right on your hiding spot.
-  - **💎 Steal** next to a diamond: hold the button and the ring fills up. Let go or get lit and the progress slips away.
-- Steal all **5/5** diamonds before the **75-second** clock runs out → **Robbers win**. Get caught by a cop, or still be short when time is up → **Cops win**.
+- You are a **robber** with **2 AI crewmates**, against **2 AI cops** patrolling with sweeping beams. You get **75 seconds**.
+- You see a wide circle around yourself in the dark, and you can **see the cops' beams from far away**.
+- The bottom-right button does whatever fits where you stand: **🥷 Hide** / **👁️ Unhide** / **💎 Steal** (hold to fill the ring).
+- Steal all **5/5** → **Robbers win**. Caught, or short when time is up → **Cops win**.
+
+### 🌐 Online: 2 players, with voice chat
+
+- **🏠 Create Room** on one phone, then type the **4-digit code** into **🔗 Join Room** on the other. (The room is `cvr-yuna-<code>` on PeerJS; both phones need internet for this part.)
+- The sides are **drawn at random** when the second phone joins — one of you is the **Cop** (with an AI partner), the other is the **Robber** (with two AI crewmates). A big banner tells each of you your side.
+- The phone that created the room runs the match and sends snapshots 20 times a second; the other phone sends its stick and button presses back, so both screens stay in step.
+- **🎙️ Mic** and **🔊** sit at the top-right during a match. Press the mic to talk (the browser asks for permission); the speaker button mutes your friend. If the mic is refused or missing, the game simply keeps going with a small "Mic unavailable" note.
+- At the end **🎲 Play Again (Random Sides)** starts a fresh round and draws the sides again.
 
 ## Controls
 
-- **Desktop:** arrow keys / WASD to move, **Space** for the action button (catch / hide / steal).
-- **Phone:** drag the **round stick** in the bottom-left corner to move in any direction (360°), and tap the action button in the bottom-right. Left thumb on the stick and right thumb on the button work at the same time.
+- **Desktop:** arrow keys / WASD to move, **Space** for the action button.
+- **Phone:** drag the **round stick** bottom-left to move in any direction, tap the action button bottom-right.
+
+Dev switch: add `?fog=0` to the URL to see the whole villa without the darkness (handy for screenshots).
 
 ---
 
 ### Tiếng Việt (tóm tắt)
 
-Màn hình mở đầu cho chọn phe. **👮 Làm Cảnh sát:** rọi đèn pin tìm 3 tên trộm đang lén lấy 5 viên kim cương 💎, đứng thật gần rồi bấm **Catch!** — bắt đủ 3/3 hoặc hết 60 giây mà trộm chưa đủ 5 viên thì Cảnh sát thắng. **🥷 Làm Tội phạm:** bạn cùng 2 đồng đội AI trộm đủ 5 viên kim cương trước 2 cảnh sát AI đi tuần có đèn pin quét; đứng gần tủ/thùng/bụi cây thì nút đổi thành **Hide** (đang trốn thì **Unhide**), đứng gần kim cương thì **Steal** (giữ nút cho đầy vòng). Trộm đủ 5/5 → Tội phạm thắng; bị cảnh sát bắt → Cops thắng. Trên điện thoại: kéo **cần gạt tròn** góc trái để đi (360°), nút hành động góc phải.
+Ngôi nhà có 5 phòng quanh hành lang: phòng ngủ (giường, tủ quần áo), phòng tắm, phòng khách (sofa, bàn trà, TV, kệ sách), bếp (đảo bếp, tủ lạnh, bàn ăn), kho (kệ, bàn làm việc, thùng) và phòng ăn. Tường và đồ nội thất lớn chắn cả đường đi lẫn đèn pin. Chỗ trốn gắn với đồ đạc: bước vào **tủ quần áo**, **gầm bàn**, **sau chậu cây lớn**, **góc tối** hoặc **thùng đồ** là đang trốn.
 
----
-
-Playable demo. The whole source sits in `index.html` — open it and edit.
+Ba cách chơi: **👮 Solo Cảnh sát** (rọi đèn tìm 3 tên trộm, bắt đủ 3/3 trong 60 giây), **🥷 Solo Tội phạm** (cùng 2 đồng đội AI trộm 5 viên kim cương trong 75 giây, nút đổi thành Hide/Unhide/Steal), và **🌐 Online 2 người có voice chat**: một máy bấm **🏠 Create Room** để lấy mã 4 số, máy kia nhập mã vào **🔗 Join Room**; khi vào phòng hai bên được **chia phe ngẫu nhiên** (một Cảnh sát + 1 AI, một Tội phạm + 2 AI), có nút **🎙️ Mic** và **🔊** ở góc phải để nói chuyện, và **🎲 Play Again (Random Sides)** để chơi lại và chia lại phe. Trên điện thoại: kéo **cần gạt tròn** góc trái để đi, nút hành động góc phải. Thêm `?fog=0` vào URL để xem toàn bộ ngôi nhà không bị tối.
