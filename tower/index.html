@@ -643,7 +643,7 @@ function resetPlayer(atCp){
   player.grounded = false; player.ground = null;
   player.coyote = 0; player.jumpBuf = 0;
   player.squash = 0; player.invuln = 0.7; player.face = 1;
-  camBottom = player.y - 0.30 * viewH;
+  camBottom = Math.max(player.y - 0.30 * viewH, -0.20 * viewH);
 }
 
 function startGame(){
@@ -656,7 +656,7 @@ function startGame(){
   for (var i = 0; i < checkpoints.length; i++) checkpoints[i].active = (i === 0);
   cp = checkpoints[0];
   resetPlayer(cp);
-  camBottom = -0.30 * viewH;
+  camBottom = -0.20 * viewH;
   elMenu.classList.add('hidden');
   elClear.classList.add('hidden');
   elPause.classList.add('hidden');
@@ -700,7 +700,7 @@ function toMenu(){
   buildLevel();
   cp = checkpoints[0];
   resetPlayer(cp);
-  camBottom = -0.30 * viewH;
+  camBottom = -0.20 * viewH;
 }
 
 function curFloor(){
@@ -923,7 +923,7 @@ function hurt(fell){
   player.vx = 0; player.vy = 0;
   player.grounded = false; player.ground = null;
   player.invuln = 0.9;
-  camBottom = player.y - 0.30 * viewH;
+  camBottom = Math.max(player.y - 0.30 * viewH, -0.20 * viewH);
   toastMsg(fell ? '앗, 떨어졌다! ' + cp.floor + '층에서 다시 💪' : '뜨거워! ' + cp.floor + '층에서 다시 🔥', 1.2);
 }
 
@@ -1670,7 +1670,7 @@ function update(dt){
   /* 카메라 */
   if (state === 'playing' || state === 'cleared'){
     var target = player.y - 0.30 * viewH;
-    target = Math.max(target, -0.34 * viewH);
+    target = Math.max(target, -0.20 * viewH);
     target = Math.min(target, TOP_ELEV + 0.20 * viewH - viewH);
     var k = 1 - Math.exp(-dt * 9);
     camBottom = lerp(camBottom, target, k);
@@ -1697,7 +1697,7 @@ function frame(now){
 }
 
 /* 메뉴 배경 카메라 */
-camBottom = -0.30 * viewH;
+camBottom = -0.20 * viewH;
 requestAnimationFrame(frame);
 
 /* =====================================================================
@@ -1760,7 +1760,7 @@ document.addEventListener('visibilitychange', function(){
     warp: function(x, y){
       player.x = x; player.y = y; player.vy = 0; player.vx = 0;
       player.grounded = false; player.ground = null;
-      camBottom = y - 0.30 * viewH;
+      camBottom = Math.max(y - 0.30 * viewH, -0.20 * viewH);
     },
     start: function(i){
       if (typeof i === 'number') charIdx = i;
