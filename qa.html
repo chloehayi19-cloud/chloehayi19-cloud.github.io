@@ -364,6 +364,11 @@
   }
   #toast.hide{ opacity:0; pointer-events:none; transform: translateX(-50%) translateY(8px); }
   #netbtns.hide{ display:none; }
+  @media (max-width: 430px){
+    #hud{ gap:6px; flex-wrap:wrap; row-gap:6px; }
+    .chip{ font-size:11.5px; padding:4px 9px 5px; gap:5px; }
+    .chip b{ font-size:14.5px; }
+  }
   body.menu #hud, body.menu #stick, body.menu #catch{ opacity:0; pointer-events:none; transition: opacity .18s ease; }
 
   @media (max-height: 640px){
