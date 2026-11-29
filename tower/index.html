@@ -111,6 +111,17 @@
   .overlay.hidden{display:none;}
   .logo{font-size:clamp(30px,9.5vw,52px);line-height:1.05;letter-spacing:-2px;font-weight:900;
     text-shadow:0 6px 0 rgba(80,40,140,.45), 0 14px 30px rgba(0,0,0,.28);}
+  .logo .em{font-style:normal;-webkit-text-fill-color:initial;color:initial;}
+  .logo .t1{
+    background:linear-gradient(92deg,#ff8fa3,#ffb36b,#ffe066,#8ce99a,#74d4ff,#a88bff,#ff9cf0);
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(80,40,140,.55));
+    padding:0 4px;
+  }
+  .charCard:nth-child(1){border-color:rgba(255,160,190,.45);}
+  .charCard:nth-child(2){border-color:rgba(255,210,120,.45);}
+  .charCard:nth-child(3){border-color:rgba(150,200,255,.45);}
   .logo span{display:block;}
   .logo .sub2{font-size:.46em;letter-spacing:0;margin-top:6px;color:#ffe066;font-weight:900;text-shadow:0 3px 0 rgba(120,60,0,.45);}
   .desc{font-size:clamp(11px,3.2vw,14px);line-height:1.5;opacity:.92;font-weight:700;max-width:420px;}
@@ -178,7 +189,7 @@
 </div>
 
 <div id="menu" class="overlay">
-  <div class="logo"><span>🗼 타워 점프</span><span class="sub2">10층 꼭대기 왕관을 향해!</span></div>
+  <div class="logo"><span><em class="em">🗼</em><b class="t1">타워 점프</b></span><span class="sub2">10층 꼭대기 왕관을 향해!</span></div>
   <div class="desc">발판을 밟고 <b>10층</b>까지 올라가 왕관을 차지해요.<br>떨어져도 <b>층마다 있는 깃발</b>에서 다시 시작!</div>
   <div class="chars" id="chars"></div>
   <button class="bigBtn" id="startBtn">시작!</button>
@@ -276,6 +287,9 @@ var CHARS = [
    2. 레벨 — 10개 층. 각 층 시작 발판에 깃발 + 층 표지판
    ===================================================================== */
 var START_X = [230, 320, 300, 180, 130, 300, 240, 240, 330, 220];
+
+/* 알록달록 팔레트 */
+var RAINBOW = ['#ff8fa3','#ffb36b','#ffe066','#8ce99a','#74d4ff','#a88bff','#ff9cf0'];
 
 /* 층마다 [시작높이 기준] 1·2·3번째 중간 발판의 x, 타입 */
 var FLOOR_PATTERN = [
@@ -926,12 +940,12 @@ function drawSky(){
   var topCol, botCol;
   if (t < 0.5){
     var u = t / 0.5;
-    topCol = mix('#5ec8ff', '#4aa3f0', u);
-    botCol = mix('#ddf6ff', '#bfe6ff', u);
+    topCol = mix('#9ee8ff', '#79d2ff', u);
+    botCol = mix('#ffe9f5', '#e4f2ff', u);
   } else {
     var v = (t - 0.5) / 0.5;
-    topCol = mix('#4aa3f0', '#1b2252', v);
-    botCol = mix('#bfe6ff', '#6f5fc4', v);
+    topCol = mix('#79d2ff', '#2a2358', v);
+    botCol = mix('#e4f2ff', '#7a5fc0', v);
   }
   var g = ctx.createLinearGradient(0, 0, 0, CSSH);
   g.addColorStop(0, topCol);
@@ -956,17 +970,61 @@ function drawSky(){
     ctx.restore();
   }
 
-  /* 구름 (높이별 시차) */
+  /* 알로록 달로록 구름 */
   ctx.save();
+  var CLOUD_COL = ['#ffffff','#ffe3f3','#e6f1ff','#e8fff2','#fff6d9'];
   for (var c = 0; c < 9; c++){
     var elev = 180 + c * 420;
     var py = SY(elev);
     if (py < -160 || py > CSSH + 200) continue;
     var px = ((c * 733 + tGlobal * (8 + c * 3)) % (CSSW + 420)) - 210;
     var cs = (0.75 + (c % 3) * 0.32) * scale;
-    ctx.globalAlpha = clamp(0.55 - Math.abs(camBottom - elev) / 2600, 0.05, 0.6);
-    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.globalAlpha = clamp(0.72 - Math.abs(camBottom - elev) / 2600, 0.08, 0.8);
+    ctx.fillStyle = CLOUD_COL[c % CLOUD_COL.length];
     cloud(px, py, 62 * cs, 26 * cs);
+  }
+  ctx.restore();
+
+  drawBubbles();
+}
+
+/* 둥실둥실 알로록 버블 */
+function drawBubbles(){
+  ctx.save();
+  for (var i = 0; i < 16; i++){
+    var el = ((i * 263 + tGlobal * 16) % 3700);
+    var y = SY(el);
+    if (y < -60 || y > CSSH + 60) continue;
+    var x = ((i * 97 + Math.sin(tGlobal * 0.7 + i) * 30) % 100 + 100) % 100 / 100 * CSSW;
+    var r = (4 + (i % 4) * 4) * scale;
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = RAINBOW[i % RAINBOW.length];
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    ctx.globalAlpha = 0.09;
+    ctx.beginPath(); ctx.arc(x - r*0.3, y - r*0.3, r * 0.45, 0, 6.2832); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* 타워 변두리 무지개 기둥 */
+function drawRainbowPillars(){
+  var bandH = 44;
+  var b0 = Math.floor((camBottom - 80) / bandH);
+  var b1 = Math.ceil((camBottom + viewH + 80) / bandH);
+  ctx.save();
+  for (var b = b0; b <= b1; b++){
+    var el = b * bandH;
+    var y = SY(el + bandH);
+    var hpx = bandH * scale + 1.2;
+    var col = RAINBOW[((b % RAINBOW.length) + RAINBOW.length) % RAINBOW.length];
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = col;
+    rr(ctx, SX(1), y, 13 * scale, hpx, 5 * scale); ctx.fill();
+    rr(ctx, SX(446), y, 13 * scale, hpx, 5 * scale); ctx.fill();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = '#ffffff';
+    rr(ctx, SX(3.2), y + 2*scale, 3.2 * scale, hpx - 4*scale, 2 * scale); ctx.fill();
+    rr(ctx, SX(448.2), y + 2*scale, 3.2 * scale, hpx - 4*scale, 2 * scale); ctx.fill();
   }
   ctx.restore();
 }
@@ -994,10 +1052,10 @@ function drawFloorMarks(){
   for (var f = 1; f <= FLOORS; f++){
     var y = SY((f - 1) * FLOOR_H);
     if (y < -40 || y > CSSH + 40) continue;
-    ctx.globalAlpha = 0.16;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.5 * dpr;
-    ctx.setLineDash([6 * dpr, 8 * dpr]);
+    ctx.globalAlpha = 0.22;
+    ctx.strokeStyle = RAINBOW[(f - 1) % RAINBOW.length];
+    ctx.lineWidth = 2 * dpr;
+    ctx.setLineDash([7 * dpr, 9 * dpr]);
     ctx.beginPath();
     ctx.moveTo(SX(-20), y);
     ctx.lineTo(SX(WORLD_W + 20), y);
@@ -1040,22 +1098,28 @@ function drawPlatforms(){
     rr(ctx, x + 3*scale, yTop + 6*scale, w, h, 8*scale); ctx.fill();
 
     /* 몸통 */
-    var col, col2;
-    if (type === 'spring'){ col = '#57e08e'; col2 = '#2fae66'; }
-    else if (type === 'moving'){ col = hsl(280, 78, 68); col2 = hsl(280, 70, 48); }
-    else if (type === 'blink'){ col = hsl(190, 90, 66); col2 = hsl(190, 80, 44); }
-    else if (type === 'ground'){ col = '#a8d8a0'; col2 = '#6ea868'; }
-    else { col = hsl(p.hue, 88, 68); col2 = hsl(p.hue, 80, 50); }
+    var c1, c2, c3;
+    if (type === 'spring'){ c1 = '#a7f7c8'; c2 = '#6ceaa0'; c3 = '#25c97c'; }
+    else if (type === 'moving'){ c1 = hsl(300, 95, 82); c2 = hsl(315, 92, 70); c3 = hsl(330, 88, 58); }
+    else if (type === 'blink'){ c1 = hsl(192, 95, 82); c2 = hsl(205, 92, 70); c3 = hsl(218, 88, 58); }
+    else if (type === 'ground'){ c1 = '#d8ffc4'; c2 = '#a9f08f'; c3 = '#6fd070'; }
+    else { c1 = hsl(p.hue, 96, 84); c2 = hsl(p.hue + 28, 95, 72); c3 = hsl(p.hue + 52, 90, 60); }
 
     var sq = p.squash || 0;
     var pad = sq * 4 * scale;
 
-    var g = ctx.createLinearGradient(x, yTop, x, yTop + h);
-    g.addColorStop(0, col);
-    g.addColorStop(1, col2);
+    var g = ctx.createLinearGradient(x, yTop, x + w, yTop + h);
+    g.addColorStop(0, c1);
+    g.addColorStop(0.55, c2);
+    g.addColorStop(1, c3);
     ctx.fillStyle = g;
     rr(ctx, x + pad*0.4, yTop, w - pad*0.8, h + pad, 9*scale);
     ctx.fill();
+    /* 무지개 테두리 */
+    ctx.strokeStyle = 'rgba(88,52,140,0.22)';
+    ctx.lineWidth = 1.6 * scale;
+    rr(ctx, x + pad*0.4, yTop, w - pad*0.8, h + pad, 9*scale);
+    ctx.stroke();
 
     /* 윗면 하이라이트 */
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
@@ -1175,14 +1239,17 @@ function drawGoalPlate(p, x, yTop, w, h){
   ctx.save();
   ctx.fillStyle = 'rgba(20,30,70,0.16)';
   rr(ctx, x + 3*scale, yTop + 6*scale, w, h, 8*scale); ctx.fill();
-  var g = ctx.createLinearGradient(x, yTop, x, yTop + h);
-  g.addColorStop(0, '#ffe680');
-  g.addColorStop(1, '#e8a51c');
+  var g = ctx.createLinearGradient(x, yTop, x + w, yTop);
+  for (var i = 0; i < RAINBOW.length; i++){
+    g.addColorStop(i / (RAINBOW.length - 1), RAINBOW[i]);
+  }
   ctx.fillStyle = g;
   rr(ctx, x, yTop, w, h, 10*scale);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.6)';
-  rr(ctx, x + 5*scale, yTop + 2*scale, w - 10*scale, 4*scale, 2*scale); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 2*scale;
+  rr(ctx, x + 1.5*scale, yTop + 1.5*scale, w - 3*scale, h - 3*scale, 9*scale);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -1215,10 +1282,13 @@ function drawFlags(){
     ctx.closePath();
     if (c.active){
       var fg = ctx.createLinearGradient(fx, top, fx + fw, top + fh);
-      fg.addColorStop(0, '#5cf0a5');
-      fg.addColorStop(1, '#12b96f');
+      var fc = RAINBOW[i % RAINBOW.length];
+      fg.addColorStop(0, '#ffffff');
+      fg.addColorStop(0.25, fc);
+      fg.addColorStop(1, fc);
       ctx.fillStyle = fg;
-      ctx.shadowColor = 'rgba(60,255,170,0.55)';
+      ctx.globalAlpha = 0.98;
+      ctx.shadowColor = fc;
       ctx.shadowBlur = 12 * scale;
     } else {
       ctx.fillStyle = 'rgba(255,255,255,0.42)';
@@ -1530,6 +1600,7 @@ function drawToast(){
 function render(){
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawSky();
+  drawRainbowPillars();
   drawFloorMarks();
   drawFlags();
   drawCrown();
