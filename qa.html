@@ -4492,6 +4492,20 @@ var GameCore = (function () {
     ok('holding the button at a diamond loots it', g.stolen >= 1 && g.gems[0].taken, 'stolen=' + g.stolen);
     ok('looting fires an event for the other phone', g.events.length > 0);
 
+    /* ---------- 8b. the robber who takes all five wins ---------- */
+    g = c.createOnlineGame('cop');
+    c.bindSides(g, 'host');
+    g.cops = [];
+    hr = g.robbers.filter(function (o) { return o.human; })[0];
+    for (i = 0; i < g.gems.length; i++) {
+      hr.x = g.gems[i].x; hr.y = g.gems[i].y;
+      pair = ins(hr, { hold: 1 });
+      for (var sk = 0; sk < 120 && !g.gems[i].taken; sk++) c.stepOnline(g, 0.05, pair[0], pair[1]);
+    }
+    ok('looting all 5 diamonds ends the round as a robber win',
+      g.stolen === 5 && g.status === 'robbers' && g.reason === 'loot',
+      g.stolen + '/' + g.status + '/' + g.reason);
+
     /* ---------- 9. the clock ends the round ---------- */
     g = c.createOnlineGame('cop');
     c.bindSides(g, 'host');
