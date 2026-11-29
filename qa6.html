@@ -5129,6 +5129,12 @@ var GameCore = (function () {
       JSON.stringify({ running: before.running, mode: before.mode, side: before.side, act: after.act, held: after.held }));
     tick(6);                 // the frame loop may already have sent the tap; look at everything since the mark
     var sawA = false, sawH = false, sawSlot = false;
+    // a thumb resting on the button: the hold flag must travel too
+    var mark2 = sent.length;
+    ev('pointerdown', $('catch'));
+    tick(4);
+    ev('pointerup', $('catch'));
+    for (i = mark2; i < sent.length; i++) if (sent[i] && sent[i].t === 'i' && sent[i].h) sawH = true;
     for (i = mark; i < sent.length; i++) {
       if (sent[i] && sent[i].t === 'i') {
         if (sent[i].a) sawA = true;
@@ -5146,15 +5152,18 @@ var GameCore = (function () {
         }
       }
     }
-    ok('the guest phone sends the tap (and the finger-down hold) to the host', sawA && sawH, 'messages=' + sent.length);
+    ok('the guest phone sends the tap to the host', sawA, 'messages=' + sent.length);
+    ok('the guest phone also sends a finger held down on the button', sawH, 'messages=' + sent.length);
     ok('no guest message is missing its seat', !sawSlot);
 
     var hostG = c.createOnlineGame(gRoster);
     c.bindMySlot(hostG, 0);
     var guestGem = hostG.gems[0];
-    hostG.robbers[0].x = guestGem.x + 8;
-    hostG.robbers[0].y = guestGem.y;
-    hostG.robbers[0].hidden = false;
+    var gr = null;
+    for (i = 0; i < hostG.robbers.length; i++) if (hostG.robbers[i].slot === 3) gr = hostG.robbers[i];
+    gr.x = guestGem.x + 8;
+    gr.y = guestGem.y;
+    gr.hidden = false;
     var hin = {};
     hin[3] = { mx: 0, my: 0, act: 1, hold: 0 };
     c.stepOnline(hostG, 0.05, hin);
