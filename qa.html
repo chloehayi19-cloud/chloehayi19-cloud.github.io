@@ -5608,8 +5608,11 @@ var GameCore = (function () {
       ok('the robber phone does not label a cop hidden behind a wall', false, 'no walled spot found around the robber');
     }
 
-    // a cop phone never labels a thief through the API the renderer uses
-    ok('the cop side never labels a hidden thief', UI().tagVisible(tG, tR1) === false, String(UI().tagVisible(tG, tR1)));
+    // the same rule through the API the renderer itself asks
+    if (farFromSpot) { tCop.x = farFromSpot.x; tCop.y = farFromSpot.y; }
+    ok('the cop side hands out no label for a thief it cannot see',
+      UI().tagVisible(tG, tR1) === false && UI().tagVisible(tG, tR2) === false,
+      UI().tagVisible(tG, tR1) + '/' + UI().tagVisible(tG, tR2));
 
     // solo has no seat labels at all, in either mode
     UI().startGame('cop');

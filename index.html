@@ -3772,13 +3772,32 @@ var GameCore = (function () {
     }
   }
 
+  // a phone only puts a name over a character this side can actually see
+  function tagVisible(g, e) {
+    if (!e || e.caught || e.slot === undefined || e.slot === g.mySlot) return false;
+    if (g.mySide === 'cop') {
+      if (e.side === 'cop') return true;      // your own team is always on your map
+      return C.robberSeenByCops(g, e);        // a thief only once a light lands on it
+    }
+    if (e.side === 'robber') return true;     // your crew, hidden or not
+    return copSeenByRobbers(g, e);            // a cop only inside the dark you can see through
+  }
+
+  function copSeenByRobbers(g, e) {
+    var me = g.player;
+    if (!me || !e) return false;
+    var dx = e.x - me.x, dy = e.y - me.y;
+    if (dx * dx + dy * dy > C.CFG_R.playerVision * C.CFG_R.playerVision) return false;
+    return C.hasLOS(me.x, me.y, e.x, e.y);
+  }
+
   // small seat label over the other phones, so ten players stay readable
   function drawPlayerTags() {
     var g = game;
     var all = g.cops.concat(g.robbers);
     for (var i = 0; i < all.length; i++) {
       var e = all[i];
-      if (!e || e.slot === g.mySlot || e.caught) continue;
+      if (!tagVisible(g, e)) continue;
       if (Math.abs(e.x - cam0.x) > cam0.w + 60 || Math.abs(e.y - cam0.y) > cam0.h + 60) continue;
       var t = 'P' + (e.slot + 1);
       ctx.save();
@@ -3930,7 +3949,10 @@ var GameCore = (function () {
     active: false, isHost: false, ended: false,
     sendT: 0, inT: 0, lastStateAt: 0, started: false, startTimer: null
   };
-  var voice = { micOn: false, outOn: true, stream: null, calls: {}, audios: {}, busy: false };
+  var voice = {
+    micOn: false, outOn: true, stream: null, calls: {}, audios: {}, busy: false,
+    actx: null, silent: null, pending: false, unlockedAt: 0
+  };
 
   var toastTimer = 0;
   function toast(msg, ms) {
@@ -4469,6 +4491,8 @@ var GameCore = (function () {
     var nb = document.getElementById('netbtns');
     if (nb) nb.classList.remove('hide');
     updateNetButtons();
+    bindVoiceButtons();
+    voiceMesh();                 // the two phones hook up during the countdown, mic or not
     ov.classList.add('hide');
     updateHud();
     showRoleBanner(game.mySide);
@@ -4481,7 +4505,7 @@ var GameCore = (function () {
       online.started = true;
       running = true;
       lastTs = 0;
-      if (voice.micOn && Net.connected) voiceMesh();
+      voiceMesh();
     }, 2600);
   }
 
@@ -4661,7 +4685,20 @@ var GameCore = (function () {
     if (rl) rl.classList.add('hide');
   }
 
-  /* ---------------- voice chat: a peer-to-peer mesh ---------------- */
+  /* ---------------- voice chat: a peer-to-peer mesh ----------------
+
+     iPhone Safari will not start a sound on its own: the audio session has to be
+     opened by a thumb on the screen, every audio element needs playsinline and a
+     play() asked for inside that tap, and a stream that arrives later may still
+     be refused. So:
+       · the two HUD buttons are wired here, with a click that works on iOS,
+       · the first tap anywhere opens the phone's audio session (unlockAudio),
+       · every pair of phones is connected as soon as they share a room — not
+         only once the mic is on — and a phone with the mic off sends a silent
+         track from an AudioContext, so the line stays open and the other side
+         can still be heard (silentStream / sendTrack),
+       · a stream that could not start says "Tap 🔊", and the speaker button is
+         the tap that opens it.  */
 
   function voicePeers() {
     var list = (Net.roster && Net.roster.length) ? Net.roster : Net.lobby;
@@ -4676,17 +4713,134 @@ var GameCore = (function () {
       m.classList.toggle('off', !voice.micOn);
       m.textContent = voice.micOn ? '🎙️' : '🔇';
       m.setAttribute('aria-label', voice.micOn ? 'Turn the microphone off' : 'Turn the microphone on');
+      m.setAttribute('aria-pressed', voice.micOn ? 'true' : 'false');
     }
     if (s) {
       s.classList.toggle('on', voice.outOn);
       s.classList.toggle('off', !voice.outOn);
+      s.classList.toggle('needtap', !!(voice.pending && voice.outOn));
       s.textContent = voice.outOn ? '🔊' : '🔈';
       s.setAttribute('aria-label', voice.outOn ? 'Mute the other players' : 'Hear the other players');
+      s.setAttribute('aria-pressed', voice.outOn ? 'true' : 'false');
     }
   }
 
+  /* ---- the phone's audio session ---- */
+
+  function voiceCtx() {
+    if (!voice.actx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { voice.actx = new AC(); } catch (e) { voice.actx = null; }
+    }
+    return voice.actx;
+  }
+
+  function resumeCtx() {
+    var a = voiceCtx();
+    if (!a) return null;
+    try {
+      if (a.state === 'suspended') {
+        var p = a.resume();
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+    return a;
+  }
+
+  // a blob of silence played inside the tap: this is what wakes iOS up
+  function pingCtx() {
+    var a = resumeCtx();
+    if (!a) return;
+    try {
+      var b = a.createBuffer(1, 1, a.sampleRate || 44100);
+      var src = a.createBufferSource();
+      src.buffer = b;
+      src.connect(a.destination);
+      src.start(0);
+    } catch (e) {}
+  }
+
+  function playAudio(a) {
+    if (!a) return;
+    var attempt = function (mutedFirst) {
+      try {
+        a.muted = mutedFirst ? true : !voice.outOn;
+        var p = a.play();
+        if (!p || !p.then) { voice.pending = false; return; }
+        p.then(function () {
+          a.muted = !voice.outOn;          // the element is running: let the room through
+          voice.pending = false;
+          updateNetButtons();
+        }).catch(function () {
+          if (!mutedFirst && voice.outOn) { attempt(true); return; }
+          if (!voice.pending) { voice.pending = true; updateNetButtons(); }
+        });
+      } catch (e) {
+        if (!voice.pending) { voice.pending = true; updateNetButtons(); }
+      }
+    };
+    attempt(false);
+  }
+
+  // called from the mic / speaker / start / join / any tap on the screen
+  function unlockAudio(force) {
+    var now = Date.now();
+    if (!force && now - voice.unlockedAt < 900) return;
+    voice.unlockedAt = now;
+    pingCtx();
+    for (var k in voice.audios) if (voice.audios[k]) playAudio(voice.audios[k]);
+  }
+
+  /* ---- what this phone sends ---- */
+
+  // a track that carries nothing, so a call can be answered with the mic off
+  function silentStream() {
+    if (voice.silent && voice.silent.getAudioTracks().length) return voice.silent;
+    var a = resumeCtx();
+    if (!a) return null;
+    try {
+      voice.silent = a.createMediaStreamDestination().stream;
+      return voice.silent;
+    } catch (e) { return null; }
+  }
+
+  function localStream() {
+    if (voice.micOn && voice.stream && voice.stream.getAudioTracks().length) return voice.stream;
+    return silentStream();
+  }
+
+  function outTrack() {
+    var st = localStream();
+    if (!st || !st.getAudioTracks) return null;
+    var tr = st.getAudioTracks()[0];
+    return tr || null;
+  }
+
+  // swap the track on every open call: the mic when it is on, silence when it is not
+  function sendTrack() {
+    var tr = outTrack();
+    if (!tr) return;
+    for (var k in voice.calls) {
+      var call = voice.calls[k];
+      var pc = call && call.peerConnection;
+      if (!pc || !pc.getSenders) continue;
+      var senders = [];
+      try { senders = pc.getSenders() || []; } catch (e) { senders = []; }
+      for (var i = 0; i < senders.length; i++) {
+        var s = senders[i];
+        if (!s) continue;
+        if (s.track && s.track.kind && s.track.kind !== 'audio') continue;
+        try { s.replaceTrack(tr); } catch (e) {}
+      }
+    }
+  }
+
+  /* ---- the two buttons ---- */
+
   function toggleMic() {
-    if (voice.micOn) { voiceStopMic(); toast('Mic off'); return; }
+    unlockAudio(true);
+    if (voice.micOn) { voiceStopMic(); toast('Mic off — you can still hear the room'); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       toast('Mic unavailable — the game keeps going');
       return;
@@ -4700,8 +4854,10 @@ var GameCore = (function () {
       voice.busy = false;
       voice.micOn = true;
       voice.stream = st;
+      try { st.getAudioTracks().forEach(function (t) { t.enabled = true; }); } catch (e) {}
       updateNetButtons();
       toast('Mic on — the room can hear you');
+      sendTrack();
       voiceMesh();
     }, function () {
       voice.busy = false;
@@ -4713,18 +4869,53 @@ var GameCore = (function () {
   }
 
   function toggleSpeaker() {
+    unlockAudio(true);
+    if (voice.pending && voice.outOn) {
+      // the phone was holding the sound back: this tap is the one that opens it
+      for (var k in voice.audios) playAudio(voice.audios[k]);
+      toast('Speaker on — you can hear the room');
+      updateNetButtons();
+      return;
+    }
     voice.outOn = !voice.outOn;
-    for (var k in voice.audios) {
-      var a = voice.audios[k];
-      if (a) a.muted = !voice.outOn;
+    for (var j in voice.audios) {
+      var a = voice.audios[j];
+      if (!a) continue;
+      a.muted = !voice.outOn;
+      if (voice.outOn) playAudio(a);
     }
     updateNetButtons();
-    toast(voice.outOn ? 'Speaker on' : 'Speaker off');
+    toast(voice.outOn ? 'Speaker on — you can hear the room' : 'Speaker off — the room is muted');
   }
+
+  function bindVoiceButtons() {
+    var m = document.getElementById('btnMic');
+    var s = document.getElementById('btnSpk');
+    if (m && !m.__voiceBound) {
+      m.__voiceBound = true;
+      m.addEventListener('click', function (e) {
+        if (e && e.cancelable) e.preventDefault();
+        toggleMic();
+      });
+      m.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    }
+    if (s && !s.__voiceBound) {
+      s.__voiceBound = true;
+      s.addEventListener('click', function (e) {
+        if (e && e.cancelable) e.preventDefault();
+        toggleSpeaker();
+      });
+      s.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    }
+  }
+
+  /* ---- the mesh ---- */
 
   // every pair is called once: the lower seat does the calling
   function voiceMesh() {
-    if (!voice.micOn || !voice.stream || !Net.peer) return;
+    if (!Net.peer || typeof Net.peer.call !== 'function') return;
+    var st = localStream();
+    if (!st) return;
     var list = voicePeers();
     for (var i = 0; i < list.length; i++) {
       var p = list[i];
@@ -4732,7 +4923,7 @@ var GameCore = (function () {
       if (p.slot <= Net.mySlot) continue;
       if (voice.calls[p.peerId]) continue;
       try {
-        var call = Net.peer.call(p.peerId, voice.stream);
+        var call = Net.peer.call(p.peerId, st);
         wireCall(call, p.peerId);
       } catch (e) {}
     }
@@ -4742,40 +4933,49 @@ var GameCore = (function () {
     if (!call) return;
     voice.calls[key] = call;
     call.on('stream', function (rs) { attachAudio(rs, key); });
-    call.on('close', function () { delete voice.calls[key]; });
-    call.on('error', function () {});
+    call.on('close', function () { delete voice.calls[key]; dropAudio(key); });
+    call.on('error', function () { delete voice.calls[key]; dropAudio(key); });
+    sendTrack();
   }
 
   function onIncomingCall(call) {
     var key = (call && call.peer) || 'x';
-    try {
-      if (voice.micOn && voice.stream) call.answer(voice.stream);
-      else call.answer();
-    } catch (e) {
-      try { call.answer(); } catch (e2) {}
-    }
+    var st = localStream();
+    var answered = false;
+    try { if (st) { call.answer(st); answered = true; } } catch (e) {}
+    if (!answered) { try { call.answer(); } catch (e2) {} }
     wireCall(call, key);
   }
 
   function attachAudio(rs, key) {
     if (!rs) return;
-    if (voice.audios[key]) {
-      try { voice.audios[key].srcObject = rs; } catch (e) {}
+    var a = voice.audios[key];
+    if (a) {
+      try { a.srcObject = rs; } catch (e) {}
+      playAudio(a);
       return;
     }
-    var a = document.createElement('audio');
+    a = document.createElement('audio');
     a.autoplay = true;
+    a.playsInline = true;
     a.setAttribute('playsinline', '');
     a.setAttribute('webkit-playsinline', '');
-    a.srcObject = rs;
+    a.setAttribute('x-webkit-airplay', 'deny');
     a.muted = !voice.outOn;
     a.style.display = 'none';
-    document.body.appendChild(a);
+    a.srcObject = rs;
+    var wrap = document.getElementById('audioWrap') || document.body;
+    wrap.appendChild(a);
     voice.audios[key] = a;
-    try {
-      var p = a.play();
-      if (p && p.catch) p.catch(function () { toast('Tap the speaker button to hear the room'); });
-    } catch (e) {}
+    playAudio(a);
+    if (voice.pending && voice.outOn) toast('Tap 🔊 to let the room through', 3400);
+  }
+
+  function dropAudio(key) {
+    var a = voice.audios[key];
+    if (!a) return;
+    try { a.srcObject = null; a.remove(); } catch (e) {}
+    delete voice.audios[key];
   }
 
   function voiceStopMic() {
@@ -4784,19 +4984,26 @@ var GameCore = (function () {
       try { voice.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
       voice.stream = null;
     }
-    for (var k in voice.calls) { try { voice.calls[k].close(); } catch (e) {} }
-    voice.calls = {};
+    sendTrack();                 // back to silence; the call itself stays open
     updateNetButtons();
   }
 
   function voiceStop() {
     voiceStopMic();
-    for (var k in voice.audios) {
-      try { voice.audios[k].srcObject = null; voice.audios[k].remove(); } catch (e) {}
-    }
+    for (var k in voice.calls) { try { voice.calls[k].close(); } catch (e) {} }
+    voice.calls = {};
+    for (var a in voice.audios) dropAudio(a);
     voice.audios = {};
     voice.outOn = true;
+    voice.pending = false;
     updateNetButtons();
+  }
+
+  /* ---- both buttons work from the first tap, and any tap opens the sound ---- */
+  bindVoiceButtons();
+  if (document.addEventListener) {
+    document.addEventListener('pointerdown', function () { unlockAudio(false); }, { passive: true });
+    document.addEventListener('touchend', function () { unlockAudio(false); }, { passive: true });
   }
 
   function readInput() {
@@ -4819,7 +5026,9 @@ var GameCore = (function () {
     return {
       Net: Net, online: online, voice: voice,
       onData: onData, send: send, broadcast: broadcast, startMatch: startMatch,
-      renderLobby: renderLobby
+      renderLobby: renderLobby,
+      voiceMesh: voiceMesh, onIncomingCall: onIncomingCall, toggleSpeaker: toggleSpeaker,
+      unlockAudio: unlockAudio, attachAudio: attachAudio, iceServers: PEER_CFG.iceServers
     };
   };
   window.__ui = {
@@ -4828,6 +5037,7 @@ var GameCore = (function () {
     toggleSpeaker: toggleSpeaker, onlineReset: onlineReset,
     tickOnline: tickOnline, tickGame: tickGame, pressAction: pressAction, renderLobby: renderLobby,
     draw: draw, setGame: function (g) { game = g; },
+    tagVisible: tagVisible,
     debug: function () {
       return {
         running: running, mode: game ? game.mode : '', side: game ? game.mySide : '',
