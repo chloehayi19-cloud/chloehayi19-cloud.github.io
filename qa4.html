@@ -4461,6 +4461,10 @@ var GameCore = (function () {
     if (!roster || !roster.length) roster = Net.roster;
     game = C.createOnlineGame(roster);
     C.bindMySlot(game, Net.mySlot);
+    if (!game.player && roster.length) {          // a phone that never heard its seat still gets to play
+      Net.mySlot = roster[0].slot;
+      C.bindMySlot(game, Net.mySlot);
+    }
     floats.length = 0;
     hints.length = 0;
     catchQueued = false;
@@ -4507,7 +4511,7 @@ var GameCore = (function () {
       s1.innerHTML = side === 'cop'
         ? 'You and <b>' + Math.max(0, mates - 1) + '</b> cop' + (mates - 1 === 1 ? '' : 's') +
           ' against <b>' + foes + '</b> robber' + (foes === 1 ? '' : 's') + '.<br>Catch them all before they loot <b>5 diamonds</b>.'
-        : 'You and <b>' + Math.max(0, mates - 1) + '</b> thief' + (mates - 1 === 1 ? '' : 'ves') +
+        : 'You and <b>' + Math.max(0, mates - 1) + '</b> ' + (mates - 1 === 1 ? 'thief' : 'thieves') +
           ' against <b>' + foes + '</b> cop' + (foes === 1 ? '' : 's') + '.<br>Loot all <b>5 diamonds</b> before the clock runs out.';
     }
     if (c1) c1.textContent = '3';
@@ -4563,6 +4567,7 @@ var GameCore = (function () {
         online.inT = 0;
         send({
           t: 'i',
+          slot: Net.mySlot,
           mx: Math.round(input.mx * 1000) / 1000,
           my: Math.round(input.my * 1000) / 1000,
           a: actQueued ? 1 : 0,
@@ -5109,15 +5114,25 @@ var GameCore = (function () {
     gguest.player.hidden = false;
     UI().tickGame(0.05);
     await wait(260);
+    var mark = sent.length;
     tap();
-    sent.length = 0;
-    tick(6);
+    tick(6);                 // the frame loop may already have sent the tap; look at everything since the mark
     var sawA = false, sawH = false, sawSlot = false;
-    for (i = 0; i < sent.length; i++) {
+    for (i = mark; i < sent.length; i++) {
       if (sent[i] && sent[i].t === 'i') {
         if (sent[i].a) sawA = true;
         if (sent[i].h) sawH = true;
         if (sent[i].slot === undefined) sawSlot = true;
+      }
+    }
+    if (!sawA) {             // nothing was sent yet (the tap is still queued): one more tick
+      tick(2);
+      for (i = mark; i < sent.length; i++) {
+        if (sent[i] && sent[i].t === 'i') {
+          if (sent[i].a) sawA = true;
+          if (sent[i].h) sawH = true;
+          if (sent[i].slot === undefined) sawSlot = true;
+        }
       }
     }
     ok('the guest phone sends the tap (and the finger-down hold) to the host', sawA && sawH, 'messages=' + sent.length);
