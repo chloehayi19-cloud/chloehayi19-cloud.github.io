@@ -1067,6 +1067,7 @@ var GameCore = (function () {
 
   function isLit(g, x, y, d) {
     var p = g.player;
+    if (!p) return false;
     if (d > CFG.lightRange) return false;
     if (d < CFG.ambientRadius) return hasLOS(p.x, p.y, x, y);
     var ang = Math.atan2(y - p.y, x - p.x);
@@ -3080,7 +3081,7 @@ var GameCore = (function () {
     for (var ci = 0; ci < cops.length; ci++) {
       if (cops[ci] !== g.player) drawPolice(cops[ci], g.t);
     }
-    drawPolice(g.player, g.t);
+    if (g.player) drawPolice(g.player, g.t);
 
     if (g.mode === 'online') drawPlayerTags();
 
@@ -5069,7 +5070,7 @@ var GameCore = (function () {
     N.Net.roster = roster;
     N.Net.lobby = [{ slot: 0, name: 'Host', peerId: '' }];
     UI().beginOnline(roster);
-    if (N.online.startTimer) { clearTimeout(N.online.startTimer); N.online.startTimer = null; }
+    await wait(2900);                    // the real 3-2-1 countdown before a round accepts taps
     var og = window.__game();
     ok('the host robber is the one this phone controls', og.mySide === 'robber' && og.player && og.player.slot === 0, og.mySide);
     og.player.x = og.gems[0].x + 8;
@@ -5099,7 +5100,7 @@ var GameCore = (function () {
     N.Net.connected = true;
     N.Net.conn = { open: true, send: function (o) { sent.push(o); } };
     UI().beginOnline(gRoster);
-    if (N.online.startTimer) { clearTimeout(N.online.startTimer); N.online.startTimer = null; }
+    await wait(2900);
     var gguest = window.__game();
     ok('the guest robber is the one this phone controls', gguest.mySide === 'robber' && gguest.player.slot === 3, gguest.mySide);
 
@@ -5228,10 +5229,11 @@ var GameCore = (function () {
       UI().startGame('cop');
       UI().setGame(window.__game());
       UI().draw(0.016);
+      NET().Net.mySlot = 0;
       UI().beginOnline(c.createOnlineGame(10).roster);
       UI().setGame(window.__game());
       UI().draw(0.016);
-    } catch (e) { drawOk = false; drawErr = e && e.message; }
+    } catch (e) { drawOk = false; drawErr = (e && e.message) + ' @ ' + ((e && e.stack ? e.stack.split('\n')[1] : '') || ''); }
     ok('the villa draws for every room size, both solo modes and ten players', drawOk, drawErr);
 
     /* ---------- 12. a refused microphone ---------- */
