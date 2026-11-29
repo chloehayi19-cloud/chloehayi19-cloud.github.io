@@ -251,6 +251,7 @@
     color:#06281f;
     box-shadow: 0 8px 20px rgba(24,180,140,.34), inset 0 1px 0 rgba(255,255,255,.30);
   }
+  .big[disabled]{ opacity:.45; filter:grayscale(.35); box-shadow:none; cursor:default; }
   .lobbyCount{
     margin:14px 0 8px; text-align:center; font-size:13px; color:#9fb2d8; letter-spacing:.2px;
   }
@@ -490,17 +491,17 @@ window.addEventListener('unhandledrejection', function (e) {
 <div id="ov">
   <div class="card" id="card">
     <h1>🚔 Cops <span class="vs">vs</span> Robbers</h1>
-    <p class="sub">Furnished villa heist · 5 diamonds · solo or 2 players</p>
+    <p class="sub">Furnished villa heist · 5 diamonds · solo or up to 10 players</p>
     <div class="modeBox">
       <div class="modeTitle">👤 Solo vs AI</div>
       <button class="big sm" id="btnCop">👮 Play as Cop</button>
       <button class="big sm alt" id="btnRobber">🥷 Play as Robber</button>
     </div>
     <div class="modeBox online">
-      <div class="modeTitle">🌐 Online · 2 players <span class="tag">Voice · No AI</span></div>
+      <div class="modeTitle">🌐 Online · 2–10 players <span class="tag">Voice · No AI</span></div>
       <button class="big sm green" id="btnCreate">🏠 Create Room</button>
       <button class="big sm ghost" id="btnJoin">🔗 Join Room</button>
-      <p class="note">One code, two phones. Two real players, 1v1 — sides are drawn at random.</p>
+      <p class="note">One code, up to 10 phones. Real players only — no AI in a room; the sides are drawn at random.</p>
     </div>
     <p class="kbd">👮 <b>Cop:</b> sweep the light, get close, hit <b>Catch!</b> — catch every robber or run the clock out.<br>
     🥷 <b>Robber:</b> loot 5 diamonds before the clock runs out, <b>Hide</b> in wardrobes, under tables, behind plants.<br>
@@ -4461,6 +4462,10 @@ var GameCore = (function () {
     if (!roster || !roster.length) roster = Net.roster;
     game = C.createOnlineGame(roster);
     C.bindMySlot(game, Net.mySlot);
+    if (!game.player && roster.length) {          // a phone that never heard its seat still gets to play
+      Net.mySlot = roster[0].slot;
+      C.bindMySlot(game, Net.mySlot);
+    }
     floats.length = 0;
     hints.length = 0;
     catchQueued = false;
@@ -4507,7 +4512,7 @@ var GameCore = (function () {
       s1.innerHTML = side === 'cop'
         ? 'You and <b>' + Math.max(0, mates - 1) + '</b> cop' + (mates - 1 === 1 ? '' : 's') +
           ' against <b>' + foes + '</b> robber' + (foes === 1 ? '' : 's') + '.<br>Catch them all before they loot <b>5 diamonds</b>.'
-        : 'You and <b>' + Math.max(0, mates - 1) + '</b> thief' + (mates - 1 === 1 ? '' : 'ves') +
+        : 'You and <b>' + Math.max(0, mates - 1) + '</b> ' + (mates - 1 === 1 ? 'thief' : 'thieves') +
           ' against <b>' + foes + '</b> cop' + (foes === 1 ? '' : 's') + '.<br>Loot all <b>5 diamonds</b> before the clock runs out.';
     }
     if (c1) c1.textContent = '3';
@@ -4563,6 +4568,7 @@ var GameCore = (function () {
         online.inT = 0;
         send({
           t: 'i',
+          slot: Net.mySlot,
           mx: Math.round(input.mx * 1000) / 1000,
           my: Math.round(input.my * 1000) / 1000,
           a: actQueued ? 1 : 0,
@@ -4832,6 +4838,12 @@ var GameCore = (function () {
     toggleSpeaker: toggleSpeaker, onlineReset: onlineReset,
     tickOnline: tickOnline, tickGame: tickGame, pressAction: pressAction, renderLobby: renderLobby,
     draw: draw, setGame: function (g) { game = g; },
+    debug: function () {
+      return {
+        running: running, mode: game ? game.mode : '', side: game ? game.mySide : '',
+        act: actQueued, held: actHeld, catch: catchQueued, over: gameOverShown
+      };
+    },
     startMatch: startMatch, hostRoom: hostRoom, joinRoom: joinRoom, showLobby: showLobby
   };
   resize();
@@ -5109,26 +5121,51 @@ var GameCore = (function () {
     gguest.player.hidden = false;
     UI().tickGame(0.05);
     await wait(260);
+    var before = UI().debug();
+    var mark = sent.length;
     tap();
-    sent.length = 0;
-    tick(6);
+    var after = UI().debug();
+    ok('the round is running and the tap reaches the game state',
+      before.running === true && after.act === true,
+      JSON.stringify({ running: before.running, mode: before.mode, side: before.side, act: after.act, held: after.held }));
+    tick(6);                 // the frame loop may already have sent the tap; look at everything since the mark
     var sawA = false, sawH = false, sawSlot = false;
-    for (i = 0; i < sent.length; i++) {
+    // a thumb resting on the button: the hold flag must travel too
+    await wait(280);                     // a real thumb cannot press twice inside the tap guard
+    var mark2 = sent.length;
+    ev('pointerdown', $('catch'));
+    tick(4);
+    ev('pointerup', $('catch'));
+    for (i = mark2; i < sent.length; i++) if (sent[i] && sent[i].t === 'i' && sent[i].h) sawH = true;
+    for (i = mark; i < sent.length; i++) {
       if (sent[i] && sent[i].t === 'i') {
         if (sent[i].a) sawA = true;
         if (sent[i].h) sawH = true;
         if (sent[i].slot === undefined) sawSlot = true;
       }
     }
-    ok('the guest phone sends the tap (and the finger-down hold) to the host', sawA && sawH, 'messages=' + sent.length);
+    if (!sawA) {             // nothing was sent yet (the tap is still queued): one more tick
+      tick(2);
+      for (i = mark; i < sent.length; i++) {
+        if (sent[i] && sent[i].t === 'i') {
+          if (sent[i].a) sawA = true;
+          if (sent[i].h) sawH = true;
+          if (sent[i].slot === undefined) sawSlot = true;
+        }
+      }
+    }
+    ok('the guest phone sends the tap to the host', sawA, 'messages=' + sent.length);
+    ok('the guest phone also sends a finger held down on the button', sawH, 'messages=' + sent.length);
     ok('no guest message is missing its seat', !sawSlot);
 
     var hostG = c.createOnlineGame(gRoster);
     c.bindMySlot(hostG, 0);
     var guestGem = hostG.gems[0];
-    hostG.robbers[0].x = guestGem.x + 8;
-    hostG.robbers[0].y = guestGem.y;
-    hostG.robbers[0].hidden = false;
+    var gr = null;
+    for (i = 0; i < hostG.robbers.length; i++) if (hostG.robbers[i].slot === 3) gr = hostG.robbers[i];
+    gr.x = guestGem.x + 8;
+    gr.y = guestGem.y;
+    gr.hidden = false;
     var hin = {};
     hin[3] = { mx: 0, my: 0, act: 1, hold: 0 };
     c.stepOnline(hostG, 0.05, hin);
