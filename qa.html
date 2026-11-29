@@ -2240,6 +2240,9 @@ var GameCore = (function () {
   function drawFloor(cam) {
     ctx.fillStyle = '#1b2130';
     ctx.fillRect(cam.x - 60, cam.y - 60, cam.w + 120, cam.h + 120);
+    // wood under the walls, so a doorway shows a threshold instead of a hole
+    ctx.fillStyle = '#7d6244';
+    ctx.fillRect(30, 30, W - 60, H - 60);
 
     for (var i = 0; i < C.ROOMS.length; i++) {
       var rm = C.ROOMS[i];
@@ -3233,7 +3236,6 @@ var GameCore = (function () {
     if (bcr) bcr.addEventListener('click', showCreate);
     if (bj) bj.addEventListener('click', function () { showJoin('', false); });
   }
-  var startHTML = card.innerHTML;
   bindStart();
 
   /* ---------------- controls: round joystick ---------------- */
