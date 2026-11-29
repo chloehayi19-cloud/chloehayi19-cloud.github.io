@@ -10,8 +10,13 @@ iframe{border:2px solid #555;border-radius:10px;background:#000;display:block}
 <body>
 <div class="wrap">
   <figure><figcaption>390 x 780 (iPhone portrait)</figcaption>
-    <iframe id="a" src="index.html?debug=1&v=5" width="390" height="780"></iframe></figure>
+    <iframe id="a" data-src="index.html?debug=1" width="390" height="780"></iframe></figure>
   <figure><figcaption>844 x 390 (iPhone landscape)</figcaption>
-    <iframe id="b" src="index.html?debug=1&v=5" width="844" height="390"></iframe></figure>
+    <iframe id="b" data-src="index.html?debug=1" width="844" height="390"></iframe></figure>
 </div>
+<script>
+document.querySelectorAll('iframe').forEach(function(f){
+  f.src = f.getAttribute('data-src') + '&t=' + Date.now();
+});
+</script>
 </body></html>
