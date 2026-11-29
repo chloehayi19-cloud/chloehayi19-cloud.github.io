@@ -139,6 +139,7 @@
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
     box-shadow: 0 10px 26px rgba(232,84,47,.42), inset 0 2px 0 rgba(255,255,255,.28);
     touch-action:none; user-select:none; -webkit-user-select:none;
+    -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
     transition: transform .07s ease, box-shadow .15s ease, filter .15s ease;
   }
   #catch .ico{ font-size:24px; line-height:1; }
@@ -232,6 +233,62 @@
     opacity:0; transition:opacity .12s ease; pointer-events:none;
   }
   #catch.stealing::before{ opacity:.55; }
+
+
+  /* ---------- create-room size chips + lobby ---------- */
+  .sizeChips{ display:flex; gap:8px; margin:6px 0 2px; }
+  .sizeChip{
+    flex:1; -webkit-appearance:none; appearance:none; cursor:pointer;
+    padding:13px 0 12px; border-radius:14px;
+    border:1px solid rgba(130,170,255,.30);
+    background: linear-gradient(180deg, rgba(40,58,100,.42), rgba(16,24,44,.34));
+    color:#c9d7f5; font-size:18px; font-weight:900; letter-spacing:.3px;
+    touch-action:manipulation;
+  }
+  .sizeChip.on{
+    border-color: rgba(110,235,200,.75);
+    background: linear-gradient(180deg, #2ad0a0, #128a6c);
+    color:#06281f;
+    box-shadow: 0 8px 20px rgba(24,180,140,.34), inset 0 1px 0 rgba(255,255,255,.30);
+  }
+  .big[disabled]{ opacity:.45; filter:grayscale(.35); box-shadow:none; cursor:default; }
+  .lobbyCount{
+    margin:14px 0 8px; text-align:center; font-size:13px; color:#9fb2d8; letter-spacing:.2px;
+  }
+  .lobbyCount b{ color:#fff; font-size:15px; font-variant-numeric:tabular-nums; }
+  .lobbyList{ display:flex; flex-direction:column; gap:6px; margin:0 0 14px; }
+  .lobbyRow{
+    display:flex; align-items:center; gap:8px; padding:8px 10px;
+    border-radius:11px; border:1px solid rgba(120,160,255,.16);
+    background: rgba(255,255,255,.045); font-size:13px; color:#d7e3fb;
+  }
+  .lobbyRow.me{ border-color: rgba(110,235,200,.45); background: rgba(30,120,100,.18); }
+  .lobbyRow.empty{ opacity:.45; }
+  .lobbyRow .seat{
+    flex:0 0 30px; text-align:center; font-size:11px; font-weight:900; color:#8ea2c9;
+    font-variant-numeric:tabular-nums;
+  }
+  .lobbyRow .pname{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lobbyRow .tagHost, .lobbyRow .tagYou{
+    font-size:9.5px; font-weight:900; letter-spacing:.4px; border-radius:999px; padding:2px 7px 3px;
+  }
+  .lobbyRow .tagHost{ color:#06281f; background:linear-gradient(180deg,#84ffdc,#34c9a6); }
+  .lobbyRow .tagYou{ color:#0a1430; background:linear-gradient(180deg,#a9c6ff,#6f96ff); }
+
+  /* ---------- "tap to steal" tip above the action button ---------- */
+  #stealTip{
+    position:fixed; z-index:8;
+    right: calc(18px + env(safe-area-inset-right));
+    bottom: calc(142px + env(safe-area-inset-bottom));
+    padding:7px 12px 8px; border-radius:999px;
+    background: linear-gradient(180deg, rgba(88,227,155,.96), rgba(31,174,118,.96));
+    color:#06281f; font-size:12.5px; font-weight:900; letter-spacing:.2px;
+    box-shadow: 0 8px 20px rgba(31,174,118,.45);
+    animation: tapBob .9s ease-in-out infinite;
+    pointer-events:none;
+  }
+  #stealTip.hide{ display:none; }
+  @keyframes tapBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
 
   /* ---------- start screen: mode blocks ---------- */
   .modeBox{
@@ -418,22 +475,23 @@
   <div id="knob"><span class="grip"></span></div>
 </div>
 
+<div id="stealTip" class="hide">💎 Tap to steal</div>
 <button id="catch" aria-label="Catch a robber"><span class="ico">🔦</span><span>Catch!</span></button>
 
 <div id="ov">
   <div class="card" id="card">
     <h1>🚔 Cops <span class="vs">vs</span> Robbers</h1>
-    <p class="sub">Furnished villa heist · 5 diamonds · solo or 2 players</p>
+    <p class="sub">Furnished villa heist · 5 diamonds · solo or up to 10 players</p>
     <div class="modeBox">
       <div class="modeTitle">👤 Solo vs AI</div>
       <button class="big sm" id="btnCop">👮 Play as Cop</button>
       <button class="big sm alt" id="btnRobber">🥷 Play as Robber</button>
     </div>
     <div class="modeBox online">
-      <div class="modeTitle">🌐 Online · 2 players <span class="tag">Voice · No AI</span></div>
+      <div class="modeTitle">🌐 Online · 2–10 players <span class="tag">Voice · No AI</span></div>
       <button class="big sm green" id="btnCreate">🏠 Create Room</button>
       <button class="big sm ghost" id="btnJoin">🔗 Join Room</button>
-      <p class="note">One code, two phones. Two real players, 1v1 — sides are drawn at random.</p>
+      <p class="note">One code, up to 10 phones. Real players only — no AI in a room; the sides are drawn at random.</p>
     </div>
     <p class="kbd">👮 <b>Cop:</b> sweep the light, get close, hit <b>Catch!</b> — catch every robber or run the clock out.<br>
     🥷 <b>Robber:</b> loot 5 diamonds before the clock runs out, <b>Hide</b> in wardrobes, under tables, behind plants.<br>
@@ -1000,6 +1058,7 @@ var GameCore = (function () {
 
   function isLit(g, x, y, d) {
     var p = g.player;
+    if (!p) return false;
     if (d > CFG.lightRange) return false;
     if (d < CFG.ambientRadius) return hasLOS(p.x, p.y, x, y);
     var ang = Math.atan2(y - p.y, x - p.x);
@@ -1178,7 +1237,7 @@ var GameCore = (function () {
     mateAlert: 210,
     playerVision: 260,
     hideReach: 26,
-    gemReach: 44,
+    gemReach: 64,
     hiddenDiscover: 150
   };
 
@@ -1233,6 +1292,8 @@ var GameCore = (function () {
         nearSpot: null,
         nearGem: null,
         stealT: 0,
+        stealing: false,
+        stealGem: null,
         caught: false
       },
       mates: [],
@@ -1439,28 +1500,15 @@ var GameCore = (function () {
     pl.nearSpot = hideSpotNear(g, pl);
     pl.nearGem = gemNear(g, pl);
 
+    // one tap at a diamond starts the steal; the ring fills by itself and a
+    // finger held down only makes it a little faster
     if (input.act) {
       if (pl.hidden) unhide(g);
+      else if (pl.nearGem) startSteal(g, pl, pl.nearGem);
       else if (pl.nearSpot) hideIn(g, pl.nearSpot);
     }
-
-    // stealing: hold the action button while standing at a diamond
-    if (!pl.hidden && input.hold && pl.nearGem) {
-      pl.stealT += dt;
-      if (pl.stealT >= CFG.stealTime) {
-        var got = pl.nearGem;
-        got.taken = true;
-        g.stolen++;
-        pl.stealT = 0;
-        pl.nearGem = null;
-        g.events.push({ type: 'steal', x: got.x, y: got.y });
-        g.shake = Math.max(g.shake, 7);
-        if (g.stolen >= g.gems.length) { g.status = 'robbers'; return g; }
-      }
-    } else {
-      var decay = pl.nearGem ? 0.5 : 2.4;
-      pl.stealT = Math.max(0, pl.stealT - dt * decay);
-    }
+    tickSteal(g, pl, dt, !!input.hold);
+    if (g.status !== 'playing') return g;
 
     // AI crewmates
     for (var i = 0; i < g.mates.length; i++) {
@@ -1518,26 +1566,62 @@ var GameCore = (function () {
     robberThink(g, r, dt, lit || (d < CFG.fearRadius && los), d);
   }
 
-  /* ================= MODE: TWO PLAYERS ONLINE =================
-     Real players only: one human cop against one human robber, 1v1, no AI on
-     either side. The host runs the simulation; the guest sends its input and
-     draws the snapshots it receives. Voice chat rides on the same peer
-     connection. */
+  /* ============ MODE: ONLINE ROOMS — 2, 4, 6, 8 OR 10 REAL PLAYERS ============
+     There is no AI anywhere in a room. The host simulates every player on the
+     map and streams a snapshot 20 times a second; each guest sends its stick and
+     button 25 times a second. Sides are drawn at random and split as evenly as
+     the number of players allows.
+
+     Stealing is one tap: the moment a robber taps the button beside a diamond a
+     ring starts filling and the gem is theirs about a second later. A finger
+     held down only makes it faster, so a short tap on an iPhone is enough and a
+     dropped touch can never leave the player stuck. */
 
   var CFG_O = {
-    time: 90,          // 1v1: one robber alone has to cross the villa for 5 gems
+    time: 90,             // one clock for the whole heist
     copSpeed: 172,
     robberSpeed: 162,
     copCatchRange: 54,
     copCatchCd: 0.5,
     hiddenDiscover: 150,
-    exposeTime: 0.45
+    exposeTime: 0.45,
+    gemReach: 64,         // a diamond is in reach a little before you touch it
+    stealTap: 1.15,       // one tap fills the ring in about a second
+    stealHoldBonus: 1.35  // keeping the finger down is a little faster
   };
 
-  var ST_CODE = { patrol: 0, wait: 1, chase: 2, seek: 3, steal: 4, flee: 5, hide: 6, idle: 7, caught: 8 };
-  var ST_NAME = ['patrol', 'wait', 'chase', 'seek', 'steal', 'flee', 'hide', 'idle', 'caught'];
+  var ROOM_SIZES = [2, 4, 6, 8, 10];
+
+  // up to five of each side, spread over the villa and never on top of each other
+  var COP_SPAWNS = [
+    { x: 740, y: 530 }, { x: 380, y: 530 }, { x: 1100, y: 530 },
+    { x: 740, y: 360 }, { x: 560, y: 530 }
+  ];
+  var ROBBER_SPAWNS = [
+    { x: 200, y: 300 }, { x: 1300, y: 350 }, { x: 200, y: 950 },
+    { x: 860, y: 950 }, { x: 1300, y: 960 }
+  ];
 
   function randSide() { return Math.random() < 0.5 ? 'cop' : 'robber'; }
+
+  // draw the sides at random: an even room splits 50/50, an odd one differs by 1
+  function roomSides(n) {
+    var slots = [], sides = [], i, j, t;
+    for (i = 0; i < n; i++) { slots.push(i); sides.push('robber'); }
+    for (i = n - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      t = slots[i]; slots[i] = slots[j]; slots[j] = t;
+    }
+    var cops = Math.floor(n / 2);
+    for (i = 0; i < cops; i++) sides[slots[i]] = 'cop';
+    return sides;
+  }
+
+  function rosterFromSides(sides) {
+    var r = [], i;
+    for (i = 0; i < sides.length; i++) r.push({ slot: i, side: sides[i], name: 'Player ' + (i + 1) });
+    return r;
+  }
 
   function makeCopAt(x, y, id) {
     var s = nearestFreePoint(x, y, CFG_R.copRadius + 6) || { x: x, y: y };
@@ -1563,11 +1647,18 @@ var GameCore = (function () {
       alert: 0,
       human: false,
       owner: 'ai',
-      moving: false
+      moving: false,
+      catchCd: 0
     };
   }
 
-  function createOnlineGame(hostSide) {
+  // accepts a number of players or a roster from the host
+  function createOnlineGame(mk) {
+    var roster, i;
+    if (typeof mk === 'number') roster = rosterFromSides(roomSides(mk > 10 ? 10 : (mk < 2 ? 2 : mk)));
+    else if (mk && mk.length) roster = mk;
+    else roster = rosterFromSides(['cop', 'robber']);
+
     var g = {
       mode: 'online',
       status: 'playing',
@@ -1582,51 +1673,69 @@ var GameCore = (function () {
       mates: [],
       events: [],
       shake: 0,
-      catchCd: 0,
       catchFlash: 0,
       spotted: 0,
       threatX: 0, threatY: 0,
+      mySlot: -1,
       mySide: '',
       player: null,
-      hostSide: hostSide
+      roster: roster
     };
-    var i;
     for (i = 0; i < GEMS.length; i++) g.gems.push({ x: GEMS[i].x, y: GEMS[i].y, taken: false, id: i });
 
-    // exactly two characters on the map: one cop and one robber, both human
-    var hCop = makeCopAt(ONLINE_START.cop.x, ONLINE_START.cop.y, 0);
-    hCop.human = true;
-    hCop.owner = hostSide === 'cop' ? 'host' : 'guest';
-    hCop.waitT = 0;
-    g.cops.push(hCop);
-
-    var hRob = makeMate(0, ONLINE_START.robber.x, ONLINE_START.robber.y);
-    hRob.human = true;
-    hRob.owner = hostSide === 'robber' ? 'host' : 'guest';
-    hRob.hidden = false; hRob.hideSpot = null;
-    hRob.nearSpot = null; hRob.nearGem = null;
-    hRob.stealT = 0; hRob.moving = false; hRob.exposeT = 0;
-    g.robbers.push(hRob);
+    var copI = 0, robI = 0;
+    for (i = 0; i < roster.length; i++) {
+      var pl = roster[i];
+      var name = pl.name || ('Player ' + (pl.slot + 1));
+      if (pl.side === 'cop') {
+        var sp = COP_SPAWNS[copI % COP_SPAWNS.length];
+        var c = makeCopAt(sp.x, sp.y, i);
+        c.human = true;
+        c.owner = 'human';
+        c.side = 'cop';
+        c.slot = pl.slot;
+        c.name = name;
+        c.waitT = 0;
+        c.catchCd = 0;
+        g.cops.push(c);
+        copI++;
+      } else {
+        var rp = ROBBER_SPAWNS[robI % ROBBER_SPAWNS.length];
+        var r = makeMate(i, rp.x, rp.y);
+        r.human = true;
+        r.owner = 'human';
+        r.side = 'robber';
+        r.slot = pl.slot;
+        r.name = name;
+        r.state = 'idle';
+        r.hidden = false; r.hideSpot = null; r.spot = null;
+        r.nearSpot = null; r.nearGem = null;
+        r.stealT = 0; r.stealing = false; r.stealGem = null;
+        r.moving = false; r.exposeT = 0; r.caught = false;
+        g.robbers.push(r);
+        robI++;
+      }
+    }
+    g.cops.sort(function (a, b) { return a.slot - b.slot; });
+    g.robbers.sort(function (a, b) { return a.slot - b.slot; });
     return g;
   }
 
   // point g.player at the character this device controls
-  // (g.mates stays empty — an online room has no AI and no crewmates)
-  function bindSides(g, owner) {
+  function bindMySlot(g, slot) {
+    g.mySlot = slot;
+    g.mySide = '';
+    g.player = null;
     var i;
-    g.player = null; g.mySide = ''; g.mates = [];
-    for (i = 0; i < g.cops.length; i++) {
-      if (g.cops[i].human && g.cops[i].owner === owner) { g.player = g.cops[i]; g.mySide = 'cop'; }
-    }
-    for (i = 0; i < g.robbers.length; i++) {
-      if (g.robbers[i].human && g.robbers[i].owner === owner) { g.player = g.robbers[i]; g.mySide = 'robber'; }
-    }
+    for (i = 0; i < g.cops.length; i++) if (g.cops[i].slot === slot) { g.player = g.cops[i]; g.mySide = 'cop'; }
+    for (i = 0; i < g.robbers.length; i++) if (g.robbers[i].slot === slot) { g.player = g.robbers[i]; g.mySide = 'robber'; }
     return g;
   }
 
-  function humanOf(g, side) {
-    var arr = side === 'cop' ? g.cops : g.robbers;
-    for (var i = 0; i < arr.length; i++) if (arr[i].human) return arr[i];
+  function entOfSlot(g, slot) {
+    var i;
+    for (i = 0; i < g.cops.length; i++) if (g.cops[i].slot === slot) return g.cops[i];
+    for (i = 0; i < g.robbers.length; i++) if (g.robbers[i].slot === slot) return g.robbers[i];
     return null;
   }
 
@@ -1654,6 +1763,7 @@ var GameCore = (function () {
     ent.hidden = true;
     ent.hideSpot = h;
     ent.stealT = 0;
+    cancelSteal(ent);
     ent.moving = false;
     g.events.push({ type: 'hide', x: ent.x, y: ent.y });
   }
@@ -1665,11 +1775,46 @@ var GameCore = (function () {
     g.events.push({ type: 'unhide', x: ent.x, y: ent.y });
   }
 
+  /* ---- one tap steals: the ring fills on its own, the tap needs no hold ---- */
+  function startSteal(g, r, gem) {
+    if (!gem || gem.taken || !r) return false;
+    if (r.stealing && r.stealGem === gem) return true;
+    r.stealing = true;
+    r.stealGem = gem;
+    r.stealT = 0;
+    g.events.push({ type: 'stealstart', x: r.x, y: r.y });
+    return true;
+  }
+
+  function cancelSteal(r) {
+    if (!r || !r.stealing) return;
+    r.stealing = false;
+    r.stealGem = null;
+  }
+
+  function tickSteal(g, r, dt, hold) {
+    if (!r) return;
+    if (!r.stealing || !r.stealGem) {
+      if (r.stealT) r.stealT = Math.max(0, r.stealT - dt * 2.4);
+      return;
+    }
+    var gem = r.stealGem;
+    if (gem.taken) { cancelSteal(r); r.stealT = 0; return; }
+    if (r.hidden || r.caught || distXY(r.x, r.y, gem.x, gem.y) > CFG_O.gemReach + 12) {
+      cancelSteal(r);
+      r.stealT = Math.max(0, r.stealT - dt * 2.4);
+      return;
+    }
+    r.stealT += dt * (hold ? CFG_O.stealHoldBonus : 1);
+    if (r.stealT >= CFG_O.stealTap) takeGem(g, r, gem);
+  }
+
   function takeGem(g, r, gem) {
     if (!gem || gem.taken) return;
     gem.taken = true;
     g.stolen++;
     r.stealT = 0;
+    cancelSteal(r);
     g.events.push({ type: 'steal', x: gem.x, y: gem.y });
     g.shake = Math.max(g.shake, 7);
     if (g.stolen >= g.gems.length) { g.status = 'robbers'; g.reason = 'loot'; }
@@ -1683,24 +1828,25 @@ var GameCore = (function () {
     r.hideSpot = null;
     r.path = null;
     r.moving = false;
+    cancelSteal(r);
+    r.stealT = 0;
     g.caught++;
-    g.events.push({ type: 'catch', x: r.x, y: r.y, human: r.human ? 1 : 0 });
+    g.events.push({ type: 'catch', x: r.x, y: r.y, human: r.human ? 1 : 0, slot: r.slot });
     g.shake = 9;
-    if (r.human) { g.status = 'police'; g.reason = 'busted'; return; }
     if (g.caught >= g.robbers.length) { g.status = 'police'; g.reason = 'all'; }
   }
 
-  function tryCatchAt(g, cop, range) {
+  function tryCatchAt(g, cop) {
     if (!g || g.status !== 'playing' || !cop) return false;
-    if (g.catchCd > 0) return false;
-    g.catchCd = CFG_O.copCatchCd;
+    if ((cop.catchCd || 0) > 0) return false;
+    cop.catchCd = CFG_O.copCatchCd;
     g.catchFlash = 0.32;
     var best = null, bd = Infinity;
     for (var i = 0; i < g.robbers.length; i++) {
       var r = g.robbers[i];
       if (r.caught || r.hidden) continue;
       var d = distXY(r.x, r.y, cop.x, cop.y);
-      if (d <= (range || CFG_O.copCatchRange) && d < bd && hasLOS(cop.x, cop.y, r.x, r.y)) { bd = d; best = r; }
+      if (d <= CFG_O.copCatchRange && d < bd && hasLOS(cop.x, cop.y, r.x, r.y)) { bd = d; best = r; }
     }
     if (!best) { g.events.push({ type: 'miss', x: cop.x, y: cop.y }); return false; }
     catchRobber(g, best);
@@ -1709,6 +1855,7 @@ var GameCore = (function () {
 
   function nearestCatchableFor(g, cop, range) {
     var best = null, bd = range || CFG_O.copCatchRange;
+    if (!g || !cop) return null;
     for (var i = 0; i < g.robbers.length; i++) {
       var r = g.robbers[i];
       if (r.caught || r.hidden) continue;
@@ -1742,53 +1889,53 @@ var GameCore = (function () {
     return copLightHits(c, r.x, r.y, d);
   }
 
-  function stepOnline(g, dt, inHost, inGuest) {
+  /* ---- one tick of the match, run by the host only ---- */
+  function stepOnline(g, dt, ins) {
     if (!g || g.status !== 'playing' || !(dt > 0)) return g;
     dt = Math.min(dt, 0.05);
+    ins = ins || {};
     g.t += dt;
-    g.catchCd = Math.max(0, g.catchCd - dt);
     g.catchFlash = Math.max(0, g.catchFlash - dt);
     g.shake = Math.max(0, g.shake - dt * 40);
     g.spotted = Math.max(0, g.spotted - dt);
 
-    var ins = { host: inHost || {}, guest: inGuest || {} };
-    var hc = humanOf(g, 'cop');
-    var hr = humanOf(g, 'robber');
     var i, k;
 
-    /* ---- the human cop ---- */
-    if (hc) {
-      var ic = ins[hc.owner] || {};
-      moveEntity(hc, ic, CFG_O.copSpeed, dt);
-      if (ic.catch) tryCatchAt(g, hc);
-    }
-
-    /* ---- the human robber ---- */
-    if (hr) {
-      var ir = ins[hr.owner] || {};
-      if (hr.hidden) {
-        hr.moving = false;
-        var mx0 = clamp(ir.mx || 0, -1, 1), my0 = clamp(ir.my || 0, -1, 1);
-        if (Math.sqrt(mx0 * mx0 + my0 * my0) > 0.55) unhideFor(g, hr);
-      } else {
-        moveEntity(hr, ir, CFG_O.robberSpeed, dt);
-      }
-      hr.nearSpot = hideSpotNear(g, hr);
-      hr.nearGem = gemNear(g, hr);
-      if (ir.act) {
-        if (hr.hidden) unhideFor(g, hr);
-        else if (hr.nearSpot) hideInFor(g, hr, hr.nearSpot);
-      }
-      if (!hr.hidden && ir.hold && hr.nearGem && !hr.nearGem.taken) {
-        hr.stealT += dt;
-        if (hr.stealT >= CFG.stealTime) takeGem(g, hr, hr.nearGem);
-      } else {
-        hr.stealT = Math.max(0, hr.stealT - dt * (hr.nearGem ? 0.5 : 2.4));
-      }
+    /* ---- every cop on the map ---- */
+    for (i = 0; i < g.cops.length; i++) {
+      var c = g.cops[i];
+      c.catchCd = Math.max(0, (c.catchCd || 0) - dt);
+      var ic = ins[c.slot] || {};
+      moveEntity(c, ic, CFG_O.copSpeed, dt);
+      if (ic.catch && c.catchCd <= 0) tryCatchAt(g, c);
+      c.nearRobber = nearestCatchableFor(g, c, CFG_O.copCatchRange);
       if (g.status !== 'playing') return g;
     }
 
-    /* ---- 1v1: there is no AI left to step, only the two players above ---- */
+    /* ---- every robber on the map ---- */
+    for (i = 0; i < g.robbers.length; i++) {
+      var r = g.robbers[i];
+      if (r.caught) { r.moving = false; r.nearGem = null; r.nearSpot = null; continue; }
+      var ir = ins[r.slot] || {};
+      if (r.hidden) {
+        r.moving = false;
+        var mx0 = clamp(ir.mx || 0, -1, 1), my0 = clamp(ir.my || 0, -1, 1);
+        if (Math.sqrt(mx0 * mx0 + my0 * my0) > 0.55) unhideFor(g, r);
+        if (ir.act) unhideFor(g, r);
+        if (r.hidden) { cancelSteal(r); r.stealT = Math.max(0, r.stealT - dt * 2.4); }
+      }
+      if (!r.hidden) {
+        moveEntity(r, ir, CFG_O.robberSpeed, dt);
+        r.nearSpot = hideSpotNear(g, r);
+        r.nearGem = gemNear(g, r);
+        if (ir.act) {
+          if (r.nearGem) startSteal(g, r, r.nearGem);
+          else if (r.nearSpot) hideInFor(g, r, r.nearSpot);
+        }
+        tickSteal(g, r, dt, !!ir.hold);
+        if (g.status !== 'playing') return g;
+      }
+    }
 
     /* ---- a light landing on a hidden robber flushes them out ---- */
     for (i = 0; i < g.robbers.length; i++) {
@@ -1798,7 +1945,7 @@ var GameCore = (function () {
         for (k = 0; k < g.cops.length; k++) if (copSeesForRules(g, g.cops[k], r2)) { seen = true; break; }
         if (seen) {
           r2.exposeT = (r2.exposeT || 0) + dt;
-          if (r2.human) g.spotted = Math.max(g.spotted, 0.6);
+          if (r2.slot === g.mySlot) g.spotted = Math.max(g.spotted, 0.6);
           if (r2.exposeT >= CFG_O.exposeTime) {
             r2.exposeT = 0;
             unhideFor(g, r2);
@@ -1810,36 +1957,40 @@ var GameCore = (function () {
       }
     }
 
-    /* ---- the human cop's light on the robber also trips the warning ---- */
-    if (hc && hr && !hr.caught && copSeesForRules(g, hc, hr)) g.spotted = 1.1;
+    /* ---- a light on you turns the screen red ---- */
+    if (g.mySide === 'robber' && g.player && !g.player.caught) {
+      for (k = 0; k < g.cops.length; k++) if (copSeesForRules(g, g.cops[k], g.player)) { g.spotted = 1.1; break; }
+    }
 
-    /* ---- the clock ---- */
+    /* ---- win conditions, counted on the players actually in the room ---- */
+    if (g.status === 'playing') {
+      if (g.stolen >= g.gems.length) { g.status = 'robbers'; g.reason = 'loot'; }
+      else if (g.caught >= g.robbers.length) { g.status = 'police'; g.reason = 'all'; }
+    }
     if (g.status === 'playing') {
       g.timeLeft -= dt;
       if (g.timeLeft <= 0) {
         g.timeLeft = 0;
-        g.status = g.stolen >= g.gems.length ? 'robbers' : 'police';
-        g.reason = 'time';
+        if (g.stolen >= g.gems.length) { g.status = 'robbers'; g.reason = 'loot'; }
+        else { g.status = 'police'; g.reason = 'time'; }
       }
     }
-    if (g.status === 'robbers' && !g.reason) g.reason = 'loot';
     return g;
   }
 
-  /* ---- snapshot for the guest ---- */
+  /* ---- snapshot for the guests ---- */
   function encodeState(g) {
     var gm = 0, i;
     for (i = 0; i < g.gems.length; i++) if (g.gems[i].taken) gm += Math.pow(2, i);
     var cp = [], rb = [];
     for (i = 0; i < g.cops.length; i++) {
       var c = g.cops[i];
-      cp.push([Math.round(c.x), Math.round(c.y), Math.round(c.facing * 100),
-               ST_CODE[c.state] || 0, c.moving ? 1 : 0]);
+      cp.push([c.slot, Math.round(c.x), Math.round(c.y), Math.round(c.facing * 100), c.moving ? 1 : 0, c.caught ? 1 : 0]);
     }
     for (i = 0; i < g.robbers.length; i++) {
       var r = g.robbers[i];
-      rb.push([Math.round(r.x), Math.round(r.y), Math.round(r.facing * 100),
-               ST_CODE[r.state] || 0, r.hidden ? 1 : 0, Math.round((r.stealT || 0) * 100)]);
+      rb.push([r.slot, Math.round(r.x), Math.round(r.y), Math.round(r.facing * 100),
+               r.hidden ? 1 : 0, Math.round((r.stealT || 0) * 100), r.caught ? 1 : 0]);
     }
     return {
       st: g.status === 'playing' ? 0 : (g.status === 'police' ? 1 : 2),
@@ -1854,33 +2005,42 @@ var GameCore = (function () {
     };
   }
 
-  function applyEnt(e, a, owner, movingIdx) {
-    var soft = !!(e.human && e.owner === owner);
-    var nx = a[0], ny = a[1];
-    if (soft) {
+  function putEnt(g, a, side) {
+    var list = side === 'cop' ? g.cops : g.robbers;
+    var e = null, i;
+    for (i = 0; i < list.length; i++) if (list[i].slot === a[0]) { e = list[i]; break; }
+    if (!e) return;
+    var mine = e.slot === g.mySlot;
+    var nx = a[1], ny = a[2];
+    if (mine) {
+      // this device already moves its own character; the host is the truth, gently
       var dx = nx - e.x, dy = ny - e.y, d = Math.sqrt(dx * dx + dy * dy);
       if (d > 130) { e.x = nx; e.y = ny; }
-      else { e.x += dx * 0.25; e.y += dy * 0.25; }
-      if (d > 1.5) e.walk += 0.05;
-      e.moving = d > 0.8;
+      else if (d > 6) { e.x += dx * 0.32; e.y += dy * 0.32; }
     } else {
-      // the guest glides toward the host's position instead of jumping to it
-      if (e.tx === undefined || Math.abs(nx - e.x) + Math.abs(ny - e.y) > 90) {
-        e.x = nx; e.y = ny;
-      }
+      // everyone else glides toward the host's position instead of jumping to it
+      if (e.tx === undefined || Math.abs(nx - e.x) + Math.abs(ny - e.y) > 90) { e.x = nx; e.y = ny; }
       e.tx = nx;
       e.ty = ny;
-      e.moving = movingIdx >= 0 ? !!a[movingIdx] : true;
     }
-    e.facing = a[2] / 100;
-    var nm = ST_NAME[a[3]] || e.state;
-    e.state = nm;
-    e.caught = nm === 'caught';
-    e.alert = nm === 'flee' || nm === 'chase' ? 1 : 0;
-    return e;
+    e.facing = a[3] / 100;
+    if (side === 'robber') {
+      e.hidden = !!a[4];
+      e.stealT = (a[5] || 0) / 100;
+      e.caught = !!a[6];
+      e.moving = !e.hidden && !e.caught && !!(e.tx !== undefined ? Math.abs(e.tx - e.x) > 0.8 : true);
+      if (e.hidden) {
+        var sp = hideSpotNear(g, e);
+        if (sp) e.hideSpot = sp;
+      } else e.hideSpot = null;
+      if (e.caught) { e.moving = false; e.nearGem = null; }
+    } else {
+      e.caught = !!a[5];
+      e.moving = !!a[4];
+    }
   }
 
-  function applyState(g, s, owner) {
+  function applyState(g, s) {
     if (!g || !s) return g;
     g.timeLeft = s.tl;
     g.stolen = s.sn;
@@ -1888,17 +2048,8 @@ var GameCore = (function () {
     g.spotted = (s.sp || 0) / 100;
     var i;
     for (i = 0; i < g.gems.length; i++) g.gems[i].taken = !!(s.gm && (s.gm & Math.pow(2, i)));
-    for (i = 0; i < g.cops.length && i < s.cp.length; i++) applyEnt(g.cops[i], s.cp[i], owner, 4);
-    for (i = 0; i < g.robbers.length && i < s.rb.length; i++) {
-      var r = g.robbers[i];
-      applyEnt(r, s.rb[i], owner, -1);
-      r.hidden = !!s.rb[i][4] && !r.caught;
-      r.stealT = (s.rb[i][5] || 0) / 100;
-      if (r.hidden) {
-        var sp = hideSpotNear(g, r);
-        if (sp) r.hideSpot = sp;
-      } else r.hideSpot = null;
-    }
+    for (i = 0; i < s.cp.length; i++) putEnt(g, s.cp[i], 'cop');
+    for (i = 0; i < s.rb.length; i++) putEnt(g, s.rb[i], 'robber');
     if (s.st !== 0) {
       g.status = s.st === 1 ? 'police' : 'robbers';
       g.reason = s.rs || '';
@@ -1906,12 +2057,12 @@ var GameCore = (function () {
     return g;
   }
 
-  // every frame on the guest: close the gap to the last snapshot position
-  function smoothRemote(g, dt) {
+  // every frame on a guest: close the gap to the last snapshot position
+  function smoothRemote(g, dt, mySlot) {
     var list = g.cops.concat(g.robbers);
     for (var i = 0; i < list.length; i++) {
       var e = list[i];
-      if (!e || (e.human && e.owner === 'guest')) continue;
+      if (!e || e.slot === mySlot) continue;
       if (e.tx === undefined) continue;
       var dx = e.tx - e.x, dy = e.ty - e.y;
       var d = Math.sqrt(dx * dx + dy * dy);
@@ -1923,19 +2074,21 @@ var GameCore = (function () {
     }
   }
 
-  // the guest moves its own character right away and is corrected by the host
+  // a guest moves its own character right away and is corrected by the host
   function predictLocal(g, dt, input) {
     if (!g || g.status !== 'playing' || !g.player) return g;
     var me = g.player;
+    if (me.caught) { me.moving = false; return g; }
     if (g.mySide === 'cop') {
       moveEntity(me, input, CFG_O.copSpeed, dt);
-    } else {
-      if (!me.hidden) moveEntity(me, input, CFG_O.robberSpeed, dt);
-      else me.moving = false;
+      me.catchCd = Math.max(0, (me.catchCd || 0) - dt);
+    } else if (!me.hidden) {
+      moveEntity(me, input, CFG_O.robberSpeed, dt);
       me.nearSpot = hideSpotNear(g, me);
       me.nearGem = gemNear(g, me);
+    } else {
+      me.moving = false;
     }
-    g.timeLeft = Math.max(0, g.timeLeft - dt);
     return g;
   }
 
@@ -1946,9 +2099,11 @@ var GameCore = (function () {
 
   // does any cop's light reach this robber (used for drawing in cop view)
   function robberSeenByCops(g, r) {
+    if (!r || r.caught) return false;
     var cops = allCops(g);
     for (var i = 0; i < cops.length; i++) {
       var c = cops[i];
+      if (!c) continue;
       var d = distXY(r.x, r.y, c.x, c.y);
       if (r.hidden) {
         if (d < CFG_O.hiddenDiscover && (c.human ? copLightHitsFor(c, r.x, r.y, d) : copLightHits(c, r.x, r.y, d))) return true;
@@ -1988,9 +2143,15 @@ var GameCore = (function () {
     ONLINE_START: ONLINE_START,
     ROOMS: ROOMS,
     FURN: FURN,
+    ROOM_SIZES: ROOM_SIZES,
+    COP_SPAWNS: COP_SPAWNS,
+    ROBBER_SPAWNS: ROBBER_SPAWNS,
     randSide: randSide,
+    roomSides: roomSides,
+    rosterFromSides: rosterFromSides,
     createOnlineGame: createOnlineGame,
-    bindSides: bindSides,
+    bindMySlot: bindMySlot,
+    entOfSlot: entOfSlot,
     stepOnline: stepOnline,
     encodeState: encodeState,
     applyState: applyState,
@@ -1998,6 +2159,9 @@ var GameCore = (function () {
     smoothRemote: smoothRemote,
     tryCatchAt: tryCatchAt,
     nearestCatchableFor: nearestCatchableFor,
+    startSteal: startSteal,
+    tickSteal: tickSteal,
+    cancelSteal: cancelSteal,
     allCops: allCops,
     robberSeenByCops: robberSeenByCops,
     pickSpot: pickSpot,
@@ -2007,6 +2171,7 @@ var GameCore = (function () {
   };
 })();
 /* GAME-CORE-END */
+
 
 (function () {
   'use strict';
@@ -2113,9 +2278,18 @@ var GameCore = (function () {
 
   function camera() {
     var g = game;
-    var vw = viewW / zoom, vh = viewH / zoom;
-    var cx = g.player.x - vw / 2;
-    var cy = g.player.y - vh / 2;
+    var vwd = viewW / zoom, vhd = viewH / zoom;
+    var f = g.player;
+    // a caught robber watches the round through a teammate's eyes
+    if (g.mode === 'online' && f && f.caught && f.side === 'robber') {
+      for (var i = 0; i < g.robbers.length; i++) {
+        if (!g.robbers[i].caught) { f = g.robbers[i]; break; }
+      }
+    }
+    if (!f) f = { x: W / 2, y: H / 2 };
+    var vw = vwd, vh = vhd;
+    var cx = f.x - vw / 2;
+    var cy = f.y - vh / 2;
     if (vw >= W) cx = (W - vw) / 2; else cx = Math.max(0, Math.min(W - vw, cx));
     if (vh >= H) cy = (H - vh) / 2; else cy = Math.max(0, Math.min(H - vh, cy));
     return { x: cx, y: cy, w: vw, h: vh };
@@ -2743,7 +2917,8 @@ var GameCore = (function () {
     var mates = C.allCops(game);
     for (var ci = 0; ci < mates.length; ci++) {
       var pc = mates[ci];
-      if (!pc || pc === p) continue;
+      if (!pc || pc === p || pc.caught) continue;
+      if (Math.abs(pc.x - p.x) + Math.abs(pc.y - p.y) > 1250) continue;
       var ppts = copBeamPts(pc);
       var pg = fctx.createRadialGradient(pc.x, pc.y, 6, pc.x, pc.y, C.CFG_R.copLightRange);
       pg.addColorStop(0, 'rgba(0,0,0,0.84)');
@@ -2855,6 +3030,7 @@ var GameCore = (function () {
   function drawCopScene(dt) {
     var g = game;
     var cam = camera();
+    cam0 = cam;
     var shakeX = 0, shakeY = 0;
     if (g.shake > 0.2) {
       shakeX = (Math.random() - 0.5) * g.shake;
@@ -2896,7 +3072,9 @@ var GameCore = (function () {
     for (var ci = 0; ci < cops.length; ci++) {
       if (cops[ci] !== g.player) drawPolice(cops[ci], g.t);
     }
-    drawPolice(g.player, g.t);
+    if (g.player) drawPolice(g.player, g.t);
+
+    if (g.mode === 'online') drawPlayerTags();
 
     drawWalls(cam);
 
@@ -2944,6 +3122,8 @@ var GameCore = (function () {
       if (e.type === 'catch') {
         floats.push({ x: e.x, y: e.y - 20, text: 'Caught! 🚔', color: '#ffd166', life: 1.4 });
         beep(660, 0.08, 0.09); setTimeout(function () { beep(990, 0.12, 0.08); }, 70);
+      } else if (e.type === 'stealstart') {
+        beep(760, 0.04, 0.05);
       } else if (e.type === 'steal') {
         floats.push({ x: e.x, y: e.y - 20, text: 'Stolen! 💎', color: '#ff7b86', life: 1.3 });
         hints.push({ x: e.x, y: e.y, life: 3.6 });
@@ -3035,6 +3215,68 @@ var GameCore = (function () {
     requestAnimationFrame(frame);
   }
 
+  // the body of one frame's step, split out so a test can drive the clock
+  function tickGame(dt) {
+    var input = readInput();
+    if (game.mode === 'online') {
+      tickOnline(dt, input);
+    } else if (game.mode === 'robber') {
+      C.stepRobberMode(game, dt, { mx: input.mx, my: input.my, act: actQueued, hold: actHeld });
+      catchQueued = false;
+      actQueued = false;
+      drainEvents();
+    } else {
+      C.step(game, dt, { mx: input.mx, my: input.my, catch: catchQueued });
+      catchQueued = false;
+      actQueued = false;
+      drainEvents();
+    }
+    updateHud();
+    for (var hi = hints.length - 1; hi >= 0; hi--) {
+      hints[hi].life -= dt;
+      if (hints[hi].life <= 0) hints.splice(hi, 1);
+    }
+    if (game.mode !== 'online' && game.status !== 'playing') endGame();
+  }
+
+  // the result card of a solo round (online rounds end through endOnline)
+  var gameOverShown = false;
+  function endGame() {
+    if (!game || game.status === 'playing' || game.mode === 'online' || gameOverShown) return;
+    gameOverShown = true;
+    running = false;
+    actHeld = false;
+    var g = game;
+    var win = g.mode === 'robber' ? g.status === 'robbers' : g.status === 'police';
+    var title, note, medal, stats, tip;
+    if (g.mode === 'robber') {
+      if (win) { title = 'You got away!'; note = 'All five diamonds left the villa.'; medal = '🏆'; }
+      else if (g.caught >= 3) { title = 'The crew is in cuffs'; note = 'Every robber was caught.'; medal = '💥'; }
+      else { title = 'Out of time'; note = 'The clock ran out with ' + g.stolen + '/5 diamonds gone.'; medal = '⏱'; }
+      stats = [
+        { v: g.stolen + '/5', l: 'DIAMONDS' },
+        { v: (3 - g.caught) + '/3', l: 'CREW FREE' },
+        { v: Math.max(0, Math.ceil(g.timeLeft)) + 's', l: 'TIME LEFT' }
+      ];
+      tip = 'One tap on the Steal button fills the ring — no need to hold it. Hide in wardrobes, under tables, behind plants.';
+    } else {
+      if (win) { title = 'Villa secured'; note = g.caught + '/' + g.robbers.length + ' robbers caught.'; medal = '🏆'; }
+      else { title = 'The diamonds are gone'; note = 'The robbers looted all 5 diamonds.'; medal = '💥'; }
+      stats = [
+        { v: g.caught + '/' + (g.robbers ? g.robbers.length : 3), l: 'ROBBERS CAUGHT' },
+        { v: g.stolen + '/5', l: 'DIAMONDS' },
+        { v: Math.max(0, Math.ceil(g.timeLeft)) + 's', l: 'TIME LEFT' }
+      ];
+      tip = 'Sweep the light, get right up close and hit Catch! — walls and furniture block your beam.';
+    }
+    resultCard({ mode: g.mode, medal: medal, title: title, note: note, stats: stats, tip: tip });
+    if (win) {
+      beep(660, 0.12, 0.1); setTimeout(function () { beep(880, 0.12, 0.1); }, 130); setTimeout(function () { beep(1180, 0.2, 0.1); }, 260);
+    } else {
+      beep(300, 0.16, 0.1); setTimeout(function () { beep(210, 0.24, 0.1); }, 170); setTimeout(function () { beep(150, 0.32, 0.1); }, 380);
+    }
+  }
+
   /* ---------------- screens ---------------- */
   function startGame(which) {
     onlineReset();
@@ -3047,6 +3289,7 @@ var GameCore = (function () {
     actQueued = false;
     actHeld = false;
     lastActKey = '';
+    gameOverShown = false;
     keys = {};
     stickReset();
     setActionUi();
@@ -3078,17 +3321,17 @@ var GameCore = (function () {
   function startScreenHTML() {
     return '' +
       '<h1>🚔 Cops <span class="vs">vs</span> Robbers</h1>' +
-      '<p class="sub">Furnished villa heist · 5 diamonds · solo or 2 players</p>' +
+      '<p class="sub">Furnished villa heist · 5 diamonds · solo or up to 10 players</p>' +
       '<div class="modeBox">' +
         '<div class="modeTitle">👤 Solo vs AI</div>' +
         '<button class="big sm" id="btnCop">👮 Play as Cop</button>' +
         '<button class="big sm alt" id="btnRobber">🥷 Play as Robber</button>' +
       '</div>' +
       '<div class="modeBox online">' +
-        '<div class="modeTitle">🌐 Online · 2 players <span class="tag">Voice · No AI</span></div>' +
+        '<div class="modeTitle">🌐 Online · 2–10 players <span class="tag">Voice · No AI</span></div>' +
         '<button class="big sm green" id="btnCreate">🏠 Create Room</button>' +
         '<button class="big sm ghost" id="btnJoin">🔗 Join Room</button>' +
-        '<p class="note">One code, two phones. Two real players, 1v1 — sides are drawn at random.</p>' +
+        '<p class="note">One code, up to 10 phones. Real players only — no AI in a room; the sides are drawn at random.</p>' +
       '</div>' +
       '<p class="kbd">👮 <b>Cop:</b> sweep the light, get close, hit <b>Catch!</b> — catch every robber or run the clock out.<br>' +
       '🥷 <b>Robber:</b> loot 5 diamonds before the clock runs out, <b>Hide</b> in wardrobes, under tables, behind plants.<br>' +
@@ -3220,9 +3463,13 @@ var GameCore = (function () {
   }
   bindStick();
 
+  var lastPressAt = 0;
   function pressAction(e) {
-    if (e) e.preventDefault();
+    if (e && e.cancelable) e.preventDefault();
     if (!running) return;
+    var now = Date.now();
+    if (now - lastPressAt < 240) return;   // one tap = one action, even when the phone fires twice
+    lastPressAt = now;
     btnCatch.classList.add('on');
     setTimeout(function () { btnCatch.classList.remove('on'); }, 110);
     if (game.mode === 'robber' || (game.mode === 'online' && game.mySide === 'robber')) {
@@ -3240,6 +3487,10 @@ var GameCore = (function () {
   btnCatch.addEventListener('pointerup', releaseAction);
   btnCatch.addEventListener('pointercancel', releaseAction);
   btnCatch.addEventListener('lostpointercapture', releaseAction);
+  // iOS Safari also reports a plain tap as a click, and an old WebKit sends only touch events
+  btnCatch.addEventListener('click', function (e) { pressAction(e); });
+  btnCatch.addEventListener('touchend', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  btnCatch.addEventListener('touchcancel', releaseAction);
   btnCatch.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   window.addEventListener('keydown', function (e) {
@@ -3291,9 +3542,14 @@ var GameCore = (function () {
 
     btnCatch.classList.remove('ready', 'cool');
     var pl = g.player;
-    var ico = '💎', label = 'Steal', aria = 'Hold to steal the diamond', cls = 'act-steal';
-    if (pl.hidden) {
+    var tapTime = g.mode === 'online' ? C.CFG_O.stealTap : C.CFG.stealTime;
+    var ico = '💎', label = 'Steal', aria = 'Tap to steal the diamond', cls = 'act-steal';
+    if (pl.caught) {
+      ico = '🚔'; label = 'Caught'; aria = 'You are caught — watching the round'; cls = 'idle';
+    } else if (pl.hidden) {
       ico = '👁️'; label = 'Unhide'; aria = 'Come out of hiding'; cls = 'act-out';
+    } else if (pl.nearGem) {
+      ico = '💎'; label = 'Steal'; aria = 'Tap to steal the diamond'; cls = 'act-steal';
     } else if (pl.nearSpot) {
       ico = '🥷'; label = 'Hide'; aria = 'Hide in this spot'; cls = 'act-hide';
     }
@@ -3306,9 +3562,15 @@ var GameCore = (function () {
     btnCatch.classList.toggle('act-steal', cls === 'act-steal');
     btnCatch.classList.toggle('act-hide', cls === 'act-hide');
     btnCatch.classList.toggle('act-out', cls === 'act-out');
-    btnCatch.classList.toggle('idle', !pl.hidden && !pl.nearSpot && !pl.nearGem);
+    btnCatch.classList.toggle('idle', cls === 'idle' || (!pl.hidden && !pl.nearSpot && !pl.nearGem));
+    btnCatch.classList.toggle('ready', !pl.hidden && !!pl.nearGem);
     btnCatch.classList.toggle('stealing', !!(pl.nearGem && pl.stealT > 0.01));
-    btnCatch.style.setProperty('--p', Math.min(1, pl.stealT / C.CFG.stealTime).toFixed(3));
+    btnCatch.style.setProperty('--p', Math.min(1, pl.stealT / tapTime).toFixed(3));
+    var tip = document.getElementById('stealTip');
+    if (tip) {
+      var showTip = !pl.hidden && !pl.caught && !!pl.nearGem && pl.stealT < 0.05;
+      tip.classList.toggle('hide', !showTip);
+    }
   }
 
   /* ---------- what the robber can see ---------- */
@@ -3370,6 +3632,7 @@ var GameCore = (function () {
     // the cops' flashlight beams — visible from far away
     for (var c = 0; c < g.cops.length; c++) {
       var cop = g.cops[c];
+      if (Math.abs(cop.x - p.x) + Math.abs(cop.y - p.y) > 1250) continue;
       var pts = copBeamPts(cop);
       var bg = fctx.createRadialGradient(cop.x, cop.y, 8, cop.x, cop.y, cop.human ? CFG.lightRange : C.CFG_R.copLightRange);
       bg.addColorStop(0, 'rgba(0,0,0,0.92)');
@@ -3509,9 +3772,34 @@ var GameCore = (function () {
     }
   }
 
+  // small seat label over the other phones, so ten players stay readable
+  function drawPlayerTags() {
+    var g = game;
+    var all = g.cops.concat(g.robbers);
+    for (var i = 0; i < all.length; i++) {
+      var e = all[i];
+      if (!e || e.slot === g.mySlot || e.caught) continue;
+      if (Math.abs(e.x - cam0.x) > cam0.w + 60 || Math.abs(e.y - cam0.y) > cam0.h + 60) continue;
+      var t = 'P' + (e.slot + 1);
+      ctx.save();
+      ctx.font = 'bold 11px -apple-system, Segoe UI, Roboto, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      var w = ctx.measureText(t).width + 12;
+      ctx.fillStyle = e.side === 'cop' ? 'rgba(48,86,160,0.78)' : 'rgba(96,40,120,0.78)';
+      rr(ctx, e.x - w / 2, e.y - 46, w, 16, 8);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(235,243,255,0.95)';
+      ctx.fillText(t, e.x, e.y - 38);
+      ctx.restore();
+    }
+  }
+  var cam0 = { x: 0, y: 0, w: 0, h: 0 };
+
   function drawRobberScene(dt) {
     var g = game;
     var cam = camera();
+    cam0 = cam;
     var shakeX = 0, shakeY = 0;
     if (g.shake > 0.2) {
       shakeX = (Math.random() - 0.5) * g.shake;
@@ -3543,16 +3831,20 @@ var GameCore = (function () {
 
     for (i = 0; i < g.gems.length; i++) drawGem(g.gems[i], g.t);
 
-    for (i = 0; i < g.mates.length; i++) {
-      var mate = g.mates[i];
-      if (mate.caught) continue;
-      drawRobber(mate, g.t, mate.state === 'hide');
+    var mates = g.mode === 'online' ? g.robbers : g.mates;
+    for (i = 0; i < mates.length; i++) {
+      var mate = mates[i];
+      if (mate.caught || mate === g.player) continue;
+      if (g.mode === 'online' && mate.hidden) continue;
+      drawRobber(mate, g.t, mate.state === 'hide' || !!mate.hidden);
     }
-    if (!g.player.hidden) drawRobber(g.player, g.t, false);
+    if (!g.player.hidden && !g.player.caught) drawRobber(g.player, g.t, false);
 
     drawWalls(cam);
 
     for (i = 0; i < g.cops.length; i++) drawPolice(g.cops[i], g.t);
+
+    if (g.mode === 'online') drawPlayerTags();
 
     ctx.restore();
 
@@ -3560,6 +3852,23 @@ var GameCore = (function () {
     drawCopBeams(cam, shakeX, shakeY);
     drawGhostWalls(cam, shakeX, shakeY);
     drawRobberExtras(cam);
+
+    // caught: the round goes on without you
+    if (g.mode === 'online' && g.player && g.player.caught) {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 15px -apple-system, Segoe UI, Roboto, sans-serif';
+      var msg = 'Caught — watching your team';
+      var tw = ctx.measureText(msg).width + 26;
+      ctx.fillStyle = 'rgba(120,18,32,0.86)';
+      rr(ctx, viewW / 2 - tw / 2, 92, tw, 30, 15);
+      ctx.fill();
+      ctx.fillStyle = '#ffdfe4';
+      ctx.fillText(msg, viewW / 2, 108);
+      ctx.restore();
+    }
 
     // red warning when a flashlight catches you
     if (g.spotted > 0) {
@@ -3589,7 +3898,12 @@ var GameCore = (function () {
     ctx.fillRect(0, 0, viewW, viewH);
   }
 
-  /* ================= ONLINE ROOMS, VOICE CHAT, SIDE BANNER ================= */
+  /* ============ ONLINE ROOMS (2 TO 10 PLAYERS), VOICE MESH, SIDE BANNER ============
+     One phone hosts: it runs the match and streams snapshots to every other
+     phone. Each guest talks to the host only, so nothing has to pass through a
+     third phone for the game itself. Voice is a plain peer-to-peer mesh: every
+     player calls every other player once, and the lower seat does the calling so
+     no pair is set up twice. */
 
   var PEER_CFG = {
     iceServers: [
@@ -3600,15 +3914,23 @@ var GameCore = (function () {
   var PEER_ID_PREFIX = 'cvr-yuna-';
 
   var Net = {
-    role: '', code: '', peer: null, conn: null, connected: false,
-    hostSide: '', mySide: '',
-    remoteInput: { mx: 0, my: 0, act: false, hold: false, catch: false }
+    role: '', code: '', peer: null,
+    conn: null,            // guest: the link to the host
+    conns: {},             // host: seat -> the link to that guest
+    connected: false,
+    roomSize: 2,
+    mySlot: -1,
+    lobby: [],             // [{slot, name, peerId}] in join order
+    roster: [],            // the same list plus the side dealt at kick-off
+    started: false,
+    inputs: {},            // host: seat -> the last button state that guest sent
+    hostPeerId: ''
   };
   var online = {
     active: false, isHost: false, ended: false,
-    sendT: 0, inT: 0, lastStateAt: 0, started: false
+    sendT: 0, inT: 0, lastStateAt: 0, started: false, startTimer: null
   };
-  var voice = { micOn: false, outOn: true, stream: null, calls: [], audios: [], busy: false };
+  var voice = { micOn: false, outOn: true, stream: null, calls: {}, audios: {}, busy: false };
 
   var toastTimer = 0;
   function toast(msg, ms) {
@@ -3623,8 +3945,19 @@ var GameCore = (function () {
   function genCode() { return String(1000 + Math.floor(Math.random() * 9000)); }
 
   function send(obj) {
+    if (Net.role === 'host') return broadcast(obj) > 0;
     if (!Net.conn || !Net.connected) return false;
     try { Net.conn.send(obj); return true; } catch (e) { return false; }
+  }
+
+  function broadcast(obj) {
+    var n = 0;
+    for (var slot in Net.conns) {
+      var c = Net.conns[slot];
+      if (!c) continue;
+      try { if (c.open) { c.send(obj); n++; } } catch (e) {}
+    }
+    return n;
   }
 
   /* ---- PeerJS is fetched only when a room is used, with a fallback CDN ---- */
@@ -3658,18 +3991,24 @@ var GameCore = (function () {
 
   /* ---------------- room screens ---------------- */
 
+  function inviteLink() {
+    return location.origin + location.pathname + '?room=' + (Net.code || '');
+  }
+
   function createRoomHTML() {
+    var chips = '';
+    for (var i = 0; i < C.ROOM_SIZES.length; i++) {
+      var n = C.ROOM_SIZES[i];
+      chips += '<button class="sizeChip' + (n === Net.roomSize ? ' on' : '') + '" data-n="' + n + '">' + n + '</button>';
+    }
     return '' +
-      '<h1 style="text-align:center">🏠 Room created</h1>' +
-      '<p class="sub" style="text-align:center">Share this code with your friend</p>' +
-      '<div class="roomCode" id="roomCode">····</div>' +
-      '<div class="copyRow">' +
-        '<button class="miniBtn" id="btnCopyCode">📋 Copy code</button>' +
-        '<button class="miniBtn" id="btnCopyLink">🔗 Copy link</button>' +
-      '</div>' +
-      '<div class="waitLine"><span class="dot"></span><span id="waitTxt">Waiting for Player 2…</span></div>' +
+      '<h1 style="text-align:center">🏠 Create a room</h1>' +
+      '<p class="sub" style="text-align:center">How many players?</p>' +
+      '<div class="sizeChips" id="sizeChips">' + chips + '</div>' +
+      '<p class="note">Real phones only — <b>no computer players</b> in a room. The sides are drawn at random and split evenly.</p>' +
+      '<button class="big green" id="btnMakeRoom" style="margin-top:14px">🏠 Create Room</button>' +
       '<p class="err" id="createErr"></p>' +
-      '<button class="side" id="btnCancelRoom">Cancel</button>';
+      '<button class="side" id="btnBackStart">Back</button>';
   }
 
   function joinRoomHTML(prefill) {
@@ -3684,21 +4023,36 @@ var GameCore = (function () {
       '<button class="side" id="btnBackStart">Back</button>';
   }
 
+  function lobbyHTML() {
+    return '' +
+      '<h1 style="text-align:center" id="lobbyTitle">🏠 Room</h1>' +
+      '<p class="sub" style="text-align:center" id="lobbySub">Share this code with the other players</p>' +
+      '<div class="roomCode" id="roomCode">····</div>' +
+      '<div class="copyRow">' +
+        '<button class="miniBtn" id="btnCopyCode">📋 Copy code</button>' +
+        '<button class="miniBtn" id="btnCopyLink">🔗 Copy link</button>' +
+      '</div>' +
+      '<div class="lobbyCount"><b id="lobbyCount">1 / 2</b> players joined</div>' +
+      '<div class="lobbyList" id="lobbyList"></div>' +
+      '<button class="big green" id="btnStart" disabled>▶ Start Match</button>' +
+      '<p class="waitLine"><span class="dot"></span><span id="waitTxt">Waiting for players…</span></p>' +
+      '<p class="err" id="lobbyErr"></p>' +
+      '<button class="side" id="btnCancelRoom">Leave room</button>';
+  }
+
   function setRoomCode(code) {
     var el = document.getElementById('roomCode');
     if (el) el.textContent = code;
   }
   function setWait(t) { var el = document.getElementById('waitTxt'); if (el) el.textContent = t; }
-  function setCreateErr(t) { var el = document.getElementById('createErr'); if (el) { el.textContent = t || ''; } }
+  function setCreateErr(t) { var el = document.getElementById('createErr'); if (el) el.textContent = t || ''; }
   function setJoinErr(t, ok) { var el = document.getElementById('joinErr'); if (el) { el.textContent = t || ''; el.className = 'err' + (ok ? ' ok' : ''); } }
+  function setLobbyErr(t, ok) { var el = document.getElementById('lobbyErr'); if (el) { el.textContent = t || ''; el.className = 'err' + (ok ? ' ok' : ''); } }
 
   function copyText(txt, okMsg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function () {
-        toast(okMsg);
-      }, function () {
-        toast('Could not copy — write it down instead');
-      });
+      navigator.clipboard.writeText(txt).then(function () { toast(okMsg); },
+        function () { toast('Could not copy — write it down instead'); });
     } else {
       toast('Copy is not available here — write the code down');
     }
@@ -3708,24 +4062,82 @@ var GameCore = (function () {
     onlineReset();
     running = false;
     document.body.classList.add('menu');
+    if (!(Net.roomSize >= 2)) Net.roomSize = 2;
     card.innerHTML = createRoomHTML();
     ov.classList.remove('hide');
+    var box = document.getElementById('sizeChips');
+    if (box) {
+      box.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('.sizeChip') : null;
+        if (!b) return;
+        Net.roomSize = +b.getAttribute('data-n') || 2;
+        var all = box.querySelectorAll('.sizeChip');
+        for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
+      });
+    }
+    var mk = document.getElementById('btnMakeRoom');
+    if (mk) mk.addEventListener('click', function () {
+      showLobby();
+      ensurePeer(function (ok) {
+        if (!ok) { setLobbyErr('The room library did not load — online play needs internet.'); setWait('Offline'); return; }
+        hostRoom();
+      });
+    });
+    var bk = document.getElementById('btnBackStart');
+    if (bk) bk.addEventListener('click', function () { onlineReset(); showStart(); });
+  }
+
+  // the lobby card, drawn the same way on the host and on every guest
+  function showLobby() {
+    card.innerHTML = lobbyHTML();
+    ov.classList.remove('hide');
+    setRoomCode(Net.code || '····');
     var b1 = document.getElementById('btnCopyCode');
     var b2 = document.getElementById('btnCopyLink');
-    var bc = document.getElementById('btnCancelRoom');
-    if (b1) b1.addEventListener('click', function () {
-      copyText(Net.code || '', 'Room code copied');
-    });
-    if (b2) b2.addEventListener('click', function () {
-      var link = location.origin + location.pathname + '?room=' + (Net.code || '');
-      copyText(link, 'Invite link copied');
-    });
-    if (bc) bc.addEventListener('click', function () { onlineReset(); showStart(); });
+    var st = document.getElementById('btnStart');
+    var lv = document.getElementById('btnCancelRoom');
+    if (b1) b1.addEventListener('click', function () { copyText(Net.code || '', 'Room code copied'); });
+    if (b2) b2.addEventListener('click', function () { copyText(inviteLink(), 'Invite link copied'); });
+    if (st) st.addEventListener('click', function () { if (Net.role === 'host') startMatch(); });
+    if (lv) lv.addEventListener('click', function () { send({ t: 'bye' }); onlineReset(); showStart(); });
+    renderLobby();
+  }
 
-    ensurePeer(function (ok) {
-      if (!ok) { setCreateErr('The room library did not load — online play needs internet.'); setWait('Offline'); return; }
-      hostRoom();
-    });
+  function renderLobby() {
+    var list = document.getElementById('lobbyList');
+    var cnt = document.getElementById('lobbyCount');
+    var st = document.getElementById('btnStart');
+    var n = Net.lobby.length;
+    if (cnt) cnt.textContent = n + ' / ' + Net.roomSize;
+    if (list) {
+      var html = '';
+      for (var i = 0; i < Net.lobby.length; i++) {
+        var p = Net.lobby[i];
+        var me = p.slot === Net.mySlot;
+        html += '<div class="lobbyRow' + (me ? ' me' : '') + '">' +
+          '<span class="seat">P' + (p.slot + 1) + '</span>' +
+          '<span class="pname">' + (p.name || ('Player ' + (p.slot + 1))) + '</span>' +
+          (p.slot === 0 ? '<span class="tagHost">HOST</span>' : '') +
+          (me ? '<span class="tagYou">YOU</span>' : '') +
+          '</div>';
+      }
+      for (var k = n; k < Net.roomSize; k++) {
+        html += '<div class="lobbyRow empty"><span class="seat">P' + (k + 1) + '</span><span class="pname">Waiting…</span></div>';
+      }
+      list.innerHTML = html;
+    }
+    if (st) {
+      st.disabled = !(Net.role === 'host' && n >= 2);
+      st.textContent = Net.role === 'host'
+        ? (n >= 2 ? '▶ Start Match (' + n + ' players)' : '▶ Start Match')
+        : '▶ The host starts the match';
+    }
+    if (Net.role === 'host') {
+      setWait(n >= Net.roomSize ? 'Everyone is here — starting…'
+        : 'Waiting for ' + (Net.roomSize - n) + ' more player' + (Net.roomSize - n === 1 ? '' : 's') + '…');
+    } else {
+      setWait('You are in — waiting for the host to start…');
+    }
   }
 
   function showJoin(prefill, auto) {
@@ -3745,14 +4157,9 @@ var GameCore = (function () {
         if (e.key === 'Enter') { e.preventDefault(); joinRoom(inp.value); }
       });
     }
-    if (go) go.addEventListener('click', function () {
-      var v = (inp && inp.value) || '';
-      joinRoom(v);
-    });
+    if (go) go.addEventListener('click', function () { joinRoom((inp && inp.value) || ''); });
     if (back) back.addEventListener('click', function () { onlineReset(); showStart(); });
-    if (auto && prefill) {
-      setTimeout(function () { if (document.getElementById('joinCode')) joinRoom(prefill); }, 600);
-    }
+    if (auto && prefill) setTimeout(function () { if (document.getElementById('joinCode')) joinRoom(prefill); }, 600);
   }
 
   /* ---------------- host ---------------- */
@@ -3760,71 +4167,108 @@ var GameCore = (function () {
   var hostTries = 0;
 
   function hostRoom() {
+    var size = Net.roomSize >= 2 ? Net.roomSize : 2;
+    var keepSize = size;
     onlineReset();
+    Net.roomSize = keepSize;
     Net.role = 'host';
     Net.code = genCode();
+    Net.mySlot = 0;
+    Net.lobby = [{ slot: 0, name: 'You', peerId: '' }];
     hostTries++;
     setRoomCode(Net.code);
-    setWait('Waiting for Player 2…');
-    setCreateErr('');
+    renderLobby();
+    setLobbyErr('');
     var peer;
     try {
       peer = new Peer(PEER_ID_PREFIX + Net.code, { config: PEER_CFG, debug: 1 });
     } catch (e) {
-      setCreateErr('Could not start the room: ' + (e && e.message ? e.message : e));
+      setLobbyErr('Could not start the room: ' + (e && e.message ? e.message : e));
       return;
     }
     Net.peer = peer;
-    peer.on('open', function () {
-      setWait('Waiting for Player 2…');
+    peer.on('open', function (id) {
+      Net.hostPeerId = id;
+      Net.lobby[0].peerId = id;
+      renderLobby();
     });
-    peer.on('connection', function (c) {
-      if (Net.conn) { try { c.close(); } catch (e) {} return; }
-      Net.conn = c;
-      hookConn(c);
-      setWait('Player 2 joined — starting…');
-      var openTimer = setTimeout(function () {
-        if (!Net.connected) {
-          try { c.close(); } catch (e) {}
-          Net.conn = null;
-          setWait('Player 2 could not connect — waiting…');
-        }
-      }, 12000);
-      whenOpen(c, function () {
-        clearTimeout(openTimer);
-        Net.connected = true;
-        hostHandshake();
-      });
-    });
+    peer.on('connection', function (c) { acceptGuest(c); });
     peer.on('call', onIncomingCall);
     peer.on('error', function (err) {
       var t = err && err.type;
       if (t === 'unavailable-id') {
         if (hostTries < 6) { try { peer.destroy(); } catch (e) {} hostRoom(); }
-        else setCreateErr('Every code tried is taken — tap Cancel and try again.');
+        else setLobbyErr('Every code tried is taken — tap Leave and try again.');
       } else if (t === 'peer-unavailable') {
-        /* the guest left before the call came through — nothing to do */
+        /* a guest left before the call came through — nothing to do */
       } else if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') {
-        setCreateErr('Room server unreachable — check your internet and try again.');
-      } else {
-        setCreateErr('Room error: ' + (t || 'unknown'));
+        setLobbyErr('Room server unreachable — check your internet and try again.');
+      } else if (t !== 'peer-unavailable') {
+        setLobbyErr('Room error: ' + (t || 'unknown'));
       }
     });
   }
 
-  function hostHandshake() {
-    if (online.isHost || Net.role !== 'host') return;
-    var hs = C.randSide();
-    online.isHost = true;
-    Net.hostSide = hs;
-    Net.mySide = hs;
-    send({ t: 'start', side: hs, code: Net.code });
-    beginOnline();
+  function freeSeat() {
+    for (var s = 1; s < Net.roomSize; s++) {
+      var taken = false;
+      for (var i = 0; i < Net.lobby.length; i++) if (Net.lobby[i].slot === s) taken = true;
+      if (!taken) return s;
+    }
+    return -1;
+  }
+
+  function acceptGuest(c) {
+    var seat = freeSeat();
+    if (seat < 0) {
+      try { c.send({ t: 'full' }); } catch (e) {}
+      setTimeout(function () { try { c.close(); } catch (e) {} }, 200);
+      return;
+    }
+    Net.conns[seat] = c;
+    Net.inputs[seat] = { mx: 0, my: 0, act: false, hold: false, catch: false };
+    c.on('data', function (d) { onData(d, seat, c); });
+    c.on('close', function () { dropGuest(seat); });
+    c.on('error', function () {});
+    setLobbyErr('');
+    var openTimer = setTimeout(function () {
+      if (!c.open) { try { c.close(); } catch (e) {} dropGuest(seat); }
+    }, 12000);
+    whenOpen(c, function () {
+      clearTimeout(openTimer);
+      var entry = { slot: seat, name: 'Player ' + (seat + 1), peerId: c.peer };
+      var found = false;
+      for (var i = 0; i < Net.lobby.length; i++) if (Net.lobby[i].slot === seat) { Net.lobby[i] = entry; found = true; }
+      if (!found) Net.lobby.push(entry);
+      Net.lobby.sort(function (a, b) { return a.slot - b.slot; });
+      try { c.send({ t: 'hello', slot: seat, roomSize: Net.roomSize, lobby: Net.lobby, code: Net.code }); } catch (e) {}
+      broadcastLobby();
+      if (Net.lobby.length >= Net.roomSize && !online.active) {
+        setTimeout(function () { if (!online.active && Net.lobby.length >= Net.roomSize) startMatch(); }, 900);
+      }
+    });
+  }
+
+  function broadcastLobby() {
+    renderLobby();
+    broadcast({ t: 'lobby', lobby: Net.lobby });
+  }
+
+  function dropGuest(seat) {
+    if (Net.conns[seat]) { try { Net.conns[seat].close(); } catch (e) {} }
+    delete Net.conns[seat];
+    delete Net.inputs[seat];
+    for (var i = Net.lobby.length - 1; i >= 0; i--) if (Net.lobby[i].slot === seat) Net.lobby.splice(i, 1);
+    if (online.active) {
+      // the match keeps going: that seat simply stops moving
+      for (var j = 0; j < (game.robbers || []).length; j++) if (game.robbers[j].slot === seat) game.robbers[j].away = true;
+      for (var k = 0; k < (game.cops || []).length; k++) if (game.cops[k].slot === seat) game.cops[k].away = true;
+    } else {
+      broadcastLobby();
+    }
   }
 
   /* ---------------- guest ---------------- */
-
-  var joinTries = 0;
 
   function joinRoom(raw) {
     var code = String(raw || '').replace(/\D/g, '');
@@ -3832,10 +4276,11 @@ var GameCore = (function () {
     setJoinErr('Connecting…', true);
     ensurePeer(function (ok) {
       if (!ok) { setJoinErr('The room library did not load — online play needs internet.'); return; }
+      var size = Net.roomSize;
       onlineReset();
+      Net.roomSize = size;
       Net.role = 'guest';
       Net.code = code;
-      joinTries++;
       var peer;
       try {
         peer = new Peer(null, { config: PEER_CFG, debug: 1 });
@@ -3848,14 +4293,18 @@ var GameCore = (function () {
         var c = peer.connect(PEER_ID_PREFIX + code, { reliable: true });
         if (!c) { setJoinErr('Could not reach that room.'); return; }
         Net.conn = c;
-        hookConn(c);
+        c.on('data', function (d) { onData(d, -1, c); });
+        c.on('close', function () { onConnClose(); });
+        c.on('error', function () {});
         var jt = setTimeout(function () {
           if (!Net.connected) setJoinErr('Could not reach that room. Check the code and that both phones are online.');
         }, 14000);
         whenOpen(c, function () {
           clearTimeout(jt);
           Net.connected = true;
-          setJoinErr('Connected — starting…', true);
+          try { c.send({ t: 'hi', name: 'Player' }); } catch (e) {}
+          setJoinErr('Connected — waiting for the room…', true);
+          showLobby();
         });
       });
       peer.on('call', onIncomingCall);
@@ -3877,23 +4326,37 @@ var GameCore = (function () {
     setTimeout(function () { if (c.open && !done) { done = true; fn(); } }, 1200);
   }
 
-  function hookConn(c) {
-    c.on('data', onData);
-    c.on('close', function () { onConnClose(); });
-    c.on('error', function () {});
-  }
-
-  function onData(d) {
+  function onData(d, seat, conn) {
     if (!d || typeof d !== 'object') return;
-    if (d.t === 'start' && Net.role === 'guest') {
-      Net.hostSide = d.side;
-      Net.mySide = d.side === 'cop' ? 'robber' : 'cop';
-      beginOnline();
+    if (d.t === 'full') {
+      toast('That room is full');
+      onlineReset();
+      showJoin('', false);
+      return;
+    }
+    if (d.t === 'hello' && Net.role === 'guest') {
+      Net.mySlot = d.slot;
+      Net.roomSize = d.roomSize || Net.roomSize;
+      Net.code = d.code || Net.code;
+      Net.lobby = d.lobby || [];
+      Net.hostPeerId = PEER_ID_PREFIX + Net.code;
+      renderLobby();
+      return;
+    }
+    if (d.t === 'lobby' && Net.role === 'guest') {
+      Net.lobby = d.lobby || [];
+      renderLobby();
+      return;
+    }
+    if (d.t === 'start') {
+      Net.roster = d.roster || [];
+      if (Net.role === 'guest' && Net.mySlot < 0 && d.you !== undefined) Net.mySlot = d.you;
+      beginOnline(Net.roster);
       return;
     }
     if (d.t === 's' && Net.role === 'guest') {
       online.lastStateAt = Date.now();
-      C.applyState(game, d, 'guest');
+      C.applyState(game, d.d);
       if (game.status !== 'playing') endOnline();
       updateHud();
       return;
@@ -3902,16 +4365,18 @@ var GameCore = (function () {
       for (var i = 0; i < d.e.length; i++) applyEvent(d.e[i]);
       return;
     }
-    if (d.t === 'i' && Net.role === 'host') {
-      Net.remoteInput.mx = +d.mx || 0;
-      Net.remoteInput.my = +d.my || 0;
-      Net.remoteInput.hold = !!d.h;
-      if (d.a) Net.remoteInput.act = true;
-      if (d.c) Net.remoteInput.catch = true;
+    if (d.t === 'i' && Net.role === 'host' && seat >= 0) {
+      var cur = Net.inputs[seat] || { mx: 0, my: 0, act: false, hold: false, catch: false };
+      cur.mx = +d.mx || 0;
+      cur.my = +d.my || 0;
+      cur.hold = !!d.h;
+      if (d.a) cur.act = true;
+      if (d.c) cur.catch = true;
+      Net.inputs[seat] = cur;
       return;
     }
     if (d.t === 'rematch' && Net.role === 'host') {
-      if (online.active && online.isHost) hostRestart();
+      if (online.active && online.isHost) startMatch();
       return;
     }
     if (d.t === 'bye') { onConnClose(); return; }
@@ -3930,16 +4395,15 @@ var GameCore = (function () {
     var rl = document.getElementById('role');
     if (rl) rl.classList.add('hide');
     if (was) showConnLost();
-    else if (Net.role === 'host' && document.getElementById('waitTxt')) setWait('Player 2 left — waiting…');
-    else if (Net.role === 'guest' && document.getElementById('joinErr')) setJoinErr('Could not reach that room.');
-    Net.connected = false;
+    else if (Net.role === 'host' && document.getElementById('waitTxt')) setWait('A player left — waiting…');
+    else if (document.getElementById('joinErr')) setJoinErr('Could not reach that room.');
   }
 
   function showConnLost() {
     card.innerHTML =
       '<div class="medal">📡</div>' +
       '<h1 style="text-align:center;margin-bottom:6px">Connection lost</h1>' +
-      '<p class="sub" style="text-align:center;margin-bottom:16px">The other phone dropped out of the room. Your friend can rejoin with the same code.</p>' +
+      '<p class="sub" style="text-align:center;margin-bottom:16px">A phone dropped out of the room. Make a new room and the players can join again.</p>' +
       '<button class="big" id="btnLobby">🏠 Make a new room</button>' +
       '<button class="big alt" id="btnJoinOther">🔗 Join a room</button>' +
       '<button class="side" id="btnSoloNow">Play solo instead</button>';
@@ -3955,24 +4419,53 @@ var GameCore = (function () {
 
   /* ---------------- the match itself ---------------- */
 
-  function beginOnline() {
+  // only the host calls this: deal the sides and tell everybody
+  function startMatch() {
+    if (Net.role !== 'host' || online.active) return;
+    var n = Net.lobby.length;
+    if (n < 2) return;
+    var sides = C.roomSides(n);
+    var roster = [];
+    for (var i = 0; i < n; i++) {
+      roster.push({
+        slot: Net.lobby[i].slot,
+        side: sides[i],
+        name: Net.lobby[i].name,
+        peerId: Net.lobby[i].peerId
+      });
+    }
+    Net.roster = roster;
+    Net.started = true;
+    broadcast({ t: 'start', roster: roster });
+    beginOnline(roster);
+  }
+
+  function beginOnline(roster) {
     document.body.classList.remove('menu');
     online.active = true;
     online.ended = false;
     online.started = false;
+    online.isHost = Net.role === 'host';
     online.sendT = 0;
     online.inT = 0;
     online.lastStateAt = Date.now();
-    game = C.createOnlineGame(Net.hostSide);
-    C.bindSides(game, online.isHost ? 'host' : 'guest');
+    if (!roster || !roster.length) roster = Net.roster;
+    game = C.createOnlineGame(roster);
+    C.bindMySlot(game, Net.mySlot);
+    if (!game.player && roster.length) {          // a phone that never heard its seat still gets to play
+      Net.mySlot = roster[0].slot;
+      C.bindMySlot(game, Net.mySlot);
+    }
     floats.length = 0;
     hints.length = 0;
     catchQueued = false;
     actQueued = false;
     actHeld = false;
+    lastActKey = '';
     keys = {};
     stickReset();
-    Net.remoteInput = { mx: 0, my: 0, act: false, hold: false, catch: false };
+    Net.inputs = {};
+    for (var s in Net.conns) Net.inputs[s] = { mx: 0, my: 0, act: false, hold: false, catch: false };
     var nb = document.getElementById('netbtns');
     if (nb) nb.classList.remove('hide');
     updateNetButtons();
@@ -3988,8 +4481,8 @@ var GameCore = (function () {
       online.started = true;
       running = true;
       lastTs = 0;
-      if (voice.micOn && Net.connected) voiceCall();
-    }, 3000);
+      if (voice.micOn && Net.connected) voiceMesh();
+    }, 2600);
   }
 
   function showRoleBanner(side) {
@@ -3999,12 +4492,18 @@ var GameCore = (function () {
     var t1 = document.getElementById('roleTitle');
     var s1 = document.getElementById('roleSub');
     var c1 = document.getElementById('roleCount');
+    var total = (game.cops.length + game.robbers.length) || 2;
+    var mates = side === 'cop' ? game.cops.length : game.robbers.length;
+    var foes = side === 'cop' ? game.robbers.length : game.cops.length;
+    var other = side === 'cop' ? 'Robber' : 'Cop';
     if (e1) e1.textContent = side === 'cop' ? '👮' : '🥷';
     if (t1) t1.textContent = side === 'cop' ? 'You are the Cop' : 'You are the Robber';
     if (s1) {
       s1.innerHTML = side === 'cop'
-        ? 'Your friend is the <b>Robber</b><br>Catch them before they loot all <b>5 diamonds</b>.'
-        : 'Your friend is the <b>Cop</b><br>Loot all <b>5 diamonds</b> before the clock runs out.';
+        ? 'You and <b>' + Math.max(0, mates - 1) + '</b> cop' + (mates - 1 === 1 ? '' : 's') +
+          ' against <b>' + foes + '</b> robber' + (foes === 1 ? '' : 's') + '.<br>Catch them all before they loot <b>5 diamonds</b>.'
+        : 'You and <b>' + Math.max(0, mates - 1) + '</b> ' + (mates - 1 === 1 ? 'thief' : 'thieves') +
+          ' against <b>' + foes + '</b> cop' + (foes === 1 ? '' : 's') + '.<br>Loot all <b>5 diamonds</b> before the clock runs out.';
     }
     if (c1) c1.textContent = '3';
     el.classList.remove('hide');
@@ -4028,34 +4527,38 @@ var GameCore = (function () {
     if (!online.active || !game) return;
 
     if (online.isHost) {
-      var myIn = {
-        mx: input.mx, my: input.my,
-        act: actQueued, hold: actHeld, catch: catchQueued
-      };
+      var ins = {};
+      ins[Net.mySlot] = { mx: input.mx, my: input.my, act: actQueued, hold: actHeld, catch: catchQueued };
+      for (var slot in Net.inputs) {
+        var ri = Net.inputs[slot];
+        if (!ri) continue;
+        ins[+slot] = { mx: ri.mx, my: ri.my, act: !!ri.act, hold: !!ri.hold, catch: !!ri.catch };
+        ri.act = false;
+        ri.catch = false;
+      }
       actQueued = false;
       catchQueued = false;
-      C.stepOnline(game, dt, myIn, Net.remoteInput);
-      Net.remoteInput.act = false;
-      Net.remoteInput.catch = false;
+      C.stepOnline(game, dt, ins);
 
       online.sendT += dt;
       if (online.sendT >= 0.05) {
         online.sendT = 0;
-        send({ t: 's', d: C.encodeState(game) });
+        broadcast({ t: 's', d: C.encodeState(game) });
       }
       if (game.events.length) {
-        send({ t: 'ev', e: game.events.slice(0, 8) });
+        broadcast({ t: 'ev', e: game.events.slice(0, 12) });
         drainEvents();
       }
     } else {
       C.predictLocal(game, dt, { mx: input.mx, my: input.my });
-      C.smoothRemote(game, dt);
+      C.smoothRemote(game, dt, Net.mySlot);
       if (catchQueued) game.catchFlash = 0.3;
       online.inT += dt;
       if (online.inT >= 0.04) {
         online.inT = 0;
         send({
           t: 'i',
+          slot: Net.mySlot,
           mx: Math.round(input.mx * 1000) / 1000,
           my: Math.round(input.my * 1000) / 1000,
           a: actQueued ? 1 : 0,
@@ -4065,7 +4568,7 @@ var GameCore = (function () {
         actQueued = false;
         catchQueued = false;
       }
-      if (Date.now() - online.lastStateAt > 6000) { onConnClose(); return; }
+      if (Date.now() - online.lastStateAt > 8000) { onConnClose(); return; }
     }
 
     if (game.status !== 'playing') endOnline();
@@ -4082,13 +4585,14 @@ var GameCore = (function () {
     var iWin = (copsWin === iCop);
     var why = g.reason || '';
     var sideLine = copsWin ? 'Cops win' : 'Robbers win';
+    var mates = g.mySide === 'cop' ? g.cops.length : g.robbers.length;
     var note;
     if (copsWin) {
-      if (why === 'busted') note = g.mySide === 'robber' ? 'The cop caught you red-handed.' : 'You caught the robber on the other phone.';
-      else if (why === 'time') note = 'Time ran out with ' + g.stolen + '/5 diamonds gone.';
-      else note = 'You caught the robber.';
+      if (why === 'time') note = 'Time ran out with ' + g.stolen + '/5 diamonds gone.';
+      else if (g.mySide === 'robber') note = 'Caught. All ' + g.robbers.length + ' thief' + (g.robbers.length === 1 ? '' : 'ves') + ' are in cuffs.';
+      else note = 'Every robber is in handcuffs.';
     } else {
-      note = g.mySide === 'robber' ? 'All 5 diamonds left the house — clean getaway.' : 'Your friend got all 5 diamonds before time ran out.';
+      note = g.mySide === 'robber' ? 'All 5 diamonds left the house — clean getaway.' : 'The robbers got all 5 diamonds before time ran out.';
     }
     var medal = iWin ? '🏆' : '💥';
     var title = iWin ? 'You Win!' : 'You Lose';
@@ -4097,13 +4601,13 @@ var GameCore = (function () {
       '<h1 style="text-align:center;margin-bottom:4px">' + title + '</h1>' +
       '<p class="sub" style="text-align:center;margin-bottom:14px"><b>' + sideLine + '</b> · ' + note + '</p>' +
       '<div class="stat">' +
-        '<div><b>' + g.caught + '/' + g.robbers.length + '</b><span>ROBBER CAUGHT</span></div>' +
+        '<div><b>' + g.caught + '/' + g.robbers.length + '</b><span>THIEVES CAUGHT</span></div>' +
         '<div><b>' + g.stolen + '/5</b><span>DIAMONDS</span></div>' +
         '<div><b>' + Math.max(0, Math.ceil(g.timeLeft)) + 's</b><span>TIME LEFT</span></div>' +
       '</div>' +
-      '<button class="big green" id="btnRematch">🎲 Play Again (Random Sides)</button>' +
+      '<button class="big green" id="btnRematch">🎲 Play Again (New Sides)</button>' +
       '<button class="side" id="btnLeaveRoom">Leave room</button>' +
-      '<p class="kbd">Sides are drawn again for the next round — you may swap roles.</p>';
+      '<p class="kbd">' + (g.cops.length + g.robbers.length) + ' players · the sides are drawn again next round.</p>';
     ov.classList.remove('hide');
     var ra = document.getElementById('btnRematch');
     var lv = document.getElementById('btnLeaveRoom');
@@ -4123,20 +4627,14 @@ var GameCore = (function () {
   function rematch() {
     if (!online.active) { showStart(); return; }
     if (online.isHost) {
-      hostRestart();
+      online.active = false;
+      online.ended = false;
+      startMatch();
     } else {
       send({ t: 'rematch' });
       var ra = document.getElementById('btnRematch');
-      if (ra) { ra.textContent = 'Waiting for the other phone…'; ra.disabled = true; }
+      if (ra) { ra.textContent = 'Waiting for the host…'; ra.disabled = true; }
     }
-  }
-
-  function hostRestart() {
-    var hs = C.randSide();
-    Net.hostSide = hs;
-    Net.mySide = hs;
-    send({ t: 'start', side: hs, code: Net.code });
-    beginOnline();
   }
 
   function onlineReset() {
@@ -4145,13 +4643,17 @@ var GameCore = (function () {
     online.ended = false;
     online.started = false;
     Net.connected = false;
+    for (var s in Net.conns) { try { if (Net.conns[s]) Net.conns[s].close(); } catch (e) {} }
+    Net.conns = {};
+    Net.inputs = {};
     if (Net.conn) { try { Net.conn.close(); } catch (e) {} Net.conn = null; }
     if (Net.peer) { try { Net.peer.destroy(); } catch (e) {} Net.peer = null; }
     Net.role = '';
     Net.code = '';
-    Net.hostSide = '';
-    Net.mySide = '';
-    Net.remoteInput = { mx: 0, my: 0, act: false, hold: false, catch: false };
+    Net.mySlot = -1;
+    Net.lobby = [];
+    Net.roster = [];
+    Net.started = false;
     voiceStop();
     var nb = document.getElementById('netbtns');
     if (nb) nb.classList.add('hide');
@@ -4159,7 +4661,12 @@ var GameCore = (function () {
     if (rl) rl.classList.add('hide');
   }
 
-  /* ---------------- voice chat ---------------- */
+  /* ---------------- voice chat: a peer-to-peer mesh ---------------- */
+
+  function voicePeers() {
+    var list = (Net.roster && Net.roster.length) ? Net.roster : Net.lobby;
+    return list || [];
+  }
 
   function updateNetButtons() {
     var m = document.getElementById('btnMic');
@@ -4174,7 +4681,7 @@ var GameCore = (function () {
       s.classList.toggle('on', voice.outOn);
       s.classList.toggle('off', !voice.outOn);
       s.textContent = voice.outOn ? '🔊' : '🔈';
-      s.setAttribute('aria-label', voice.outOn ? 'Mute your friend' : 'Hear your friend');
+      s.setAttribute('aria-label', voice.outOn ? 'Mute the other players' : 'Hear the other players');
     }
   }
 
@@ -4194,8 +4701,8 @@ var GameCore = (function () {
       voice.micOn = true;
       voice.stream = st;
       updateNetButtons();
-      toast('Mic on — your friend can hear you');
-      if (Net.connected) voiceCall();
+      toast('Mic on — the room can hear you');
+      voiceMesh();
     }, function () {
       voice.busy = false;
       voice.micOn = false;
@@ -4207,42 +4714,55 @@ var GameCore = (function () {
 
   function toggleSpeaker() {
     voice.outOn = !voice.outOn;
-    for (var i = 0; i < voice.audios.length; i++) voice.audios[i].muted = !voice.outOn;
+    for (var k in voice.audios) {
+      var a = voice.audios[k];
+      if (a) a.muted = !voice.outOn;
+    }
     updateNetButtons();
     toast(voice.outOn ? 'Speaker on' : 'Speaker off');
   }
 
-  function voiceCall() {
-    if (!Net.peer || !voice.stream || !voice.micOn) return;
-    var rid = Net.conn && Net.conn.peer;
-    if (!rid) return;
-    try {
-      var call = Net.peer.call(rid, voice.stream);
-      wireCall(call);
-    } catch (e) {
-      toast('Voice could not start — the game keeps going');
+  // every pair is called once: the lower seat does the calling
+  function voiceMesh() {
+    if (!voice.micOn || !voice.stream || !Net.peer) return;
+    var list = voicePeers();
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!p || p.slot === Net.mySlot || !p.peerId) continue;
+      if (p.slot <= Net.mySlot) continue;
+      if (voice.calls[p.peerId]) continue;
+      try {
+        var call = Net.peer.call(p.peerId, voice.stream);
+        wireCall(call, p.peerId);
+      } catch (e) {}
     }
   }
 
-  function wireCall(call) {
+  function wireCall(call, key) {
     if (!call) return;
-    voice.calls.push(call);
-    call.on('stream', function (rs) { attachAudio(rs); });
-    call.on('close', function () {});
+    voice.calls[key] = call;
+    call.on('stream', function (rs) { attachAudio(rs, key); });
+    call.on('close', function () { delete voice.calls[key]; });
     call.on('error', function () {});
   }
 
   function onIncomingCall(call) {
+    var key = (call && call.peer) || 'x';
     try {
       if (voice.micOn && voice.stream) call.answer(voice.stream);
       else call.answer();
     } catch (e) {
       try { call.answer(); } catch (e2) {}
     }
-    wireCall(call);
+    wireCall(call, key);
   }
 
-  function attachAudio(rs) {
+  function attachAudio(rs, key) {
+    if (!rs) return;
+    if (voice.audios[key]) {
+      try { voice.audios[key].srcObject = rs; } catch (e) {}
+      return;
+    }
     var a = document.createElement('audio');
     a.autoplay = true;
     a.setAttribute('playsinline', '');
@@ -4251,10 +4771,10 @@ var GameCore = (function () {
     a.muted = !voice.outOn;
     a.style.display = 'none';
     document.body.appendChild(a);
-    voice.audios.push(a);
+    voice.audios[key] = a;
     try {
       var p = a.play();
-      if (p && p.catch) p.catch(function () { toast('Tap the speaker button to hear your friend'); });
+      if (p && p.catch) p.catch(function () { toast('Tap the speaker button to hear the room'); });
     } catch (e) {}
   }
 
@@ -4264,17 +4784,17 @@ var GameCore = (function () {
       try { voice.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
       voice.stream = null;
     }
-    for (var i = 0; i < voice.calls.length; i++) { try { voice.calls[i].close(); } catch (e) {} }
-    voice.calls.length = 0;
+    for (var k in voice.calls) { try { voice.calls[k].close(); } catch (e) {} }
+    voice.calls = {};
     updateNetButtons();
   }
 
   function voiceStop() {
     voiceStopMic();
-    for (var i = 0; i < voice.audios.length; i++) {
-      try { voice.audios[i].srcObject = null; voice.audios[i].remove(); } catch (e) {}
+    for (var k in voice.audios) {
+      try { voice.audios[k].srcObject = null; voice.audios[k].remove(); } catch (e) {}
     }
-    voice.audios.length = 0;
+    voice.audios = {};
     voice.outOn = true;
     updateNetButtons();
   }
@@ -4291,15 +4811,30 @@ var GameCore = (function () {
     return { mx: Math.max(-1, Math.min(1, kx)), my: Math.max(-1, Math.min(1, ky)) };
   }
 
-  /* ---------------- boot ---------------- */
+
   var NO_FOG = /[?&]fog=0/.test(location.search);
   window.__game = function () { return game; };
   window.__C = C;
-  window.__net = function () { return { Net: Net, online: online, voice: voice }; };
+  window.__net = function () {
+    return {
+      Net: Net, online: online, voice: voice,
+      onData: onData, send: send, broadcast: broadcast, startMatch: startMatch,
+      renderLobby: renderLobby
+    };
+  };
   window.__ui = {
     startGame: startGame, showStart: showStart, showCreate: showCreate, showJoin: showJoin,
     beginOnline: beginOnline, showRoleBanner: showRoleBanner, toggleMic: toggleMic,
-    toggleSpeaker: toggleSpeaker, onlineReset: onlineReset
+    toggleSpeaker: toggleSpeaker, onlineReset: onlineReset,
+    tickOnline: tickOnline, tickGame: tickGame, pressAction: pressAction, renderLobby: renderLobby,
+    draw: draw, setGame: function (g) { game = g; },
+    debug: function () {
+      return {
+        running: running, mode: game ? game.mode : '', side: game ? game.mySide : '',
+        act: actQueued, held: actHeld, catch: catchQueued, over: gameOverShown
+      };
+    },
+    startMatch: startMatch, hostRoom: hostRoom, joinRoom: joinRoom, showLobby: showLobby
   };
   resize();
   updateHud();
