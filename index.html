@@ -803,6 +803,7 @@ var GameCore = (function () {
     { x: 1200, y: 210 },
     { x: 860, y: 800 }
     ],
+    labels: [{ x: 165, y: 150, text: 'SECURITY' }, { x: 700, y: 175, text: 'ARCHIVE' }, { x: 1200, y: 200, text: 'MANAGER' }, { x: 750, y: 470, text: 'CORRIDOR' }, { x: 330, y: 700, text: 'TELLER HALL' }, { x: 860, y: 700, text: 'SAFE DEPOSIT' }, { x: 1250, y: 700, text: 'VAULT' }],
     rooms: [
     { x: 30, y: 30, w: 400, h: 374 },
     { x: 458, y: 30, w: 472, h: 374 },
@@ -875,6 +876,12 @@ var GameCore = (function () {
   }
 
   function mapId() { return MAP_ID; }
+
+  // faint room names printed on the floor, so a phone screen still says "VAULT"
+  function mapLabels() {
+    var m = MAPS[MAP_ID];
+    return (m && m.labels) ? m.labels : [];
+  }
 
   function mapMeta() {
     var m = MAPS[MAP_ID] || MAPS.mansion;
@@ -2360,6 +2367,7 @@ var GameCore = (function () {
     setMap: setMap,
     mapMeta: mapMeta,
     mapId: mapId,
+    mapLabels: mapLabels,
     WALLS: WALLS,
     HIDING: HIDING,
     GEMS: GEMS,
@@ -2605,6 +2613,23 @@ var GameCore = (function () {
     // a cool moonlight cast over the whole floor
     ctx.fillStyle = 'rgba(64,104,180,0.055)';
     ctx.fillRect(cam.x - 60, cam.y - 60, cam.w + 120, cam.h + 120);
+  }
+
+  function drawRoomLabels(cam) {
+    var labels = C.mapLabels();
+    if (!labels || !labels.length) return;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 21px -apple-system, Segoe UI, Roboto, sans-serif';
+    for (var i = 0; i < labels.length; i++) {
+      var l = labels[i];
+      if (l.x < cam.x - 120 || l.x > cam.x + cam.w + 120) continue;
+      if (l.y < cam.y - 80 || l.y > cam.y + cam.h + 80) continue;
+      ctx.fillStyle = 'rgba(226,240,255,0.14)';
+      ctx.fillText(l.text, l.x, l.y);
+    }
+    ctx.restore();
   }
 
   function drawRugs() {
@@ -3415,6 +3440,7 @@ var GameCore = (function () {
     ctx.scale(zoom, zoom);
 
     drawFloor(cam);
+    drawRoomLabels(cam);
     drawRugs();
 
     // hiding spots holding somebody
@@ -4242,6 +4268,7 @@ var GameCore = (function () {
     ctx.scale(zoom, zoom);
 
     drawFloor(cam);
+    drawRoomLabels(cam);
     drawRugs();
 
     var occupied = {}, i;
