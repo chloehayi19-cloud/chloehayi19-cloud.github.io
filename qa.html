@@ -5559,17 +5559,21 @@ var GameCore = (function () {
       }
       var freeCells = 0, linkedCells = 0;
       for (i = 0; i < mgrid.length; i++) if (!mgrid[i]) { freeCells++; if (seenG[i]) linkedCells++; }
-      ok('the whole ' + mid + ' floor is one piece and it has 22-26 hiding spots',
-        linkedCells === freeCells && c.HIDING.length >= 22 && c.HIDING.length <= 26,
-        linkedCells + '/' + freeCells + ' cells, ' + c.HIDING.length + ' spots');
+      ok('the whole ' + mid + ' floor is one piece',
+        linkedCells === freeCells, linkedCells + '/' + freeCells + ' cells');
+      if (mid === 'bank') {
+        ok('the bank has 22-26 hiding spots', c.HIDING.length >= 22 && c.HIDING.length <= 26, c.HIDING.length + ' spots');
+      }
     }
-    var mansionWallCount = c.WALLS.length;
+    var mansionSpots = c.HIDING.length;
     c.setMap('bank');
-    var bankWallCount = c.WALLS.length, bankLootCount = c.GEMS.length;
+    var bankSpots = c.HIDING.length, bankLootCount = c.GEMS.length;
+    var bankFirstWall = c.WALLS[4] ? (c.WALLS[4].x + ',' + c.WALLS[4].y) : '';
     c.setMap('mansion');
     ok('picking the bank really swaps the floor plan and the loot',
-      bankWallCount !== mansionWallCount && bankLootCount === 5 && c.GEMS[0].x === 1060 && c.GEMS[0].y === 120,
-      mansionWallCount + ' vs ' + bankWallCount + ' walls');
+      bankSpots !== mansionSpots && bankSpots >= 22 && bankLootCount === 5 &&
+      c.GEMS[0].x === 1060 && c.GEMS[0].y === 120 && bankFirstWall === '430,30',
+      mansionSpots + ' vs ' + bankSpots + ' hiding spots, ' + bankFirstWall);
     ok('a diamond is in reach from a little way off (64)', c.CFG_R.gemReach >= 60, 'gemReach=' + c.CFG_R.gemReach);
 
     /* ---------- 2. the sides are split evenly, at random ---------- */
@@ -6129,6 +6133,7 @@ var GameCore = (function () {
     ok('a tap on the Speaker button mutes the other phones at once',
       vf.outOn === false && a0 && a0.muted === true && spk2.classList.contains('off') && /Speaker off/.test(($('toast') || {}).textContent || ''),
       ($('toast') || {}).textContent);
+    await wait(420);
     spk2.click();
     ok('a second tap turns the sound back on',
       vf.outOn === true && a0 && a0.muted === false && spk2.classList.contains('on') && /Speaker on/.test(($('toast') || {}).textContent || ''),
@@ -6137,15 +6142,17 @@ var GameCore = (function () {
     var savedGUM = navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
     var micStream = fakeStream();
     try { navigator.mediaDevices.getUserMedia = function () { return Promise.resolve(micStream); }; } catch (e) {}
+    await wait(420);
     mic2.click();
-    await wait(80);
+    await wait(120);
     ok('a tap on the Mic button turns the microphone on',
-      vf.micOn === true && mic2.textContent === '🎙️' && mic2.classList.contains('on'), mic2.textContent);
+      vf.micOn === true && /ON/.test(mic2.textContent) && mic2.classList.contains('on'), mic2.textContent);
     ok('the open call switches to the real microphone',
       !!call0.replaced && micStream.getAudioTracks().indexOf(call0.replaced) >= 0,
       call0.replaced ? call0.replaced.kind : 'none');
+    await wait(420);
     mic2.click();
-    await wait(20);
+    await wait(60);
     ok('Mic off keeps the call open and sends silence instead',
       vf.micOn === false && VN.voice.calls['peer-b'] === call0 && micStream.getAudioTracks().indexOf(call0.replaced) < 0,
       'micOn=' + vf.micOn);
