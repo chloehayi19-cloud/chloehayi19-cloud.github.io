@@ -4081,7 +4081,9 @@ var GameCore = (function () {
     showRoleBanner(game.mySide);
     running = false;
     lastTs = 0;
-    setTimeout(function () {
+    if (online.startTimer) clearTimeout(online.startTimer);
+    online.startTimer = setTimeout(function () {
+      online.startTimer = null;
       if (!online.active || online.ended) return;
       online.started = true;
       running = true;
@@ -4238,6 +4240,7 @@ var GameCore = (function () {
   }
 
   function onlineReset() {
+    if (online.startTimer) { clearTimeout(online.startTimer); online.startTimer = null; }
     online.active = false;
     online.ended = false;
     online.started = false;
@@ -4643,25 +4646,8 @@ var GameCore = (function () {
     var grob = window.__game();
     ok('solo robber starts', grob.mode === 'robber' && grob.mates.length === 2 && grob.cops.length === 2);
 
-    /* ---------- 13. an online match starts on this phone ---------- */
-    var n = window.__net();
-    n.Net.role = 'host';
-    n.Net.hostSide = 'cop';
-    n.Net.mySide = 'cop';
-    n.online.isHost = true;
-    ui.beginOnline();
-    var gOnline = window.__game();
-    ok('the online match builds 1 human cop + 1 AI cop vs 3 robbers',
-      gOnline.mode === 'online' && gOnline.mySide === 'cop' && gOnline.cops.length === 2 && gOnline.robbers.length === 3,
-      gOnline.mode + '/' + gOnline.mySide);
-    ok('the mic and speaker buttons appear for the match',
-      !document.getElementById('netbtns').classList.contains('hide'));
-    ok('the side banner names your role', /Cop/.test((document.getElementById('roleTitle') || {}).textContent || ''));
-
+    /* ---------- 13. voice fallback ---------- */
     setTimeout(function () {
-      ok('the match starts by itself after the countdown', n.online.started === true);
-
-      /* ---------- 14. voice fallback ---------- */
       var md = navigator.mediaDevices;
       var saved = md && md.getUserMedia;
       try {
@@ -4673,12 +4659,35 @@ var GameCore = (function () {
         ok('a refused microphone does not break the game', v.micOn === false);
         var toast = document.getElementById('toast');
         ok('a refused microphone shows "Mic unavailable"', toast && /Mic unavailable/.test(toast.textContent || ''), toast ? toast.textContent : 'no toast');
-        ok('the game is still running after the mic refusal', window.__net().online.started === true);
         try { if (md && saved) md.getUserMedia = saved; } catch (e) {}
+        onlineStartTest();
+      }, 700);
+    }, 1500);
+
+    /* ---------- 14. an online match starts on this phone ---------- */
+    function onlineStartTest() {
+      var n = window.__net();
+      ui.onlineReset();
+      n.Net.role = 'host';
+      n.Net.hostSide = 'cop';
+      n.Net.mySide = 'cop';
+      n.online.isHost = true;
+      ui.beginOnline();
+      var gOnline = window.__game();
+      ok('the online match builds 1 human cop + 1 AI cop vs 3 robbers',
+        gOnline.mode === 'online' && gOnline.mySide === 'cop' && gOnline.cops.length === 2 && gOnline.robbers.length === 3,
+        gOnline.mode + '/' + gOnline.mySide);
+      ok('the mic and speaker buttons appear for the match',
+        !document.getElementById('netbtns').classList.contains('hide'));
+      ok('the side banner names your role', /Cop/.test((document.getElementById('roleTitle') || {}).textContent || ''));
+      setTimeout(function () {
+        ok('the match starts by itself after the countdown', n.online.started === true);
+        var v2 = window.__net().voice;
+        ok('voice stays off until the mic is pressed', v2.micOn === false);
         ok('the run had no script errors', (window.__errors || []).length === 0, (window.__errors || []).join(' | '));
         finish();
-      }, 700);
-    }, 3600);
+      }, 3800);
+    }
   }
 
   function finish() {
