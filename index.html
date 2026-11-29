@@ -4595,6 +4595,10 @@ var GameCore = (function () {
       if (Date.now() - online.lastStateAt > 8000) { onConnClose(); return; }
     }
 
+    // a pair whose first call failed (a phone still opening) gets another go
+    online.voiceT = (online.voiceT || 0) + dt;
+    if (online.voiceT > 4) { online.voiceT = 0; voiceMesh(); }
+
     if (game.status !== 'playing') endOnline();
   }
 
