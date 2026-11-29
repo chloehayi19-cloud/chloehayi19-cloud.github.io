@@ -2480,6 +2480,133 @@ document.addEventListener('visibilitychange', function(){
     return res;
   }
 
+  /* 비용 최소 경로 (발판 인덱스) — 사람이 타는 자연스러운 사다리(작은 상승)를 고름 */
+  function pathIdx(ph){
+    var n = platforms.length, i, j, goalIdx = -1;
+    var dist = [], prev = [], done = [];
+    for (i = 0; i < n; i++){ dist[i] = Infinity; prev[i] = -1; }
+    for (j = 0; j < n; j++) if (platforms[j].type === 'goal') goalIdx = j;
+    dist[0] = 0;
+    for (var iter = 0; iter < n; iter++){
+      var cur = -1, bd = Infinity;
+      for (i = 0; i < n; i++) if (!done[i] && dist[i] < bd){ bd = dist[i]; cur = i; }
+      if (cur < 0) break;
+      done[cur] = true;
+      if (cur === goalIdx) break;
+      for (j = 0; j < n; j++){
+        if (done[j] || j === cur || platforms[j].type === 'lava') continue;
+        if (!jumpReach(platforms[cur], platforms[j], ph)) continue;
+        var cost = (platforms[j].y - platforms[cur].y) + Math.abs(platforms[j].x - platforms[cur].x) * 0.25;
+        if (dist[cur] + cost < dist[j]){ dist[j] = dist[cur] + cost; prev[j] = cur; }
+      }
+    }
+    if (goalIdx < 0 || !isFinite(dist[goalIdx])) return null;
+    var path = [], k = goalIdx;
+    while (k >= 0){ path.unshift(k); k = prev[k]; }
+    return path;
+  }
+
+  /* 실제 게임 물리(updatePlayer)로 A → B 점프 재현 (수평은 B 위로 조준) */
+  function tryHop(A, B){
+    var ph = curTower.phys;
+    var dir = (B.x === A.x) ? 0 : (B.x > A.x ? 1 : -1);
+    var halfA = Math.max(0, A.w/2 - 18);
+    player.x = clamp(B.x, A.x - halfA, A.x + halfA);
+    player.y = A.y;
+    player.vx = 0; player.vy = 0;
+    player.grounded = true; player.ground = A;
+    player.coyote = COYOTE; player.jumpBuf = JBUF; player.jumpHeld = true;
+    player.invuln = 3; player.squash = 0;
+    inLeft = inRight = kbLeft = kbRight = false;
+    var dt = 1/120, t = 0, landed = null;
+    while (t < 3.4){
+      player.vx = clamp((B.x - player.x) * 8, -ph.move, ph.move);
+      updatePlayer(dt);
+      t += dt;
+      if (player.grounded && player.ground && player.ground !== A){
+        landed = player.ground;
+        if (landed.type !== 'spring') break;
+      }
+      /* 스프링에 닿아 튕긴 순간도 착지로 침 */
+      if (!player.grounded && Math.abs(player.vy - ph.spring) < 1){
+        for (var q = 0; q < platforms.length; q++){
+          var pp = platforms[q];
+          if (pp.type === 'spring' && Math.abs(pp.y - player.y) < 4 && Math.abs(pp.x - player.x) <= pp.w/2 + 2){
+            landed = pp;
+            break;
+          }
+        }
+        if (landed === B || (landed && Math.abs(landed.y - B.y) < 2)) break;
+      }
+      if (player.y < A.y - 500) break;
+    }
+    inLeft = inRight = false;
+    var ok = (landed === B) || (landed && Math.abs(landed.y - B.y) < 2);
+    return { ok: !!ok, landed: landed ? landed.type : null, idx: landed ? platforms.indexOf(landed) : -1 };
+  }
+
+  /* 지금 발판에서 오를 다음 발판 고르기 (가까운 위 우선) */
+  function pickNext(A, tried, ph){
+    var maxRise = (A.type === 'spring' ? ph.spring : ph.jump);
+    maxRise = maxRise * maxRise / (2 * ph.grav) * 0.985;
+    var best = -1, bestScore = 1e9;
+    for (var i = 0; i < platforms.length; i++){
+      var p = platforms[i];
+      if (i === platforms.indexOf(A) || p.type === 'lava' || tried[i]) continue;
+      var rise = p.y - A.y;
+      if (rise < 20 || rise > maxRise) continue;
+      var dx = Math.abs(p.x - A.x);
+      if (!jumpReach(A, p, ph)) continue;
+      var sc = rise * 2.2 + dx;
+      if (sc < bestScore){ bestScore = sc; best = i; }
+    }
+    return best;
+  }
+
+  /* 타워 전체를 실제 물리 엔진으로 완주 재현 (플레이어처럼 오를 곳을 골라 오름) */
+  function replayTower(t){
+    var keep = curTower;
+    applyTower(t);
+    buildLevel();
+    for (var i = 0; i < checkpoints.length; i++) checkpoints[i].active = (i === 0);
+    cp = checkpoints[0];
+    state = 'replay';
+    var ph = curTower.phys;
+    var curIdx = 0, hops = 0, fails = [], tried = {}, cleared = false;
+    player.x = 230; player.y = 0; player.vx = 0; player.vy = 0;
+    player.grounded = true; player.ground = platforms[0];
+    var guard = 0;
+    while (guard++ < 260){
+      var A = platforms[curIdx];
+      if (A.type === 'goal'){ cleared = true; break; }
+      var pick = pickNext(A, tried, ph);
+      if (pick < 0){
+        fails.push({ stuck: true, fromY: Math.round(A.y), fromX: Math.round(A.x), type: A.type });
+        break;
+      }
+      var r = tryHop(A, platforms[pick]);
+      if (r.idx >= 0 && platforms[r.idx].y > A.y + 10){
+        curIdx = r.idx; hops++; tried = {};
+        if (state === 'cleared' || platforms[curIdx].type === 'goal'){ cleared = true; break; }
+      } else {
+        tried[pick] = true;
+        fails.push({ fromY: Math.round(A.y), toY: Math.round(platforms[pick].y), btype: platforms[pick].type, landed: r.landed });
+        if (Object.keys(tried).length >= 5) break;
+      }
+    }
+    var res = { tower: t.id, name: t.name, ok: cleared, hops: hops, fails: fails };
+    state = 'playing';
+    elClear.classList.add('hidden');
+    elHud.classList.add('hidden');
+    elProg.classList.add('hidden');
+    elControls.classList.add('hidden');
+    elMenu.classList.remove('hidden');
+    applyTower(keep);
+    buildLevel();
+    cp = checkpoints[0];
+    return res;
+  }
+
   window.__tower = {
     state: function(){
       return {
@@ -2504,6 +2631,8 @@ document.addEventListener('visibilitychange', function(){
     },
     reach: function(){ return verifyTower(curTower); },
     verifyAll: function(){ return TOWERS.map(function(t){ return verifyTower(t); }); },
+    replay: function(id){ return replayTower(id ? TOWERS_BY_ID[id] : curTower); },
+    replayAll: function(){ return TOWERS.map(function(t){ return replayTower(t); }); },
     platforms: function(){
       return platforms.map(function(p){
         return { x: p.x, y: p.y, w: p.w, type: p.type, solid: isSolid(p), floor: p.floor };
