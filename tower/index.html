@@ -110,6 +110,8 @@
     -webkit-overflow-scrolling:touch;
   }
   .overlay.hidden{display:none;}
+  .overlay::-webkit-scrollbar{width:0;height:0;}
+  .overlay{scrollbar-width:none;}
   .logo{font-size:clamp(30px,9.5vw,52px);line-height:1.05;letter-spacing:-2px;font-weight:900;
     text-shadow:0 6px 0 rgba(80,40,140,.45), 0 14px 30px rgba(0,0,0,.28);}
   .logo .em{font-style:normal;-webkit-text-fill-color:initial;color:initial;}
