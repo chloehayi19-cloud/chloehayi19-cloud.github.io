@@ -363,6 +363,8 @@
     transition: opacity .2s ease, transform .2s ease;
   }
   #toast.hide{ opacity:0; pointer-events:none; transform: translateX(-50%) translateY(8px); }
+  #netbtns.hide{ display:none; }
+  body.menu #hud, body.menu #stick, body.menu #catch{ opacity:0; pointer-events:none; transition: opacity .18s ease; }
 
   @media (max-height: 640px){
     :root{ --stick: 116px; --knob: 50px; }
@@ -3139,6 +3141,7 @@ var GameCore = (function () {
   /* ---------------- screens ---------------- */
   function startGame(which) {
     onlineReset();
+    document.body.classList.remove('menu');
     var modeName = which === 'robber' ? 'robber' : 'cop';
     game = modeName === 'robber' ? C.createRobberGame() : C.createGame();
     floats.length = 0;
@@ -3197,6 +3200,7 @@ var GameCore = (function () {
 
   function showStart() {
     running = false;
+    document.body.classList.add('menu');
     actHeld = false;
     catchQueued = false;
     actQueued = false;
@@ -3803,6 +3807,7 @@ var GameCore = (function () {
   function showCreate() {
     onlineReset();
     running = false;
+    document.body.classList.add('menu');
     card.innerHTML = createRoomHTML();
     ov.classList.remove('hide');
     var b1 = document.getElementById('btnCopyCode');
@@ -3826,6 +3831,7 @@ var GameCore = (function () {
   function showJoin(prefill, auto) {
     onlineReset();
     running = false;
+    document.body.classList.add('menu');
     card.innerHTML = joinRoomHTML(prefill);
     ov.classList.remove('hide');
     var inp = document.getElementById('joinCode');
@@ -3875,9 +3881,20 @@ var GameCore = (function () {
     peer.on('connection', function (c) {
       if (Net.conn) { try { c.close(); } catch (e) {} return; }
       Net.conn = c;
-      Net.connected = true;
       hookConn(c);
-      whenOpen(c, hostHandshake);
+      setWait('Player 2 joined — starting…');
+      var openTimer = setTimeout(function () {
+        if (!Net.connected) {
+          try { c.close(); } catch (e) {}
+          Net.conn = null;
+          setWait('Player 2 could not connect — waiting…');
+        }
+      }, 12000);
+      whenOpen(c, function () {
+        clearTimeout(openTimer);
+        Net.connected = true;
+        hostHandshake();
+      });
     });
     peer.on('call', onIncomingCall);
     peer.on('error', function (err) {
@@ -3896,14 +3913,13 @@ var GameCore = (function () {
   }
 
   function hostHandshake() {
-    if (!online.isHost && Net.role === 'host') {
-      var hs = C.randSide();
-      online.isHost = true;
-      Net.hostSide = hs;
-      Net.mySide = hs;
-      send({ t: 'start', side: hs, code: Net.code });
-      beginOnline();
-    }
+    if (online.isHost || Net.role !== 'host') return;
+    var hs = C.randSide();
+    online.isHost = true;
+    Net.hostSide = hs;
+    Net.mySide = hs;
+    send({ t: 'start', side: hs, code: Net.code });
+    beginOnline();
   }
 
   /* ---------------- guest ---------------- */
@@ -3933,7 +3949,11 @@ var GameCore = (function () {
         if (!c) { setJoinErr('Could not reach that room.'); return; }
         Net.conn = c;
         hookConn(c);
+        var jt = setTimeout(function () {
+          if (!Net.connected) setJoinErr('Could not reach that room. Check the code and that both phones are online.');
+        }, 14000);
         whenOpen(c, function () {
+          clearTimeout(jt);
           Net.connected = true;
           setJoinErr('Connected — starting…', true);
         });
@@ -4036,6 +4056,7 @@ var GameCore = (function () {
   /* ---------------- the match itself ---------------- */
 
   function beginOnline() {
+    document.body.classList.remove('menu');
     online.active = true;
     online.ended = false;
     online.started = false;
@@ -4622,22 +4643,42 @@ var GameCore = (function () {
     var grob = window.__game();
     ok('solo robber starts', grob.mode === 'robber' && grob.mates.length === 2 && grob.cops.length === 2);
 
-    /* ---------- 13. voice fallback ---------- */
-    var md = navigator.mediaDevices;
-    var saved = md && md.getUserMedia;
-    try {
-      if (md) md.getUserMedia = function () { return Promise.reject(new Error('nope')); };
-      ui.toggleMic();
-    } catch (e) {}
+    /* ---------- 13. an online match starts on this phone ---------- */
+    var n = window.__net();
+    n.Net.role = 'host';
+    n.Net.hostSide = 'cop';
+    n.Net.mySide = 'cop';
+    n.online.isHost = true;
+    ui.beginOnline();
+    var gOnline = window.__game();
+    ok('the online match builds 1 human cop + 1 AI cop vs 3 robbers',
+      gOnline.mode === 'online' && gOnline.mySide === 'cop' && gOnline.cops.length === 2 && gOnline.robbers.length === 3,
+      gOnline.mode + '/' + gOnline.mySide);
+    ok('the mic and speaker buttons appear for the match',
+      !document.getElementById('netbtns').classList.contains('hide'));
+    ok('the side banner names your role', /Cop/.test((document.getElementById('roleTitle') || {}).textContent || ''));
+
     setTimeout(function () {
-      var v = window.__net().voice;
-      ok('a refused microphone does not break the game', v.micOn === false);
-      var toast = document.getElementById('toast');
-      ok('a refused microphone shows "Mic unavailable"', toast && /Mic unavailable/.test(toast.textContent || ''), toast ? toast.textContent : 'no toast');
-      try { if (md && saved) md.getUserMedia = saved; } catch (e) {}
-      ok('the run had no script errors', (window.__errors || []).length === 0, (window.__errors || []).join(' | '));
-      finish();
-    }, 600);
+      ok('the match starts by itself after the countdown', n.online.started === true);
+
+      /* ---------- 14. voice fallback ---------- */
+      var md = navigator.mediaDevices;
+      var saved = md && md.getUserMedia;
+      try {
+        if (md) md.getUserMedia = function () { return Promise.reject(new Error('nope')); };
+        ui.toggleMic();
+      } catch (e) {}
+      setTimeout(function () {
+        var v = window.__net().voice;
+        ok('a refused microphone does not break the game', v.micOn === false);
+        var toast = document.getElementById('toast');
+        ok('a refused microphone shows "Mic unavailable"', toast && /Mic unavailable/.test(toast.textContent || ''), toast ? toast.textContent : 'no toast');
+        ok('the game is still running after the mic refusal', window.__net().online.started === true);
+        try { if (md && saved) md.getUserMedia = saved; } catch (e) {}
+        ok('the run had no script errors', (window.__errors || []).length === 0, (window.__errors || []).join(' | '));
+        finish();
+      }, 700);
+    }, 3600);
   }
 
   function finish() {
