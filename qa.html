@@ -2238,7 +2238,7 @@ var GameCore = (function () {
   /* ---------------- drawing: the villa ---------------- */
 
   function drawFloor(cam) {
-    ctx.fillStyle = '#0d1219';
+    ctx.fillStyle = '#161c26';
     ctx.fillRect(cam.x - 60, cam.y - 60, cam.w + 120, cam.h + 120);
 
     for (var i = 0; i < C.ROOMS.length; i++) {
@@ -2251,38 +2251,38 @@ var GameCore = (function () {
       ctx.clip();
 
       if (rm.floor === 'wood') {
-        ctx.fillStyle = '#553f2e';
+        ctx.fillStyle = '#6d5439';
         ctx.fillRect(rm.x, rm.y, rm.w, rm.h);
         var ph = 44, row = 0;
         for (var y = rm.y; y < rm.y + rm.h; y += ph, row++) {
-          ctx.fillStyle = (row % 2) ? '#5b4531' : '#523c2b';
+          ctx.fillStyle = (row % 2) ? '#74593e' : '#6a5038';
           ctx.fillRect(rm.x, y, rm.w, ph);
-          ctx.fillStyle = 'rgba(28,18,11,0.55)';
+          ctx.fillStyle = 'rgba(40,26,15,0.42)';
           ctx.fillRect(rm.x, y, rm.w, 1.6);
           var off = (row % 2) * 92;
           for (var x = rm.x + off; x < rm.x + rm.w; x += 184) {
             ctx.fillRect(x, y, 1.4, ph);
           }
         }
-        ctx.fillStyle = 'rgba(255,214,160,0.05)';
+        ctx.fillStyle = 'rgba(255,214,160,0.07)';
         ctx.fillRect(rm.x, rm.y, rm.w, rm.h);
       } else if (rm.floor === 'tile') {
-        ctx.fillStyle = '#3c4852';
+        ctx.fillStyle = '#4f5d68';
         ctx.fillRect(rm.x, rm.y, rm.w, rm.h);
         var ts = 52, tr = 0;
         for (var ty = rm.y; ty < rm.y + rm.h; ty += ts, tr++) {
           var tc = 0;
           for (var tx = rm.x; tx < rm.x + rm.w; tx += ts, tc++) {
-            ctx.fillStyle = ((tr + tc) % 2 === 0) ? '#46535d' : '#3f4a54';
+            ctx.fillStyle = ((tr + tc) % 2 === 0) ? '#586771' : '#505d67';
             ctx.fillRect(tx + 1.5, ty + 1.5, ts - 3, ts - 3);
           }
         }
         ctx.fillStyle = 'rgba(210,235,255,0.035)';
         ctx.fillRect(rm.x, rm.y, rm.w, rm.h);
       } else {
-        ctx.fillStyle = '#37333f';
+        ctx.fillStyle = '#4a4552';
         ctx.fillRect(rm.x, rm.y, rm.w, rm.h);
-        ctx.strokeStyle = 'rgba(18,16,22,0.6)';
+        ctx.strokeStyle = 'rgba(28,24,34,0.5)';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         var ss = 58;
@@ -2322,8 +2322,8 @@ var GameCore = (function () {
     ctx.fillStyle = 'rgba(0,0,0,0.5)';
     rr(ctx, w.x + 3, w.y + 5, w.w, w.h, 7); ctx.fill();
     var g = ctx.createLinearGradient(w.x, w.y, w.x + w.w * 0.4, w.y + w.h);
-    g.addColorStop(0, '#aca192');
-    g.addColorStop(1, '#8a8074');
+    g.addColorStop(0, '#bab0a0');
+    g.addColorStop(1, '#948a7c');
     ctx.fillStyle = g;
     rr(ctx, w.x, w.y, w.w, w.h, 5); ctx.fill();
     ctx.fillStyle = 'rgba(255,248,236,0.22)';
@@ -2423,21 +2423,21 @@ var GameCore = (function () {
         ctx.fillRect(x + w - 12, y + 8, 4, h * 0.2);
         break;
       case 'sofa': {
-        fBox(f, 8, '#3f5d7e', '#2b4059');
+        fBox(f, 8, '#4a6b8f', '#33506e');
         var horiz = w >= h;
-        ctx.fillStyle = '#4a6b8f';
+        ctx.fillStyle = '#547499';
         if (horiz) {
           rr(ctx, x + 6, y + 5, w - 12, Math.max(10, h * 0.30), 6); ctx.fill();
           var cw = (w - 22) / 3;
           for (var c = 0; c < 3; c++) {
-            ctx.fillStyle = c % 2 ? '#517090' : '#4d7094';
+            ctx.fillStyle = c % 2 ? '#5b7c9e' : '#557aa0';
             rr(ctx, x + 8 + c * cw, y + h * 0.34, cw - 4, h * 0.56, 6); ctx.fill();
           }
         } else {
           rr(ctx, x + 5, y + 6, Math.max(10, w * 0.30), h - 12, 6); ctx.fill();
           var ch = (h - 22) / 3;
           for (var c2 = 0; c2 < 3; c2++) {
-            ctx.fillStyle = c2 % 2 ? '#517090' : '#4d7094';
+            ctx.fillStyle = c2 % 2 ? '#5b7c9e' : '#557aa0';
             rr(ctx, x + w * 0.34, y + 8 + c2 * ch, w * 0.56, ch - 4, 6); ctx.fill();
           }
         }
