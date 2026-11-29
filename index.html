@@ -423,19 +423,19 @@
 <div id="ov">
   <div class="card" id="card">
     <h1>🚔 Cops <span class="vs">vs</span> Robbers</h1>
-    <p class="sub">Furnished villa heist · 5 diamonds · one thief crew</p>
+    <p class="sub">Furnished villa heist · 5 diamonds · solo or 2 players</p>
     <div class="modeBox">
       <div class="modeTitle">👤 Solo vs AI</div>
       <button class="big sm" id="btnCop">👮 Play as Cop</button>
       <button class="big sm alt" id="btnRobber">🥷 Play as Robber</button>
     </div>
     <div class="modeBox online">
-      <div class="modeTitle">🌐 Online · 2 players <span class="tag">Voice chat</span></div>
+      <div class="modeTitle">🌐 Online · 2 players <span class="tag">Voice · No AI</span></div>
       <button class="big sm green" id="btnCreate">🏠 Create Room</button>
       <button class="big sm ghost" id="btnJoin">🔗 Join Room</button>
-      <p class="note">One code, two phones. Sides are drawn at random.</p>
+      <p class="note">One code, two phones. Two real players, 1v1 — sides are drawn at random.</p>
     </div>
-    <p class="kbd">👮 <b>Cop:</b> sweep the light, get close, hit <b>Catch!</b> — catch all 3 robbers or run the clock out.<br>
+    <p class="kbd">👮 <b>Cop:</b> sweep the light, get close, hit <b>Catch!</b> — catch every robber or run the clock out.<br>
     🥷 <b>Robber:</b> loot 5 diamonds in 75s, <b>Hide</b> in wardrobes, under tables, behind plants.<br>
     Desktop: arrows/WASD + Space · Phone: left stick + right action button</p>
 
@@ -580,14 +580,10 @@ var GameCore = (function () {
     { x: 1350, y: 700 }
   ];
 
+  // online rooms are 1v1 between two real players: one cop start, one robber start
   var ONLINE_START = {
     cop: { x: 740, y: 530 },
-    copAI: { x: 1200, y: 960 },
-    robber: { x: 200, y: 300 },
-    robberAI: [
-      { x: 300, y: 900 },
-      { x: 860, y: 960 }
-    ]
+    robber: { x: 200, y: 300 }
   };
 
 
@@ -1523,17 +1519,17 @@ var GameCore = (function () {
   }
 
   /* ================= MODE: TWO PLAYERS ONLINE =================
-     One human cop + one AI cop against one human robber + two AI robbers.
-     The host runs the simulation; the guest sends its input and draws the
-     snapshots it receives. Voice chat rides on the same peer connection. */
+     Real players only: one human cop against one human robber, 1v1, no AI on
+     either side. The host runs the simulation; the guest sends its input and
+     draws the snapshots it receives. Voice chat rides on the same peer
+     connection. */
 
   var CFG_O = {
-    time: 75,
+    time: 90,          // 1v1: one robber alone has to cross the villa for 5 gems
     copSpeed: 172,
     robberSpeed: 162,
     copCatchRange: 54,
     copCatchCd: 0.5,
-    aiCatchRange: 26,
     hiddenDiscover: 150,
     exposeTime: 0.45
   };
@@ -1597,12 +1593,12 @@ var GameCore = (function () {
     var i;
     for (i = 0; i < GEMS.length; i++) g.gems.push({ x: GEMS[i].x, y: GEMS[i].y, taken: false, id: i });
 
-    var aiCop = makeCopAt(ONLINE_START.copAI.x, ONLINE_START.copAI.y, 0);
-    var hCop = makeCopAt(ONLINE_START.cop.x, ONLINE_START.cop.y, 1);
+    // exactly two characters on the map: one cop and one robber, both human
+    var hCop = makeCopAt(ONLINE_START.cop.x, ONLINE_START.cop.y, 0);
     hCop.human = true;
     hCop.owner = hostSide === 'cop' ? 'host' : 'guest';
     hCop.waitT = 0;
-    g.cops.push(aiCop, hCop);
+    g.cops.push(hCop);
 
     var hRob = makeMate(0, ONLINE_START.robber.x, ONLINE_START.robber.y);
     hRob.human = true;
@@ -1611,17 +1607,11 @@ var GameCore = (function () {
     hRob.nearSpot = null; hRob.nearGem = null;
     hRob.stealT = 0; hRob.moving = false; hRob.exposeT = 0;
     g.robbers.push(hRob);
-
-    for (i = 0; i < ONLINE_START.robberAI.length; i++) {
-      var m = makeMate(i + 1, ONLINE_START.robberAI[i].x, ONLINE_START.robberAI[i].y);
-      m.human = false; m.owner = 'ai'; m.moving = false; m.exposeT = 0;
-      seekGem(g, m);
-      g.robbers.push(m);
-    }
     return g;
   }
 
-  // point g.player / g.mates at the character this device controls
+  // point g.player at the character this device controls
+  // (g.mates stays empty — an online room has no AI and no crewmates)
   function bindSides(g, owner) {
     var i;
     g.player = null; g.mySide = ''; g.mates = [];
@@ -1630,7 +1620,6 @@ var GameCore = (function () {
     }
     for (i = 0; i < g.robbers.length; i++) {
       if (g.robbers[i].human && g.robbers[i].owner === owner) { g.player = g.robbers[i]; g.mySide = 'robber'; }
-      else if (!g.robbers[i].human) g.mates.push(g.robbers[i]);
     }
     return g;
   }
@@ -1729,7 +1718,7 @@ var GameCore = (function () {
     return best;
   }
 
-  // the flashlight cone of a human cop (wider than an AI cop's)
+  // the human cop's flashlight cone
   function copLightHitsFor(c, x, y, d) {
     if (d > CFG.lightRange) return false;
     var ang = Math.atan2(y - c.y, x - c.x);
@@ -1751,74 +1740,6 @@ var GameCore = (function () {
     }
     if (d < CFG_R.copAmbient) return hasLOS(c.x, c.y, r.x, r.y);
     return copLightHits(c, r.x, r.y, d);
-  }
-
-  function copSpotRobbers(g, c) {
-    var best = null, bd = Infinity;
-    for (var i = 0; i < g.robbers.length; i++) {
-      var r = g.robbers[i];
-      if (r.caught) continue;
-      if (!copSeesForRules(g, c, r)) continue;
-      var d = distXY(r.x, r.y, c.x, c.y);
-      if (d < bd) { bd = d; best = r; }
-    }
-    return best;
-  }
-
-  function updateAiCop(g, c, dt) {
-    c.walk += dt;
-    if (c.waitT > 0) {
-      c.waitT -= dt;
-      c.facing = c.dir + Math.sin(g.t * 1.25 + c.phase) * 0.95;
-      return;
-    }
-    var seen = copSpotRobbers(g, c);
-    if (seen) {
-      if (c.seeT === 0 && c.state !== 'chase') g.events.push({ type: 'spotted', x: seen.x, y: seen.y });
-      c.seeT += dt;
-    } else {
-      c.seeT = 0;
-    }
-    var noticed = seen && (c.state === 'chase' || c.seeT >= CFG_R.copNotice);
-    if (noticed) {
-      c.state = 'chase';
-      c.target = seen;
-      c.chaseT = CFG_R.copSpotTime;
-      c.lastSeen = { x: seen.x, y: seen.y };
-      c.alert = 1;
-      if (seen.human) g.spotted = 1.1;
-    } else {
-      c.alert = Math.max(0, c.alert - dt);
-      if (c.state === 'chase') {
-        c.chaseT -= dt;
-        if (c.chaseT <= 0) { c.state = 'patrol'; c.target = null; c.way = null; c.path = null; }
-      }
-    }
-
-    var px = c.x, py = c.y;
-    if (c.state === 'chase') {
-      var tgt = (c.target && !c.target.caught && !c.target.hidden) ? c.target : c.lastSeen;
-      if (tgt) {
-        followPath(c, dt, CFG_R.copChase, tgt.x, tgt.y);
-        if (c.target) { c.lastSeen.x = c.target.x; c.lastSeen.y = c.target.y; }
-      }
-    } else {
-      if (!c.way || distXY(c.x, c.y, c.way.x, c.way.y) < 34) {
-        var idx = Math.floor(Math.random() * PATROL_POINTS.length);
-        for (var t = 0; t < 5 && c.way &&
-             distXY(PATROL_POINTS[idx].x, PATROL_POINTS[idx].y, c.way.x, c.way.y) < 280; t++) {
-          idx = Math.floor(Math.random() * PATROL_POINTS.length);
-        }
-        c.way = PATROL_POINTS[idx];
-        c.path = null;
-      }
-      followPath(c, dt, CFG_R.copSpeed, c.way.x, c.way.y);
-    }
-
-    var mvx = c.x - px, mvy = c.y - py;
-    if (Math.abs(mvx) + Math.abs(mvy) > 0.01) c.dir = Math.atan2(mvy, mvx);
-    c.moving = Math.abs(mvx) + Math.abs(mvy) > 0.02;
-    c.facing = c.state === 'chase' ? c.dir : c.dir + Math.sin(g.t * 1.25 + c.phase) * 0.95;
   }
 
   function stepOnline(g, dt, inHost, inGuest) {
@@ -1867,19 +1788,7 @@ var GameCore = (function () {
       if (g.status !== 'playing') return g;
     }
 
-    /* ---- the AI cop ---- */
-    for (i = 0; i < g.cops.length; i++) if (!g.cops[i].human) updateAiCop(g, g.cops[i], dt);
-
-    /* ---- the AI crewmates ---- */
-    for (i = 0; i < g.robbers.length; i++) {
-      var m = g.robbers[i];
-      if (m.human || m.caught) continue;
-      var th = nearestCopTo(g, m.x, m.y);
-      g.threatX = th ? th.c.x : 0;
-      g.threatY = th ? th.c.y : 0;
-      robberThink(g, m, dt, mateScared(g, m), th ? th.d : 9999);
-      if (g.status !== 'playing') break;
-    }
+    /* ---- 1v1: there is no AI left to step, only the two players above ---- */
 
     /* ---- a light landing on a hidden robber flushes them out ---- */
     for (i = 0; i < g.robbers.length; i++) {
@@ -1903,20 +1812,6 @@ var GameCore = (function () {
 
     /* ---- the human cop's light on the robber also trips the warning ---- */
     if (hc && hr && !hr.caught && copSeesForRules(g, hc, hr)) g.spotted = 1.1;
-
-    /* ---- an AI cop grabs whoever it walks into ---- */
-    for (i = 0; i < g.cops.length; i++) {
-      var cp = g.cops[i];
-      if (cp.human) continue;
-      for (k = 0; k < g.robbers.length; k++) {
-        var rb = g.robbers[k];
-        if (rb.caught || rb.hidden) continue;
-        if (distXY(cp.x, cp.y, rb.x, rb.y) <= CFG_O.aiCatchRange && hasLOS(cp.x, cp.y, rb.x, rb.y)) {
-          catchRobber(g, rb);
-          if (g.status !== 'playing') return g;
-        }
-      }
-    }
 
     /* ---- the clock ---- */
     if (g.status === 'playing') {
@@ -2178,7 +2073,8 @@ var GameCore = (function () {
   /* ---------------- HUD state ---------------- */
   function updateHud() {
     var g = game;
-    elCaught.textContent = g.caught + '/3';
+    var copTotal = g.robbers ? g.robbers.length : 3;
+    elCaught.textContent = g.caught + '/' + copTotal;
     elStolen.textContent = g.stolen + '/5';
     elTime.textContent = Math.ceil(g.timeLeft);
     chipStolen.className = 'chip' + (g.stolen >= 4 ? ' danger' : (g.stolen >= 2 ? ' warn' : ''));
@@ -3182,20 +3078,20 @@ var GameCore = (function () {
   function startScreenHTML() {
     return '' +
       '<h1>🚔 Cops <span class="vs">vs</span> Robbers</h1>' +
-      '<p class="sub">Furnished villa heist · 5 diamonds · one thief crew</p>' +
+      '<p class="sub">Furnished villa heist · 5 diamonds · solo or 2 players</p>' +
       '<div class="modeBox">' +
         '<div class="modeTitle">👤 Solo vs AI</div>' +
         '<button class="big sm" id="btnCop">👮 Play as Cop</button>' +
         '<button class="big sm alt" id="btnRobber">🥷 Play as Robber</button>' +
       '</div>' +
       '<div class="modeBox online">' +
-        '<div class="modeTitle">🌐 Online · 2 players <span class="tag">Voice chat</span></div>' +
+        '<div class="modeTitle">🌐 Online · 2 players <span class="tag">Voice · No AI</span></div>' +
         '<button class="big sm green" id="btnCreate">🏠 Create Room</button>' +
         '<button class="big sm ghost" id="btnJoin">🔗 Join Room</button>' +
-        '<p class="note">One code, two phones. Sides are drawn at random.</p>' +
+        '<p class="note">One code, two phones. Two real players, 1v1 — sides are drawn at random.</p>' +
       '</div>' +
-      '<p class="kbd">👮 <b>Cop:</b> sweep the light, get close, hit <b>Catch!</b> — catch all 3 robbers or run the clock out.<br>' +
-      '🥷 <b>Robber:</b> loot 5 diamonds in 75s, <b>Hide</b> in wardrobes, under tables, behind plants.<br>' +
+      '<p class="kbd">👮 <b>Cop:</b> sweep the light, get close, hit <b>Catch!</b> — catch every robber or run the clock out.<br>' +
+      '🥷 <b>Robber:</b> loot 5 diamonds before the clock runs out, <b>Hide</b> in wardrobes, under tables, behind plants.<br>' +
       'Desktop: arrows/WASD + Space · Phone: left stick + right action button</p>';
   }
 
@@ -3428,7 +3324,11 @@ var GameCore = (function () {
 
   function copBeamPts(c) {
     var pts = [{ x: c.x, y: c.y }];
-    var N = 46, spread = C.CFG_R.copLightHalfAngle, R = C.CFG_R.copLightRange;
+    // a human cop carries the wide flashlight; only a computer cop uses the narrow one
+    var human = !!c.human;
+    var N = 46;
+    var spread = human ? CFG.lightHalfAngle : C.CFG_R.copLightHalfAngle;
+    var R = human ? CFG.lightRange : C.CFG_R.copLightRange;
     for (var i = 0; i <= N; i++) {
       var a = c.facing - spread + (2 * spread) * (i / N);
       var d = C.castRay(c.x, c.y, a, R);
@@ -3467,11 +3367,11 @@ var GameCore = (function () {
     fctx.fillStyle = grad;
     fctx.fill();
 
-    // the AI cops' flashlight beams — visible from far away
+    // the cops' flashlight beams — visible from far away
     for (var c = 0; c < g.cops.length; c++) {
       var cop = g.cops[c];
       var pts = copBeamPts(cop);
-      var bg = fctx.createRadialGradient(cop.x, cop.y, 8, cop.x, cop.y, C.CFG_R.copLightRange);
+      var bg = fctx.createRadialGradient(cop.x, cop.y, 8, cop.x, cop.y, cop.human ? CFG.lightRange : C.CFG_R.copLightRange);
       bg.addColorStop(0, 'rgba(0,0,0,0.92)');
       bg.addColorStop(0.55, 'rgba(0,0,0,0.86)');
       bg.addColorStop(1, 'rgba(0,0,0,0)');
@@ -3482,7 +3382,7 @@ var GameCore = (function () {
       fctx.fillStyle = bg;
       fctx.fill();
 
-      var ar = C.CFG_R.copAmbient + 26;
+      var ar = cop.human ? CFG.ambientRadius + 26 : C.CFG_R.copAmbient + 26;
       var ag = fctx.createRadialGradient(cop.x, cop.y, 4, cop.x, cop.y, ar);
       ag.addColorStop(0, 'rgba(0,0,0,1)');
       ag.addColorStop(0.55, 'rgba(0,0,0,0.75)');
@@ -4103,8 +4003,8 @@ var GameCore = (function () {
     if (t1) t1.textContent = side === 'cop' ? 'You are the Cop' : 'You are the Robber';
     if (s1) {
       s1.innerHTML = side === 'cop'
-        ? 'Partner: <b>an AI cop</b><br>Against: <b>2 AI robbers + your friend</b><br>Catch all 3 robbers.'
-        : 'Crew: <b>2 AI robbers</b><br>Against: <b>a cop + your friend</b><br>Loot all 5 diamonds.';
+        ? 'Your friend is the <b>Robber</b><br>Catch them before they loot all <b>5 diamonds</b>.'
+        : 'Your friend is the <b>Cop</b><br>Loot all <b>5 diamonds</b> before the clock runs out.';
     }
     if (c1) c1.textContent = '3';
     el.classList.remove('hide');
@@ -4184,11 +4084,11 @@ var GameCore = (function () {
     var sideLine = copsWin ? 'Cops win' : 'Robbers win';
     var note;
     if (copsWin) {
-      if (why === 'busted') note = g.mySide === 'robber' ? 'A cop caught you red-handed.' : 'You caught the robber on the other phone.';
+      if (why === 'busted') note = g.mySide === 'robber' ? 'The cop caught you red-handed.' : 'You caught the robber on the other phone.';
       else if (why === 'time') note = 'Time ran out with ' + g.stolen + '/5 diamonds gone.';
-      else note = 'Every robber ended up in cuffs.';
+      else note = 'You caught the robber.';
     } else {
-      note = g.mySide === 'robber' ? 'All 5 diamonds left the house — clean getaway.' : 'They got all 5 diamonds before time ran out.';
+      note = g.mySide === 'robber' ? 'All 5 diamonds left the house — clean getaway.' : 'Your friend got all 5 diamonds before time ran out.';
     }
     var medal = iWin ? '🏆' : '💥';
     var title = iWin ? 'You Win!' : 'You Lose';
@@ -4197,7 +4097,7 @@ var GameCore = (function () {
       '<h1 style="text-align:center;margin-bottom:4px">' + title + '</h1>' +
       '<p class="sub" style="text-align:center;margin-bottom:14px"><b>' + sideLine + '</b> · ' + note + '</p>' +
       '<div class="stat">' +
-        '<div><b>' + g.caught + '/3</b><span>ROBBERS CAUGHT</span></div>' +
+        '<div><b>' + g.caught + '/' + g.robbers.length + '</b><span>ROBBER CAUGHT</span></div>' +
         '<div><b>' + g.stolen + '/5</b><span>DIAMONDS</span></div>' +
         '<div><b>' + Math.max(0, Math.ceil(g.timeLeft)) + 's</b><span>TIME LEFT</span></div>' +
       '</div>' +
