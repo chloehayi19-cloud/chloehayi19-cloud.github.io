@@ -5572,6 +5572,7 @@ var GameCore = (function () {
         ok('the bank has 22-26 hiding spots', c.HIDING.length >= 22 && c.HIDING.length <= 26, c.HIDING.length + ' spots');
       }
     }
+    c.setMap('mansion');
     var mansionSpots = c.HIDING.length;
     c.setMap('bank');
     var bankSpots = c.HIDING.length, bankLootCount = c.GEMS.length;
