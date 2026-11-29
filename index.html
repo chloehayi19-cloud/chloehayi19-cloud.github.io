@@ -290,6 +290,52 @@
   #stealTip.hide{ display:none; }
   @keyframes tapBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
 
+
+  /* ---------- the map picker on the start card ---------- */
+  .mapChips{ display:flex; gap:8px; margin:2px 0 12px; }
+  .mapChip{
+    flex:1; -webkit-appearance:none; appearance:none; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:1px;
+    padding:10px 6px 9px; border-radius:15px;
+    border:1.5px solid rgba(130,170,255,.22);
+    background: linear-gradient(180deg, rgba(40,58,100,.42), rgba(16,24,44,.34));
+    color:#c9d7f5; font-weight:900; touch-action:manipulation;
+  }
+  .mapChip b{ font-size:24px; line-height:1.1; }
+  .mapChip span{ font-size:12.5px; letter-spacing:.3px; }
+  .mapChip i{ font-style:normal; font-size:10.5px; color:#8ea2c9; letter-spacing:.3px; }
+  .mapChip.on{
+    border-color: rgba(255,196,90,.85);
+    background: linear-gradient(180deg, rgba(120,86,30,.55), rgba(52,32,10,.55));
+    box-shadow: 0 8px 20px rgba(230,160,40,.28), inset 0 1px 0 rgba(255,255,255,.16);
+    color:#ffe6b8;
+  }
+  .mapChip.on i{ color:#ffcf8a; }
+  .mapLabel{ font-size:11.5px; font-weight:800; letter-spacing:.6px; color:#b9c9ee; text-transform:uppercase; margin:0 0 6px; }
+
+  /* ---------- the build badge ---------- */
+  #ver{
+    position:fixed; z-index:9; left: calc(9px + env(safe-area-inset-left));
+    top: calc(9px + env(safe-area-inset-top));
+    padding:3px 7px 4px; border-radius:8px;
+    font-size:10.5px; font-weight:900; letter-spacing:.4px;
+    color:#a9ffd8; background: rgba(8,22,18,.72);
+    border:1px solid rgba(90,230,180,.35);
+    box-shadow:0 4px 12px rgba(0,0,0,.4);
+    pointer-events:none; font-variant-numeric:tabular-nums;
+  }
+  body:not(.menu) #ver{ opacity:.5; }
+
+  /* ---------- the speaker / mic pills ---------- */
+  #netbtns{ z-index:9; }
+  .netbtn.tap{ transform:scale(.92); }
+  .netbtn .lbl{ font-size:10px; font-weight:900; letter-spacing:.6px; margin-left:4px; }
+  .netbtn.needtap{
+    border-color: rgba(255,196,90,.9);
+    box-shadow:0 0 16px rgba(255,180,60,.55), 0 6px 16px rgba(0,0,0,.45);
+    animation: tapPulse .9s ease-in-out infinite;
+  }
+  @keyframes tapPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.06); } }
   /* ---------- start screen: mode blocks ---------- */
   .modeBox{
     margin:0 0 11px; padding:10px 11px 11px;
@@ -370,14 +416,15 @@
     display:flex; flex-direction:column; gap:8px; align-items:flex-end;
   }
   .netbtn{
-    width:46px; height:46px; border-radius:50%;
-    -webkit-appearance:none; appearance:none; cursor:pointer; padding:0;
-    display:flex; align-items:center; justify-content:center;
-    font-size:20px; line-height:1;
+    min-width:52px; height:44px; border-radius:22px; padding:0 11px;
+    -webkit-appearance:none; appearance:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:0;
+    font-size:19px; line-height:1;
     background: var(--glass); border:1.5px solid var(--edge);
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     color:#cfe0ff; box-shadow:0 6px 16px rgba(0,0,0,.45);
     touch-action:manipulation; position:relative;
+    transition: transform .1s ease, border-color .15s ease, box-shadow .15s ease;
   }
   .netbtn.off{ opacity:.55; filter: grayscale(1); }
   .netbtn.on{ border-color: rgba(75,230,180,.8); box-shadow:0 0 16px rgba(75,230,180,.45), 0 6px 16px rgba(0,0,0,.45); }
@@ -442,17 +489,18 @@
 </head>
 <body>
 <canvas id="cv"></canvas>
+<div id="ver" aria-label="Build version">v5</div>
 
 <div id="hud">
   <div class="chip" id="chipCaught"><span class="ico">🚔</span><b id="vCaught">0/3</b><span>caught</span></div>
-  <div class="chip" id="chipStolen"><span class="ico">💎</span><b id="vStolen">0/5</b><span>stolen</span></div>
+  <div class="chip" id="chipStolen"><span class="ico" id="icoLoot">💎</span><b id="vStolen">0/5</b><span id="lblStolen">stolen</span></div>
   <div class="chip" id="chipTime"><span class="ico">⏱</span><b id="vTime">60</b><span>sec</span></div>
   <div class="chip" id="chipRole" style="display:none"><span class="ico" id="vRole">👮 COP</span></div>
 </div>
 
 <div id="netbtns" class="hide">
-  <button class="netbtn" id="btnMic" aria-label="Turn the microphone on"><span>🔇</span></button>
-  <button class="netbtn" id="btnSpk" aria-label="Mute your friend"><span>🔊</span></button>
+  <button class="netbtn off" id="btnMic" aria-label="Turn the microphone on" aria-pressed="false"><span class="ic">🔇</span><span class="lbl">OFF</span></button>
+  <button class="netbtn on" id="btnSpk" aria-label="Mute the other players" aria-pressed="true"><span class="ic">🔊</span><span class="lbl">ON</span></button>
 </div>
 
 <div id="role" class="hide">
@@ -510,7 +558,7 @@ var GameCore = (function () {
 
   // A furnished villa: living room, bedroom, bath, kitchen, storage and dining room
   // around a wide hallway. `kind` marks solid furniture (it blocks movement and light).
-  var WALLS = [
+  var MANSION_WALLS = [
     { x: 0, y: 0, w: 1500, h: 30 },
     { x: 0, y: 1020, w: 1500, h: 30 },
     { x: 0, y: 0, w: 30, h: 1050 },
@@ -567,7 +615,7 @@ var GameCore = (function () {
   ];
 
   // Hiding spots sit inside furniture: step into the shape to hide there.
-  var HIDING = [
+  var MANSION_HIDING = [
     { x: 300, y: 36, w: 110, h: 52, type: 'wardrobe' },
     { x: 430, y: 340, w: 70, h: 76, type: 'corner' },
     { x: 566, y: 300, w: 70, h: 80, type: 'crate' },
@@ -585,7 +633,7 @@ var GameCore = (function () {
     { x: 1390, y: 930, w: 64, h: 64, type: 'plant' }
   ];
 
-  var GEMS = [
+  var MANSION_GEMS = [
     { x: 1060, y: 120 },   // living room
     { x: 300, y: 300 },   // bedroom
     { x: 300, y: 900 },   // kitchen
@@ -594,7 +642,7 @@ var GameCore = (function () {
   ];
 
   // floor areas, for the wood / tile / stone flooring
-  var ROOMS = [
+  var MANSION_ROOMS = [
     { x: 30, y: 30, w: 490, h: 410, floor: 'wood' },
     { x: 548, y: 30, w: 212, h: 410, floor: 'tile' },
     { x: 788, y: 30, w: 682, h: 410, floor: 'wood' },
@@ -605,25 +653,25 @@ var GameCore = (function () {
   ];
 
   // flat decoration that never blocks anything
-  var FURN = [
+  var MANSION_FURN = [
     { x: 120, y: 300, w: 190, h: 116, kind: 'rug' },
     { x: 915, y: 150, w: 170, h: 180, kind: 'rug' },
     { x: 1085, y: 336, w: 140, h: 60, kind: 'rug' }
   ];
 
-  var PLAYER_START = { x: 740, y: 530 };
-  var ROBBER_STARTS = [
+  var MANSION_PLAYER_START = { x: 740, y: 530 };
+  var MANSION_ROBBER_STARTS = [
     { x: 150, y: 560 },
     { x: 1350, y: 530 },
     { x: 800, y: 940 }
   ];
 
-  var COP_STARTS = [
+  var MANSION_COP_STARTS = [
     { x: 470, y: 300 },
     { x: 1200, y: 960 }
   ];
 
-  var PATROL_POINTS = [
+  var MANSION_PATROL = [
     { x: 250, y: 530 },
     { x: 750, y: 530 },
     { x: 1250, y: 530 },
@@ -638,11 +686,199 @@ var GameCore = (function () {
     { x: 1350, y: 700 }
   ];
 
-  // online rooms are 1v1 between two real players: one cop start, one robber start
-  var ONLINE_START = {
+  // online rooms start one cop and one robber apart, per map
+  var MANSION_ONLINE_START = {
     cop: { x: 740, y: 530 },
     robber: { x: 200, y: 300 }
   };
+
+  /* ================= TWO HEISTS: THE MANSION AND THE BANK =================
+     Every rule and every drawing routine reads the live names below (WALLS,
+     HIDING, GEMS, ...), so choosing a map only refills those arrays in place.
+     The arrays keep their identity, which keeps the path grid, the exported
+     references and the online snapshot pointed at the map being played. */
+  var MAPS = {};
+
+  MAPS.mansion = {
+    id: 'mansion', name: 'Mansion', emoji: '🏰', place: 'villa',
+    loot: {
+      kind: 'gem', one: 'diamond', many: 'diamonds', label: 'DIAMONDS', hud: 'stolen', emoji: '💎',
+      goal: 'Catch them all before they loot 5 diamonds.',
+      goalRobber: 'Loot all 5 diamonds before the clock runs out.'
+    },
+    walls: MANSION_WALLS,
+    hiding: MANSION_HIDING,
+    lootSpots: MANSION_GEMS,
+    rooms: MANSION_ROOMS,
+    furn: MANSION_FURN,
+    playerStart: MANSION_PLAYER_START,
+    robberStarts: MANSION_ROBBER_STARTS,
+    copStarts: MANSION_COP_STARTS,
+    patrol: MANSION_PATROL,
+    onlineStart: MANSION_ONLINE_START,
+    copSpawns: [
+      { x: 740, y: 530 }, { x: 380, y: 530 }, { x: 1100, y: 530 },
+      { x: 740, y: 360 }, { x: 560, y: 530 }
+    ],
+    robberSpawns: [
+      { x: 200, y: 300 }, { x: 1300, y: 350 }, { x: 200, y: 950 },
+      { x: 860, y: 950 }, { x: 1300, y: 960 }
+    ]
+  };
+
+  var BANK = {
+    id: 'bank', name: 'Bank', emoji: '🏦', place: 'bank',
+    loot: { kind: 'cash', one: 'cash bundle', many: 'cash bundles', label: 'CASH', hud: 'cash', emoji: '💵',
+            goal: 'Catch them all before they loot 5 cash bundles.',
+            goalRobber: 'Loot all 5 cash bundles before the clock runs out.' },
+    walls: [
+    { x: 0, y: 0, w: 1500, h: 30 },
+    { x: 0, y: 1020, w: 1500, h: 30 },
+    { x: 0, y: 0, w: 30, h: 1050 },
+    { x: 1470, y: 0, w: 30, h: 1050 },
+    { x: 430, y: 30, w: 28, h: 374 },
+    { x: 930, y: 30, w: 28, h: 374 },
+    { x: 30, y: 404, w: 200, h: 26 },
+    { x: 320, y: 404, w: 300, h: 26 },
+    { x: 720, y: 404, w: 410, h: 26 },
+    { x: 1240, y: 404, w: 230, h: 26 },
+    { x: 680, y: 676, w: 28, h: 344 },
+    { x: 1010, y: 676, w: 28, h: 344 },
+    { x: 30, y: 650, w: 140, h: 26 },
+    { x: 260, y: 650, w: 210, h: 26 },
+    { x: 560, y: 650, w: 200, h: 26 },
+    { x: 860, y: 650, w: 200, h: 26 },
+    { x: 1150, y: 650, w: 320, h: 26 },
+    { x: 1038, y: 740, w: 26, h: 90 },
+    { x: 1038, y: 900, w: 26, h: 120 },
+    { x: 480, y: 508, w: 30, h: 30 },
+    { x: 990, y: 508, w: 30, h: 30 },
+    { x: 40, y: 760, w: 280, h: 40, kind: 'counter' },
+    { x: 380, y: 760, w: 250, h: 40, kind: 'counter' },
+    { x: 430, y: 930, w: 200, h: 60, kind: 'sofa' },
+    { x: 60, y: 160, w: 160, h: 40, kind: 'tv' },
+    { x: 470, y: 200, w: 40, h: 150, kind: 'shelf' },
+    { x: 840, y: 60, w: 40, h: 150, kind: 'shelf' },
+    { x: 1300, y: 60, w: 70, h: 70, kind: 'shelf' },
+    { x: 1400, y: 700, w: 60, h: 60, kind: 'shelf' },
+    { x: 730, y: 960, w: 60, h: 50, kind: 'boxes' }
+    ],
+    hiding: [
+    { x: 70, y: 70, w: 120, h: 60, type: 'locker' },
+    { x: 250, y: 230, w: 130, h: 80, type: 'desk' },
+    { x: 330, y: 330, w: 70, h: 60, type: 'cabinet' },
+    { x: 60, y: 320, w: 64, h: 64, type: 'plant' },
+    { x: 500, y: 60, w: 80, h: 70, type: 'cabinet' },
+    { x: 600, y: 60, w: 80, h: 70, type: 'cabinet' },
+    { x: 760, y: 300, w: 90, h: 70, type: 'crate' },
+    { x: 470, y: 355, w: 64, h: 52, type: 'corner' },
+    { x: 1010, y: 80, w: 150, h: 80, type: 'desk' },
+    { x: 1370, y: 70, w: 80, h: 60, type: 'wardrobe' },
+    { x: 1010, y: 320, w: 80, h: 60, type: 'cabinet' },
+    { x: 1390, y: 330, w: 64, h: 64, type: 'plant' },
+    { x: 340, y: 480, w: 64, h: 64, type: 'plant' },
+    { x: 620, y: 470, w: 110, h: 56, type: 'bench' },
+    { x: 880, y: 480, w: 64, h: 64, type: 'plant' },
+    { x: 1180, y: 470, w: 110, h: 56, type: 'bench' },
+    { x: 60, y: 810, w: 160, h: 80, type: 'desk' },
+    { x: 400, y: 810, w: 160, h: 80, type: 'desk' },
+    { x: 120, y: 920, w: 120, h: 60, type: 'bench' },
+    { x: 560, y: 860, w: 90, h: 70, type: 'atm' },
+    { x: 340, y: 920, w: 64, h: 64, type: 'plant' },
+    { x: 730, y: 720, w: 250, h: 56, type: 'cabinet' },
+    { x: 790, y: 890, w: 64, h: 64, type: 'corner' },
+    { x: 900, y: 870, w: 80, h: 70, type: 'crate' },
+    { x: 1080, y: 900, w: 90, h: 70, type: 'crate' },
+    { x: 1380, y: 760, w: 70, h: 70, type: 'wardrobe' }
+    ],
+    lootSpots: [
+    { x: 200, y: 735 },
+    { x: 500, y: 735 },
+    { x: 1250, y: 800 },
+    { x: 1200, y: 210 },
+    { x: 860, y: 800 }
+    ],
+    rooms: [
+    { x: 30, y: 30, w: 400, h: 374 },
+    { x: 458, y: 30, w: 472, h: 374 },
+    { x: 958, y: 30, w: 512, h: 374 },
+    { x: 30, y: 430, w: 1440, h: 220 },
+    { x: 30, y: 676, w: 650, h: 344 },
+    { x: 708, y: 676, w: 302, h: 344 },
+    { x: 1038, y: 676, w: 432, h: 344 }
+    ],
+    furn: [
+    { x: 60, y: 860, w: 300, h: 130, kind: 'rug' },
+    { x: 1040, y: 90, w: 380, h: 150, kind: 'rug' },
+    { x: 520, y: 470, w: 240, h: 150, kind: 'rug' },
+    { x: 1100, y: 760, w: 300, h: 190, kind: 'rug' }
+    ],
+    playerStart: { x: 750, y: 540 },
+    robberStarts: [{ x: 150, y: 560 }, { x: 1350, y: 560 }, { x: 880, y: 950 }],
+    copStarts: [{ x: 250, y: 540 }, { x: 1250, y: 940 }],
+    patrol: [{ x: 130, y: 540 }, { x: 560, y: 540 }, { x: 900, y: 540 }, { x: 1300, y: 540 }, { x: 150, y: 250 }, { x: 700, y: 200 }, { x: 1200, y: 180 }, { x: 300, y: 860 }, { x: 650, y: 960 }, { x: 860, y: 760 }, { x: 1200, y: 760 }, { x: 1300, y: 600 }],
+    onlineStart: { cop: { x: 750, y: 540 }, robber: { x: 150, y: 560 } },
+    copSpawns: [{ x: 750, y: 540 }, { x: 420, y: 540 }, { x: 1120, y: 540 }, { x: 300, y: 600 }, { x: 1200, y: 600 }],
+    robberSpawns: [{ x: 150, y: 560 }, { x: 1350, y: 560 }, { x: 150, y: 950 }, { x: 880, y: 950 }, { x: 1300, y: 960 }]
+  };
+
+  MAPS.bank = BANK;
+
+  var MAP_ID = 'mansion';
+
+  // the live map (setMap refills these; nothing ever replaces the arrays)
+  var WALLS = MANSION_WALLS.slice(), HIDING = MANSION_HIDING.slice(), GEMS = MANSION_GEMS.slice();
+  var ROOMS = MANSION_ROOMS.slice(), FURN = MANSION_FURN.slice();
+  var ROBBER_STARTS = MANSION_ROBBER_STARTS.slice(), COP_STARTS = MANSION_COP_STARTS.slice();
+  var PATROL_POINTS = MANSION_PATROL.slice();
+  var PLAYER_START = { x: MANSION_PLAYER_START.x, y: MANSION_PLAYER_START.y };
+  var ONLINE_START = {
+    cop: { x: MANSION_ONLINE_START.cop.x, y: MANSION_ONLINE_START.cop.y },
+    robber: { x: MANSION_ONLINE_START.robber.x, y: MANSION_ONLINE_START.robber.y }
+  };
+
+  function fillFrom(dst, src) {
+    dst.length = 0;
+    for (var i = 0; i < src.length; i++) dst.push(src[i]);
+  }
+
+  function setMap(id) {
+    var m = MAPS[id] || MAPS.mansion;
+    MAP_ID = m.id;
+    fillFrom(WALLS, m.walls);
+    fillFrom(HIDING, m.hiding);
+    fillFrom(GEMS, m.lootSpots);
+    fillFrom(ROOMS, m.rooms);
+    fillFrom(FURN, m.furn);
+    fillFrom(ROBBER_STARTS, m.robberStarts);
+    fillFrom(COP_STARTS, m.copStarts);
+    fillFrom(PATROL_POINTS, m.patrol);
+    if (typeof COP_SPAWNS !== 'undefined' && COP_SPAWNS) {
+      fillFrom(COP_SPAWNS, m.copSpawns);
+      fillFrom(ROBBER_SPAWNS, m.robberSpawns);
+    }
+    PLAYER_START.x = m.playerStart.x; PLAYER_START.y = m.playerStart.y;
+    ONLINE_START.cop.x = m.onlineStart.cop.x; ONLINE_START.cop.y = m.onlineStart.cop.y;
+    ONLINE_START.robber.x = m.onlineStart.robber.x; ONLINE_START.robber.y = m.onlineStart.robber.y;
+    for (var i = 0; i < HIDING.length; i++) {
+      var h = HIDING[i];
+      h.cx = h.x + h.w / 2;
+      h.cy = h.y + h.h / 2;
+    }
+    buildGrid();
+    return MAP_ID;
+  }
+
+  function mapId() { return MAP_ID; }
+
+  function mapMeta() {
+    var m = MAPS[MAP_ID] || MAPS.mansion;
+    return {
+      id: m.id, name: m.name, emoji: m.emoji, place: m.place, loot: m.loot,
+      hidingSpots: m.hiding.length, lootSpots: m.lootSpots.length
+    };
+  }
+
 
 
 
@@ -732,14 +968,15 @@ var GameCore = (function () {
   var CELL = CFG.cell;
   var COLS = Math.ceil(W / CELL), ROWS = Math.ceil(H / CELL);
   var grid = new Uint8Array(COLS * ROWS);
-  (function buildGrid() {
+  function buildGrid() {
     for (var gy = 0; gy < ROWS; gy++) {
       for (var gx = 0; gx < COLS; gx++) {
         var cx = (gx + 0.5) * CELL, cy = (gy + 0.5) * CELL;
         grid[gy * COLS + gx] = hitsWall(cx, cy, CFG.robberRadius + 3) ? 1 : 0;
       }
     }
-  })();
+  }
+  buildGrid();
 
   function cellOf(x, y) {
     var gx = Math.floor(x / CELL), gy = Math.floor(y / CELL);
@@ -1238,7 +1475,7 @@ var GameCore = (function () {
     playerVision: 260,
     hideReach: 26,
     gemReach: 64,
-    hiddenDiscover: 150
+    hiddenDiscover: 96
   };
 
   function distXY(ax, ay, bx, by) {
@@ -1583,8 +1820,8 @@ var GameCore = (function () {
     robberSpeed: 162,
     copCatchRange: 54,
     copCatchCd: 0.5,
-    hiddenDiscover: 150,
-    exposeTime: 0.45,
+    hiddenDiscover: 92,
+    exposeTime: 0.85,
     gemReach: 64,         // a diamond is in reach a little before you touch it
     stealTap: 1.15,       // one tap fills the ring in about a second
     stealHoldBonus: 1.35  // keeping the finger down is a little faster
@@ -1593,14 +1830,8 @@ var GameCore = (function () {
   var ROOM_SIZES = [2, 4, 6, 8, 10];
 
   // up to five of each side, spread over the villa and never on top of each other
-  var COP_SPAWNS = [
-    { x: 740, y: 530 }, { x: 380, y: 530 }, { x: 1100, y: 530 },
-    { x: 740, y: 360 }, { x: 560, y: 530 }
-  ];
-  var ROBBER_SPAWNS = [
-    { x: 200, y: 300 }, { x: 1300, y: 350 }, { x: 200, y: 950 },
-    { x: 860, y: 950 }, { x: 1300, y: 960 }
-  ];
+  var COP_SPAWNS = MAPS.mansion.copSpawns.slice();
+  var ROBBER_SPAWNS = MAPS.mansion.robberSpawns.slice();
 
   function randSide() { return Math.random() < 0.5 ? 'cop' : 'robber'; }
 
@@ -2120,6 +2351,10 @@ var GameCore = (function () {
 
   return {
     W: W, H: H,
+    MAPS: MAPS,
+    setMap: setMap,
+    mapMeta: mapMeta,
+    mapId: mapId,
     WALLS: WALLS,
     HIDING: HIDING,
     GEMS: GEMS,
@@ -2238,6 +2473,11 @@ var GameCore = (function () {
   /* ---------------- HUD state ---------------- */
   function updateHud() {
     var g = game;
+    var meta = C.mapMeta();
+    var icoEl = document.getElementById('icoLoot');
+    var lblEl = document.getElementById('lblStolen');
+    if (icoEl) icoEl.textContent = meta.loot.emoji;
+    if (lblEl) lblEl.textContent = meta.loot.hud;
     var copTotal = g.robbers ? g.robbers.length : 3;
     elCaught.textContent = g.caught + '/' + copTotal;
     elStolen.textContent = g.stolen + '/5';
@@ -2560,7 +2800,7 @@ var GameCore = (function () {
   function drawHidingBase(t, occupied) {
     for (var i = 0; i < C.HIDING.length; i++) {
       var h = C.HIDING[i];
-      var shaky = occupied[i] ? Math.sin(t * 22 + i) * 1.4 : 0;
+      var shaky = 0;   // an occupied spot looks exactly like an empty one
       var hw = h.w, hh = h.h;
       ctx.save();
       ctx.translate(h.cx + shaky, h.cy + shaky * 0.6);
@@ -2701,6 +2941,48 @@ var GameCore = (function () {
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
+  }
+
+  // the bank's loot is cash: a banded stack of notes instead of a diamond
+  function drawCash(item, t) {
+    if (item.taken) return;
+    var pulse = 0.88 + Math.sin(t * 3 + item.id) * 0.12;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.36)';
+    ctx.beginPath(); ctx.ellipse(item.x, item.y + 8, 16, 7, 0, 0, TAU); ctx.fill();
+    ctx.translate(item.x, item.y);
+    var gl = ctx.createRadialGradient(0, 0, 0, 0, 0, 34 * pulse);
+    gl.addColorStop(0, 'rgba(130,255,180,0.42)');
+    gl.addColorStop(1, 'rgba(130,255,180,0)');
+    ctx.fillStyle = gl;
+    ctx.beginPath(); ctx.arc(0, 0, 34 * pulse, 0, TAU); ctx.fill();
+    for (var i = 2; i >= 0; i--) {
+      ctx.save();
+      ctx.translate((i - 1) * 2.2, i * 4.6 - 6);
+      ctx.rotate(-0.05 + i * 0.045);
+      var g2 = ctx.createLinearGradient(0, -10, 0, 9);
+      g2.addColorStop(0, i === 0 ? '#c8f6d2' : '#9fe4b0');
+      g2.addColorStop(1, '#3f9a5c');
+      ctx.fillStyle = g2;
+      rr(ctx, -17, -9, 34, 18, 3); ctx.fill();
+      ctx.strokeStyle = 'rgba(14,54,30,0.92)'; ctx.lineWidth = 1.7;
+      rr(ctx, -17, -9, 34, 18, 3); ctx.stroke();
+      ctx.fillStyle = 'rgba(240,255,245,0.6)';
+      ctx.beginPath(); ctx.arc(-8, 0, 3.4, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(8, 0, 3.4, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#f4e6b8';
+    rr(ctx, -3, -17, 6, 33, 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(120,96,40,0.75)'; ctx.lineWidth = 1.2;
+    rr(ctx, -3, -17, 6, 33, 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawLoot(item, t) {
+    if (!item || item.taken) return;
+    if (C.mapMeta().loot.kind === 'cash') drawCash(item, t);
+    else drawGem(item, t);
   }
 
   function drawPolice(p, t) {
@@ -2997,7 +3279,8 @@ var GameCore = (function () {
       ctx.fillStyle = 'rgba(255,255,255,0.95)';
       ctx.font = '16px -apple-system, Segoe UI, Roboto, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('💎', -6, 0);
+      ctx.fillText(C.mapMeta().loot.emoji, -6, 0);
+
       ctx.restore();
     }
   }
@@ -3060,7 +3343,7 @@ var GameCore = (function () {
     }
     drawHidingBase(g.t, occupied);
 
-    for (var gi = 0; gi < g.gems.length; gi++) drawGem(g.gems[gi], g.t);
+    for (var gi = 0; gi < g.gems.length; gi++) drawLoot(g.gems[gi], g.t);
 
     for (var ri = 0; ri < g.robbers.length; ri++) {
       var r = g.robbers[ri];
@@ -3250,24 +3533,27 @@ var GameCore = (function () {
     var win = g.mode === 'robber' ? g.status === 'robbers' : g.status === 'police';
     var title, note, medal, stats, tip;
     if (g.mode === 'robber') {
-      if (win) { title = 'You got away!'; note = 'All five diamonds left the villa.'; medal = '🏆'; }
+      var lt = C.mapMeta().loot, pl0 = C.mapMeta().place;
+      if (win) { title = 'You got away!'; note = 'All five ' + lt.many + ' left the ' + pl0 + '.'; medal = '🏆'; }
       else if (g.caught >= 3) { title = 'The crew is in cuffs'; note = 'Every robber was caught.'; medal = '💥'; }
-      else { title = 'Out of time'; note = 'The clock ran out with ' + g.stolen + '/5 diamonds gone.'; medal = '⏱'; }
+      else { title = 'Out of time'; note = 'The clock ran out with ' + g.stolen + '/5 ' + lt.many + ' gone.'; medal = '⏱'; }
       stats = [
-        { v: g.stolen + '/5', l: 'DIAMONDS' },
+        { v: g.stolen + '/5', l: lt.label },
         { v: (3 - g.caught) + '/3', l: 'CREW FREE' },
         { v: Math.max(0, Math.ceil(g.timeLeft)) + 's', l: 'TIME LEFT' }
       ];
-      tip = 'One tap on the Steal button fills the ring — no need to hold it. Hide in wardrobes, under tables, behind plants.';
+      tip = 'One tap on the Steal button fills the ring — no need to hold it. Hide in ' +
+        (C.mapId() === 'bank' ? 'lockers, under desks, behind plants, inside the ATM booth.' : 'wardrobes, under tables, behind plants.');
     } else {
-      if (win) { title = 'Villa secured'; note = g.caught + '/' + g.robbers.length + ' robbers caught.'; medal = '🏆'; }
-      else { title = 'The diamonds are gone'; note = 'The robbers looted all 5 diamonds.'; medal = '💥'; }
+      var lt2 = C.mapMeta().loot;
+      if (win) { title = C.mapMeta().name + ' secured'; note = g.caught + '/' + g.robbers.length + ' robbers caught.'; medal = '🏆'; }
+      else { title = 'The ' + lt2.many + ' are gone'; note = 'The robbers looted all 5 ' + lt2.many + '.'; medal = '💥'; }
       stats = [
         { v: g.caught + '/' + (g.robbers ? g.robbers.length : 3), l: 'ROBBERS CAUGHT' },
-        { v: g.stolen + '/5', l: 'DIAMONDS' },
+        { v: g.stolen + '/5', l: lt2.label },
         { v: Math.max(0, Math.ceil(g.timeLeft)) + 's', l: 'TIME LEFT' }
       ];
-      tip = 'Sweep the light, get right up close and hit Catch! — walls and furniture block your beam.';
+      tip = 'Sweep the light, get right up close and hit Catch! — walls and furniture block your beam. A thief in a good hiding place is only found when a cop is right beside it.';
     }
     resultCard({ mode: g.mode, medal: medal, title: title, note: note, stats: stats, tip: tip });
     if (win) {
@@ -3318,10 +3604,41 @@ var GameCore = (function () {
     ov.classList.remove('hide');
   }
 
+  // the two maps, as two big cards the player taps before a round
+  function mapChipsHTML(boxId) {
+    var ids = ['mansion', 'bank'], out = '<div class="mapChips" id="' + boxId + '">';
+    for (var i = 0; i < ids.length; i++) {
+      var m = C.MAPS[ids[i]];
+      if (!m) continue;
+      out += '<button class="mapChip' + (C.mapId() === m.id ? ' on' : '') + '" data-map="' + m.id + '">' +
+        '<b>' + m.emoji + '</b><span>' + m.name + '</span>' +
+        '<i>' + m.loot.emoji + ' ' + m.lootSpots.length + ' ' + m.loot.many + '</i></button>';
+    }
+    return out + '</div>';
+  }
+
+  function bindMapChips(boxId, afterPick) {
+    var box = document.getElementById(boxId);
+    if (!box) return;
+    box.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.mapChip') : null;
+      if (!b || b.classList.contains('on')) return;
+      var id = b.getAttribute('data-map');
+      if (!C.MAPS[id]) return;
+      C.setMap(id);
+      beep(620, 0.05, 0.05);
+      if (afterPick) afterPick(id);
+      else { card.innerHTML = startScreenHTML(); bindStart(); }
+    });
+  }
+
   function startScreenHTML() {
+    var meta = C.mapMeta();
     return '' +
       '<h1>🚔 Cops <span class="vs">vs</span> Robbers</h1>' +
-      '<p class="sub">Furnished villa heist · 5 diamonds · solo or up to 10 players</p>' +
+      '<p class="sub">' + meta.emoji + ' ' + meta.name + ' heist · 5 ' + meta.loot.many + ' · solo or up to 10 players</p>' +
+      '<div class="mapLabel">🗺 Pick a map</div>' +
+      mapChipsHTML('mapChipsStart') +
       '<div class="modeBox">' +
         '<div class="modeTitle">👤 Solo vs AI</div>' +
         '<button class="big sm" id="btnCop">👮 Play as Cop</button>' +
@@ -3331,10 +3648,10 @@ var GameCore = (function () {
         '<div class="modeTitle">🌐 Online · 2–10 players <span class="tag">Voice · No AI</span></div>' +
         '<button class="big sm green" id="btnCreate">🏠 Create Room</button>' +
         '<button class="big sm ghost" id="btnJoin">🔗 Join Room</button>' +
-        '<p class="note">One code, up to 10 phones. Real players only — no AI in a room; the sides are drawn at random.</p>' +
+        '<p class="note">One code, up to 10 phones. Real players only — no AI in a room; the host picks the map and the sides are drawn at random.</p>' +
       '</div>' +
-      '<p class="kbd">👮 <b>Cop:</b> sweep the light, get close, hit <b>Catch!</b> — catch every robber or run the clock out.<br>' +
-      '🥷 <b>Robber:</b> loot 5 diamonds before the clock runs out, <b>Hide</b> in wardrobes, under tables, behind plants.<br>' +
+      '<p class="kbd">👮 <b>Cop:</b> sweep the light, get close, hit <b>Catch!</b> — catch every thief or run the clock out.<br>' +
+      '🥷 <b>Robber:</b> ' + meta.loot.goalRobber + ' <b>Hide</b> in ' + (meta.id === 'bank' ? 'lockers, under desks, behind plants, inside the ATM booth.' : 'wardrobes, under tables, behind plants.') + '<br>' +
       'Desktop: arrows/WASD + Space · Phone: left stick + right action button</p>';
   }
 
@@ -3356,6 +3673,7 @@ var GameCore = (function () {
   }
 
   function bindStart() {
+    bindMapChips('mapChipsStart');
     var bc = document.getElementById('btnCop');
     var br = document.getElementById('btnRobber');
     var bcr = document.getElementById('btnCreate');
@@ -3543,13 +3861,14 @@ var GameCore = (function () {
     btnCatch.classList.remove('ready', 'cool');
     var pl = g.player;
     var tapTime = g.mode === 'online' ? C.CFG_O.stealTap : C.CFG.stealTime;
-    var ico = '💎', label = 'Steal', aria = 'Tap to steal the diamond', cls = 'act-steal';
+    var lootIc = C.mapMeta().loot.emoji;
+    var ico = lootIc, label = 'Steal', aria = 'Tap to steal', cls = 'act-steal';
     if (pl.caught) {
       ico = '🚔'; label = 'Caught'; aria = 'You are caught — watching the round'; cls = 'idle';
     } else if (pl.hidden) {
       ico = '👁️'; label = 'Unhide'; aria = 'Come out of hiding'; cls = 'act-out';
     } else if (pl.nearGem) {
-      ico = '💎'; label = 'Steal'; aria = 'Tap to steal the diamond'; cls = 'act-steal';
+      ico = lootIc; label = 'Steal'; aria = 'Tap to steal'; cls = 'act-steal';
     } else if (pl.nearSpot) {
       ico = '🥷'; label = 'Hide'; aria = 'Hide in this spot'; cls = 'act-hide';
     }
@@ -3569,6 +3888,7 @@ var GameCore = (function () {
     var tip = document.getElementById('stealTip');
     if (tip) {
       var showTip = !pl.hidden && !pl.caught && !!pl.nearGem && pl.stealT < 0.05;
+      tip.textContent = lootIc + ' Tap to steal';
       tip.classList.toggle('hide', !showTip);
     }
   }
@@ -3706,7 +4026,7 @@ var GameCore = (function () {
       ctx.font = '19px -apple-system, Segoe UI, Roboto, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('💎', sx, sy);
+      ctx.fillText(C.mapMeta().loot.emoji, sx, sy);
       ctx.restore();
     }
 
@@ -3737,7 +4057,8 @@ var GameCore = (function () {
         ctx.font = '16px -apple-system, Segoe UI, Roboto, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('💎', -6, 0);
+        ctx.fillText(C.mapMeta().loot.emoji, -6, 0);
+
         ctx.restore();
       }
     }
@@ -3773,15 +4094,13 @@ var GameCore = (function () {
   }
 
   // a phone only puts a name over a character this side can actually see
+  // A seat label marks YOUR side only. An opponent is never numbered — not in
+  // the beam, not standing in front of you, not while it is catching its breath
+  // behind a plant. Yuna's rule: P1/P2/P3 belongs to your team and nobody else.
   function tagVisible(g, e) {
     if (!e || e.caught || e.slot === undefined || e.slot === g.mySlot) return false;
-    if (g.mySide !== 'cop' && g.mySide !== 'robber') return false;   // not seated yet: nothing is known
-    if (g.mySide === 'cop') {
-      if (e.side === 'cop') return true;      // your own team is always on your map
-      return C.robberSeenByCops(g, e);        // a thief only once a light lands on it
-    }
-    if (e.side === 'robber') return true;     // your crew, hidden or not
-    return copSeenByRobbers(g, e);            // a cop only inside the dark you can see through
+    if (g.mySide !== 'cop' && g.mySide !== 'robber') return false;   // not seated yet
+    return e.side === g.mySide;
   }
 
   function copSeenByRobbers(g, e) {
@@ -3849,7 +4168,7 @@ var GameCore = (function () {
     }
     drawHidingBase(g.t, occupied);
 
-    for (i = 0; i < g.gems.length; i++) drawGem(g.gems[i], g.t);
+    for (i = 0; i < g.gems.length; i++) drawLoot(g.gems[i], g.t);
 
     var mates = g.mode === 'online' ? g.robbers : g.mates;
     for (i = 0; i < mates.length; i++) {
@@ -4026,6 +4345,8 @@ var GameCore = (function () {
     }
     return '' +
       '<h1 style="text-align:center">🏠 Create a room</h1>' +
+      '<div class="mapLabel" style="text-align:center">🗺 Map</div>' +
+      mapChipsHTML('mapChipsRoom') +
       '<p class="sub" style="text-align:center">How many players?</p>' +
       '<div class="sizeChips" id="sizeChips">' + chips + '</div>' +
       '<p class="note">Real phones only — <b>no computer players</b> in a room. The sides are drawn at random and split evenly.</p>' +
@@ -4056,6 +4377,7 @@ var GameCore = (function () {
         '<button class="miniBtn" id="btnCopyLink">🔗 Copy link</button>' +
       '</div>' +
       '<div class="lobbyCount"><b id="lobbyCount">1 / 2</b> players joined</div>' +
+      '<button class="miniBtn" id="btnMap" style="margin:0 0 8px">🗺 Mansion</button>' +
       '<div class="lobbyList" id="lobbyList"></div>' +
       '<button class="big green" id="btnStart" disabled>▶ Start Match</button>' +
       '<p class="waitLine"><span class="dot"></span><span id="waitTxt">Waiting for players…</span></p>' +
@@ -4088,6 +4410,7 @@ var GameCore = (function () {
     if (!(Net.roomSize >= 2)) Net.roomSize = 2;
     card.innerHTML = createRoomHTML();
     ov.classList.remove('hide');
+    bindMapChips('mapChipsRoom', function () { showCreate(); });
     var box = document.getElementById('sizeChips');
     if (box) {
       box.addEventListener('click', function (e) {
@@ -4119,6 +4442,16 @@ var GameCore = (function () {
     var b2 = document.getElementById('btnCopyLink');
     var st = document.getElementById('btnStart');
     var lv = document.getElementById('btnCancelRoom');
+    var mp = document.getElementById('btnMap');
+    if (mp) mp.addEventListener('click', function () {
+      if (Net.role !== 'host') { toast('The host picks the map'); return; }
+      var next = C.mapId() === 'bank' ? 'mansion' : 'bank';
+      C.setMap(next);
+      Net.map = next;
+      broadcast({ t: 'map', map: next });
+      renderLobby();
+      toast('🗺 Map: ' + C.mapMeta().name);
+    });
     if (b1) b1.addEventListener('click', function () { copyText(Net.code || '', 'Room code copied'); });
     if (b2) b2.addEventListener('click', function () { copyText(inviteLink(), 'Invite link copied'); });
     if (st) st.addEventListener('click', function () { if (Net.role === 'host') startMatch(); });
@@ -4132,6 +4465,11 @@ var GameCore = (function () {
     var st = document.getElementById('btnStart');
     var n = Net.lobby.length;
     if (cnt) cnt.textContent = n + ' / ' + Net.roomSize;
+    var mpBtn = document.getElementById('btnMap');
+    if (mpBtn) {
+      var mm = C.mapMeta();
+      mpBtn.textContent = '🗺 ' + mm.emoji + ' ' + mm.name + ' · ' + mm.loot.emoji + ' 5 ' + mm.loot.many + (Net.role === 'host' ? '  ▸ tap to change' : '');
+    }
     if (list) {
       var html = '';
       for (var i = 0; i < Net.lobby.length; i++) {
@@ -4264,7 +4602,7 @@ var GameCore = (function () {
       for (var i = 0; i < Net.lobby.length; i++) if (Net.lobby[i].slot === seat) { Net.lobby[i] = entry; found = true; }
       if (!found) Net.lobby.push(entry);
       Net.lobby.sort(function (a, b) { return a.slot - b.slot; });
-      try { c.send({ t: 'hello', slot: seat, roomSize: Net.roomSize, lobby: Net.lobby, code: Net.code }); } catch (e) {}
+      try { c.send({ t: 'hello', slot: seat, roomSize: Net.roomSize, lobby: Net.lobby, code: Net.code, map: C.mapId() }); } catch (e) {}
       broadcastLobby();
       if (Net.lobby.length >= Net.roomSize && !online.active) {
         setTimeout(function () { if (!online.active && Net.lobby.length >= Net.roomSize) startMatch(); }, 900);
@@ -4363,6 +4701,12 @@ var GameCore = (function () {
       Net.code = d.code || Net.code;
       Net.lobby = d.lobby || [];
       Net.hostPeerId = PEER_ID_PREFIX + Net.code;
+      if (d.map && C.MAPS[d.map]) { C.setMap(d.map); Net.map = d.map; }
+      renderLobby();
+      return;
+    }
+    if (d.t === 'map') {
+      if (d.map && C.MAPS[d.map]) { C.setMap(d.map); Net.map = d.map; }
       renderLobby();
       return;
     }
@@ -4372,6 +4716,7 @@ var GameCore = (function () {
       return;
     }
     if (d.t === 'start') {
+      if (d.map && C.MAPS[d.map]) { C.setMap(d.map); Net.map = d.map; }
       Net.roster = d.roster || [];
       if (Net.role === 'guest' && Net.mySlot < 0 && d.you !== undefined) Net.mySlot = d.you;
       beginOnline(Net.roster);
@@ -4459,7 +4804,8 @@ var GameCore = (function () {
     }
     Net.roster = roster;
     Net.started = true;
-    broadcast({ t: 'start', roster: roster });
+    Net.map = C.mapId();
+    broadcast({ t: 'start', roster: roster, map: Net.map });
     beginOnline(roster);
   }
 
@@ -4491,6 +4837,9 @@ var GameCore = (function () {
     for (var s in Net.conns) Net.inputs[s] = { mx: 0, my: 0, act: false, hold: false, catch: false };
     var nb = document.getElementById('netbtns');
     if (nb) nb.classList.remove('hide');
+    voice.outOn = true;          // a new match starts with the room audible
+    voice.pending = false;
+    voice.blocked = false;
     updateNetButtons();
     bindVoiceButtons();
     voiceMesh();                 // the two phones hook up during the countdown, mic or not
@@ -4526,9 +4875,9 @@ var GameCore = (function () {
     if (s1) {
       s1.innerHTML = side === 'cop'
         ? 'You and <b>' + Math.max(0, mates - 1) + '</b> cop' + (mates - 1 === 1 ? '' : 's') +
-          ' against <b>' + foes + '</b> robber' + (foes === 1 ? '' : 's') + '.<br>Catch them all before they loot <b>5 diamonds</b>.'
+          ' against <b>' + foes + '</b> robber' + (foes === 1 ? '' : 's') + '.<br>' + C.mapMeta().loot.goal
         : 'You and <b>' + Math.max(0, mates - 1) + '</b> ' + (mates - 1 === 1 ? 'thief' : 'thieves') +
-          ' against <b>' + foes + '</b> cop' + (foes === 1 ? '' : 's') + '.<br>Loot all <b>5 diamonds</b> before the clock runs out.';
+          ' against <b>' + foes + '</b> cop' + (foes === 1 ? '' : 's') + '.<br>' + C.mapMeta().loot.goalRobber;
     }
     if (c1) c1.textContent = '3';
     el.classList.remove('hide');
@@ -4615,13 +4964,15 @@ var GameCore = (function () {
     var why = g.reason || '';
     var sideLine = copsWin ? 'Cops win' : 'Robbers win';
     var mates = g.mySide === 'cop' ? g.cops.length : g.robbers.length;
+    var lootO = C.mapMeta().loot;
     var note;
     if (copsWin) {
-      if (why === 'time') note = 'Time ran out with ' + g.stolen + '/5 diamonds gone.';
+      if (why === 'time') note = 'Time ran out with ' + g.stolen + '/5 ' + lootO.many + ' gone.';
       else if (g.mySide === 'robber') note = 'Caught. All ' + g.robbers.length + ' thief' + (g.robbers.length === 1 ? '' : 'ves') + ' are in cuffs.';
       else note = 'Every robber is in handcuffs.';
     } else {
-      note = g.mySide === 'robber' ? 'All 5 diamonds left the house — clean getaway.' : 'The robbers got all 5 diamonds before time ran out.';
+      note = g.mySide === 'robber' ? 'All 5 ' + lootO.many + ' left the ' + C.mapMeta().place + ' — clean getaway.'
+        : 'The robbers got all 5 ' + lootO.many + ' before time ran out.';
     }
     var medal = iWin ? '🏆' : '💥';
     var title = iWin ? 'You Win!' : 'You Lose';
@@ -4631,7 +4982,7 @@ var GameCore = (function () {
       '<p class="sub" style="text-align:center;margin-bottom:14px"><b>' + sideLine + '</b> · ' + note + '</p>' +
       '<div class="stat">' +
         '<div><b>' + g.caught + '/' + g.robbers.length + '</b><span>THIEVES CAUGHT</span></div>' +
-        '<div><b>' + g.stolen + '/5</b><span>DIAMONDS</span></div>' +
+        '<div><b>' + g.stolen + '/5</b><span>' + lootO.label + '</span></div>' +
         '<div><b>' + Math.max(0, Math.ceil(g.timeLeft)) + 's</b><span>TIME LEFT</span></div>' +
       '</div>' +
       '<button class="big green" id="btnRematch">🎲 Play Again (New Sides)</button>' +
@@ -4710,24 +5061,29 @@ var GameCore = (function () {
     return list || [];
   }
 
+  // one small helper draws both pills: icon, the word ON/OFF, aria state
+  function paintNetBtn(btn, on, icon, word, aria) {
+    if (!btn) return;
+    btn.classList.toggle('on', on);
+    btn.classList.toggle('off', !on);
+    var ic = btn.querySelector ? btn.querySelector('.ic') : null;
+    var lb = btn.querySelector ? btn.querySelector('.lbl') : null;
+    if (ic) ic.textContent = icon; else btn.textContent = icon;
+    if (lb) lb.textContent = word;
+    btn.setAttribute('aria-label', aria);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
   function updateNetButtons() {
     var m = document.getElementById('btnMic');
     var s = document.getElementById('btnSpk');
-    if (m) {
-      m.classList.toggle('on', voice.micOn);
-      m.classList.toggle('off', !voice.micOn);
-      m.textContent = voice.micOn ? '🎙️' : '🔇';
-      m.setAttribute('aria-label', voice.micOn ? 'Turn the microphone off' : 'Turn the microphone on');
-      m.setAttribute('aria-pressed', voice.micOn ? 'true' : 'false');
-    }
-    if (s) {
-      s.classList.toggle('on', voice.outOn);
-      s.classList.toggle('off', !voice.outOn);
-      s.classList.toggle('needtap', !!(voice.pending && voice.outOn));
-      s.textContent = voice.outOn ? '🔊' : '🔈';
-      s.setAttribute('aria-label', voice.outOn ? 'Mute the other players' : 'Hear the other players');
-      s.setAttribute('aria-pressed', voice.outOn ? 'true' : 'false');
-    }
+    paintNetBtn(m, voice.micOn, voice.micOn ? '🎙️' : '🔇', voice.micOn ? 'ON' : 'OFF',
+      voice.micOn ? 'Turn the microphone off' : 'Turn the microphone on');
+    var blocked = !!voice.blocked;
+    paintNetBtn(s, voice.outOn, voice.outOn ? '🔊' : '🔈',
+      blocked && voice.outOn ? 'TAP' : (voice.outOn ? 'ON' : 'OFF'),
+      voice.outOn ? 'Mute the other players' : 'Hear the other players');
+    if (s) s.classList.toggle('needtap', !!(blocked && voice.outOn));
   }
 
   /* ---- the phone's audio session ---- */
@@ -4772,17 +5128,22 @@ var GameCore = (function () {
       try {
         a.muted = mutedFirst ? true : !voice.outOn;
         var p = a.play();
-        if (!p || !p.then) { voice.pending = false; return; }
+        if (!p || !p.then) { voice.pending = false; voice.blocked = false; return; }
         p.then(function () {
           a.muted = !voice.outOn;          // the element is running: let the room through
           voice.pending = false;
+          voice.blocked = false;
           updateNetButtons();
         }).catch(function () {
           if (!mutedFirst && voice.outOn) { attempt(true); return; }
-          if (!voice.pending) { voice.pending = true; updateNetButtons(); }
+          voice.pending = true;
+          voice.blocked = true;            // the phone is holding the sound back
+          updateNetButtons();
         });
       } catch (e) {
-        if (!voice.pending) { voice.pending = true; updateNetButtons(); }
+        voice.pending = true;
+        voice.blocked = true;
+        updateNetButtons();
       }
     };
     attempt(false);
@@ -4873,45 +5234,61 @@ var GameCore = (function () {
     });
   }
 
-  function toggleSpeaker() {
-    unlockAudio(true);
-    if (voice.pending && voice.outOn) {
-      // the phone was holding the sound back: this tap is the one that opens it
-      for (var k in voice.audios) playAudio(voice.audios[k]);
-      toast('Speaker on — you can hear the room');
-      updateNetButtons();
-      return;
-    }
-    voice.outOn = !voice.outOn;
+  // put the speaker state onto every <audio> the room has
+  function applySpeaker() {
     for (var j in voice.audios) {
       var a = voice.audios[j];
       if (!a) continue;
-      a.muted = !voice.outOn;
+      try { a.muted = !voice.outOn; } catch (e) {}
       if (voice.outOn) playAudio(a);
     }
     updateNetButtons();
+  }
+
+  function toggleSpeaker() {
+    // A tap on the speaker always opens the phone's sound first. If the phone
+    // was holding the room back, the tap only lets it through and the speaker
+    // STAYS on, so the button can never look stuck at OFF.
+    unlockAudio(true);
+    if (voice.blocked && voice.outOn) {
+      voice.pending = false;
+      voice.blocked = false;
+      applySpeaker();
+      toast('Speaker on — you can hear the room');
+      return;
+    }
+    voice.outOn = !voice.outOn;
+    voice.blocked = false;
+    voice.pending = false;
+    applySpeaker();
     toast(voice.outOn ? 'Speaker on — you can hear the room' : 'Speaker off — the room is muted');
+  }
+
+  // iOS sends pointerup, then touchend, then (sometimes) a click for one thumb.
+  // All three are wired, and the 320 ms gate makes one tap exactly one action.
+  function wireNetTap(el, fn) {
+    var last = 0;
+    var go = function (e) {
+      if (e && e.cancelable) e.preventDefault();
+      var now = Date.now();
+      if (now - last < 320) return;
+      last = now;
+      el.classList.add('tap');
+      setTimeout(function () { el.classList.remove('tap'); }, 130);
+      try { fn(); } catch (err) {}
+    };
+    el.__netTap = go;
+    if (window.PointerEvent) el.addEventListener('pointerup', go);
+    el.addEventListener('touchend', go, { passive: false });
+    el.addEventListener('click', go);
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
 
   function bindVoiceButtons() {
     var m = document.getElementById('btnMic');
     var s = document.getElementById('btnSpk');
-    if (m && !m.__voiceBound) {
-      m.__voiceBound = true;
-      m.addEventListener('click', function (e) {
-        if (e && e.cancelable) e.preventDefault();
-        toggleMic();
-      });
-      m.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    }
-    if (s && !s.__voiceBound) {
-      s.__voiceBound = true;
-      s.addEventListener('click', function (e) {
-        if (e && e.cancelable) e.preventDefault();
-        toggleSpeaker();
-      });
-      s.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    }
+    if (m && !m.__voiceBound) { m.__voiceBound = true; wireNetTap(m, toggleMic); }
+    if (s && !s.__voiceBound) { s.__voiceBound = true; wireNetTap(s, toggleSpeaker); }
   }
 
   /* ---- the mesh ---- */
@@ -4973,7 +5350,7 @@ var GameCore = (function () {
     wrap.appendChild(a);
     voice.audios[key] = a;
     playAudio(a);
-    if (voice.pending && voice.outOn) toast('Tap 🔊 to let the room through', 3400);
+    if (voice.blocked && voice.outOn) toast('Tap the speaker to let the room through', 3400);
   }
 
   function dropAudio(key) {
@@ -5001,6 +5378,7 @@ var GameCore = (function () {
     voice.audios = {};
     voice.outOn = true;
     voice.pending = false;
+    voice.blocked = false;
     updateNetButtons();
   }
 
@@ -5041,6 +5419,8 @@ var GameCore = (function () {
     beginOnline: beginOnline, showRoleBanner: showRoleBanner, toggleMic: toggleMic,
     toggleSpeaker: toggleSpeaker, onlineReset: onlineReset,
     tickOnline: tickOnline, tickGame: tickGame, pressAction: pressAction, renderLobby: renderLobby,
+    setMap: function (id) { return C.setMap(id); }, mapChipsHTML: mapChipsHTML,
+    drawCash: drawCash, drawLoot: drawLoot, toggleSpeaker: toggleSpeaker, updateNetButtons: updateNetButtons,
     draw: draw, setGame: function (g) { game = g; },
     tagVisible: tagVisible,
     debug: function () {
