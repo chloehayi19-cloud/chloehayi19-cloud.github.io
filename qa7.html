@@ -5130,6 +5130,7 @@ var GameCore = (function () {
     tick(6);                 // the frame loop may already have sent the tap; look at everything since the mark
     var sawA = false, sawH = false, sawSlot = false;
     // a thumb resting on the button: the hold flag must travel too
+    await wait(280);                     // a real thumb cannot press twice inside the tap guard
     var mark2 = sent.length;
     ev('pointerdown', $('catch'));
     tick(4);
