@@ -4572,11 +4572,16 @@ var GameCore = (function () {
     var worstAI = 0, worstTarget = 0;
     for (i = 0; i < 400; i++) {
       c.stepOnline(h, 0.05, { mx: 0.3, my: 0.5 }, { mx: -0.4, my: 0 });
-      if (i % 2 === 0) c.applyState(gu, c.encodeState(h), 'guest');
+      if (i % 2 === 0) {
+        c.applyState(gu, c.encodeState(h), 'guest');
+        for (j = 0; j < h.robbers.length; j++) {
+          if (h.robbers[j].human) continue;
+          worstTarget = Math.max(worstTarget, Math.abs(h.robbers[j].x - gu.robbers[j].tx), Math.abs(h.robbers[j].y - gu.robbers[j].ty));
+        }
+      }
       c.smoothRemote(gu, 0.05);
       for (j = 0; j < h.robbers.length; j++) {
         if (h.robbers[j].human) continue;
-        worstTarget = Math.max(worstTarget, Math.abs(h.robbers[j].x - gu.robbers[j].tx), Math.abs(h.robbers[j].y - gu.robbers[j].ty));
         worstAI = Math.max(worstAI, Math.abs(h.robbers[j].x - gu.robbers[j].x), Math.abs(h.robbers[j].y - gu.robbers[j].y));
       }
     }
