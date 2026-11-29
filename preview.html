@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>v5 preview</title>
+<style>
+  html,body{ margin:0; height:100%; background:#05070c; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  #f{ width:390px; height:844px; border:0; border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,.8); }
+</style>
+</head>
+<body>
+<iframe id="f" src="index.html?preview=1"></iframe>
+<script>
+  var f = document.getElementById('f');
+  var mode = (/[?&]v=robber/.test(location.search)) ? 'robber' : 'cop';
+  f.addEventListener('load', function () {
+    var w = f.contentWindow;
+    setTimeout(function () {
+      try {
+        w.__ui.setMap('bank');
+        w.__ui.showStart();
+        setTimeout(function () { w.__ui.startGame(mode); }, 250);
+      } catch (e) {}
+    }, 250);
+  });
+</script>
+</body>
+</html>
