@@ -3775,6 +3775,7 @@ var GameCore = (function () {
   // a phone only puts a name over a character this side can actually see
   function tagVisible(g, e) {
     if (!e || e.caught || e.slot === undefined || e.slot === g.mySlot) return false;
+    if (g.mySide !== 'cop' && g.mySide !== 'robber') return false;   // not seated yet: nothing is known
     if (g.mySide === 'cop') {
       if (e.side === 'cop') return true;      // your own team is always on your map
       return C.robberSeenByCops(g, e);        // a thief only once a light lands on it
