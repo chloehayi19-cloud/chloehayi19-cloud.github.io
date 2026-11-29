@@ -1153,6 +1153,27 @@ function drawPlatforms(){
       rr(ctx, x + w/2 - 20*scale, sy0 - 5*scale, 40*scale, 8*scale, 4*scale); ctx.fill();
     }
     if (type === 'ground'){
+      /* 지면 아래 땅 채우기 */
+      var gy0 = yTop + h * 0.35;
+      if (gy0 < CSSH){
+        var eg = ctx.createLinearGradient(0, gy0, 0, CSSH);
+        eg.addColorStop(0, '#b8ea9a');
+        eg.addColorStop(0.10, '#95d67e');
+        eg.addColorStop(0.40, '#7cc46e');
+        eg.addColorStop(1, '#63a95e');
+        ctx.fillStyle = eg;
+        ctx.fillRect(0, gy0, CSSW, CSSH - gy0);
+        ctx.globalAlpha = alpha * 0.22;
+        ctx.fillStyle = '#3f7a45';
+        for (var dy2 = gy0 + 18*scale; dy2 < CSSH; dy2 += 26*scale){
+          for (var dx2 = 0; dx2 < CSSW; dx2 += 42*scale){
+            ctx.beginPath();
+            ctx.arc(dx2 + 8*scale, dy2, 3.2*scale, 0, 6.2832);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = alpha;
+      }
       /* 잔디 결 */
       ctx.globalAlpha = alpha * 0.5;
       ctx.fillStyle = '#3f8a4e';
