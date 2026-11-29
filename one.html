@@ -14,5 +14,10 @@
 <div class="wrap">
   <div class="slot"><iframe class="phone" id="a" src="qa.html"></iframe></div>
 </div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var s = q.get('src');
+  if (s) document.getElementById('a').src = s;
+</script>
 </body>
 </html>
