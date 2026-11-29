@@ -92,7 +92,8 @@
   .ctl.on{transform:scale(.92);background:rgba(255,255,255,.42);}
   #btnJump.on{transform:scale(.94);filter:brightness(1.12);}
   #hint{
-    position:absolute;left:50%;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom));
+    position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(20px + clamp(58px,16vmin,88px) + 14px + env(safe-area-inset-bottom));
     color:#fff;font-weight:800;font-size:clamp(10px,3vw,13px);opacity:.85;
     text-shadow:0 2px 8px rgba(10,25,60,.55);pointer-events:none;white-space:nowrap;
     transition:opacity .5s;
@@ -1218,16 +1219,20 @@ function drawSign(p, x, yTop, w, h){
 function drawLava(p, x, yTop, w, h){
   ctx.save();
   var t = tGlobal * 3;
+  /* 어두운 받침 그림자 */
+  ctx.fillStyle = 'rgba(120,20,30,0.35)';
+  rr(ctx, x - 2*scale, yTop - 2*scale, w + 4*scale, h + 6*scale, 7*scale);
+  ctx.fill();
   var g = ctx.createLinearGradient(x, yTop, x, yTop + h + 6*scale);
-  g.addColorStop(0, '#ffb03a');
-  g.addColorStop(0.45, '#ff6a2b');
-  g.addColorStop(1, '#c9202a');
+  g.addColorStop(0, '#ff9a2e');
+  g.addColorStop(0.40, '#ff4a1e');
+  g.addColorStop(1, '#a3121f');
   ctx.fillStyle = g;
   rr(ctx, x, yTop, w, h, 5*scale);
   ctx.fill();
 
   /* 출렁이는 윗면 */
-  ctx.fillStyle = '#ffd76a';
+  ctx.fillStyle = '#ffe57a';
   ctx.beginPath();
   ctx.moveTo(x, yTop + 5*scale);
   for (var i = 0; i <= 12; i++){
@@ -1243,16 +1248,16 @@ function drawLava(p, x, yTop, w, h){
   /* 달아오르는 빛 */
   var pulse = 0.35 + 0.25 * Math.sin(t * 1.6);
   ctx.globalAlpha = pulse;
-  ctx.fillStyle = 'rgba(255,120,40,0.55)';
+  ctx.fillStyle = 'rgba(255,120,40,0.6)';
   ctx.beginPath();
-  ctx.ellipse(x + w/2, yTop + h*0.4, w*0.62, h*0.9, 0, 0, 6.2832);
+  ctx.ellipse(x + w/2, yTop + h*0.4, w*0.75, h*1.35, 0, 0, 6.2832);
   ctx.fill();
 
-  ctx.globalAlpha = 0.95;
-  ctx.fillStyle = '#fff';
-  ctx.font = '900 ' + Math.round(10*scale) + 'px sans-serif';
+  /* 불꽃 */
+  ctx.globalAlpha = 1;
+  ctx.font = '900 ' + Math.round(16*scale) + 'px sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('🔥', x + w/2, yTop + h*0.55);
+  ctx.fillText('🔥', x + w/2, yTop - 6*scale + Math.sin(t*2)*1.5*scale);
   ctx.restore();
 }
 
