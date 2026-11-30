@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>v6 preview — three phones</title>
+<style>
+  html,body{ margin:0; background:#0a0d14; font:12px system-ui, -apple-system, sans-serif; color:#8ea2c9; }
+  .wrap{ display:flex; gap:14px; padding:12px; align-items:flex-start; }
+  .phone{ width:390px; height:844px; border:0; border-radius:10px; background:#000; display:block; }
+  .lbl{ padding:0 0 5px 2px; letter-spacing:.3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div><div class="lbl">start · v6 badge, no-clock copy</div><iframe class="phone" id="a" src="index.html"></iframe></div>
+  <div><div class="lbl">cop · a camping cop lost the diamond, lights on</div><iframe class="phone" id="b" src="index.html"></iframe></div>
+  <div><div class="lbl">robber · three-second warning in cover</div><iframe class="phone" id="c" src="index.html"></iframe></div>
+</div>
+<script>
+  function winOf(id) { return document.getElementById(id).contentWindow; }
+  setTimeout(function () {
+    // B — solo cop: stand on a diamond until it slips away, then light the place up
+    var b = winOf('b');
+    b.__ui.startGame('cop');
+    var gb = b.__game();
+    var gem = gb.gems[0];
+    gb.player.x = gem.x - 95; gb.player.y = gem.y;
+    if (b.__C.hitsWall(gb.player.x, gb.player.y, 15)) gb.player.x = gem.x + 95;
+    gem.campT = 4.8;
+    for (var i = 0; i < 8; i++) b.__ui.tickGame(0.05);
+    gb.lightsOn = 6;
+
+    // C — solo robber: seven and a half seconds into a hiding place
+    var c = winOf('c');
+    c.__ui.startGame('robber');
+    var gc = c.__game();
+    for (var j = 0; j < gc.cops.length; j++) gc.cops[j].waitT = 99999;
+    var hs = c.__C.HIDING[2];
+    gc.player.x = hs.cx; gc.player.y = hs.cy;
+    gc.player.hidden = true; gc.player.hideSpot = hs; gc.player.hideLong = 7.4;
+    c.__ui.tickGame(0.05);
+  }, 1600);
+</script>
+</body>
+</html>
