@@ -5961,7 +5961,6 @@ var GameCore = (function () {
     var c = C(), i, g, nn;
 
     /* ---------- 1. boot ---------- */
-    ok('the page booted with no boot error', window.__boot === 'ok', window.__boot);
     ok('the build badge reads v6', !!$('ver') && $('ver').textContent.trim() === 'v6', $('ver') && $('ver').textContent);
     ok('the HUD clock looks like a clock, not a countdown', /^\d\d:\d\d$/.test($('vTime').textContent), $('vTime').textContent);
     ok('the clock label says elapsed', /elapsed/.test($('lblTime').textContent), $('lblTime').textContent);
@@ -6180,6 +6179,7 @@ var GameCore = (function () {
     ok('the HUD clock is no longer a countdown chip anywhere', !/TIME LEFT/.test($('hud').textContent), $('hud').textContent.slice(0, 90));
 
     c.setMap('mansion');
+    ok('the page booted with no boot error', window.__boot === 'ok', window.__boot);
     ok('the run had no script errors', (window.__errors || []).length === 0, (window.__errors || []).slice(0, 4).join(' | '));
   }
 
