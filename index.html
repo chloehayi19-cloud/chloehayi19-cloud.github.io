@@ -1779,6 +1779,7 @@ var GameCore = (function () {
 
   function copSees(g, c, r) {
     if (!r || r.caught) return false;
+    if (g.lightsOn > 0) return true;         // v6: lights on — cover does not hide anybody
     var d = distXY(r.x, r.y, c.x, c.y);
     if (r === g.player && r.hidden) {
       // hidden: a cop walking past does not see you, only a light landing on the spot
