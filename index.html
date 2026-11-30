@@ -489,12 +489,14 @@
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="ver" aria-label="Build version">v5</div>
+<div id="ver" aria-label="Build version">v6</div>
 
 <div id="hud">
   <div class="chip" id="chipCaught"><span class="ico">🚔</span><b id="vCaught">0/3</b><span>caught</span></div>
   <div class="chip" id="chipStolen"><span class="ico" id="icoLoot">💎</span><b id="vStolen">0/5</b><span id="lblStolen">stolen</span></div>
-  <div class="chip" id="chipTime"><span class="ico">⏱</span><b id="vTime">60</b><span>sec</span></div>
+  <div class="chip" id="chipTime"><span class="ico">⏱</span><b id="vTime">00:00</b><span id="lblTime">elapsed</span></div>
+  <div class="chip danger" id="chipWarn" style="display:none"><span class="ico">⏳</span><b id="vWarn">3</b><span>to lights on</span></div>
+  <div class="chip" id="chipLights" style="display:none"><span class="ico">💡</span><b>LIGHTS ON</b></div>
   <div class="chip" id="chipRole" style="display:none"><span class="ico" id="vRole">👮 COP</span></div>
 </div>
 
@@ -546,8 +548,8 @@
       <button class="big sm ghost" id="btnJoin">🔗 Join Room</button>
       <p class="note">One code, up to 10 phones. Real players only — no AI in a room; the host picks the map and the sides are drawn at random.</p>
     </div>
-    <p class="kbd">👮 <b>Cop:</b> sweep the light, get close, hit <b>Catch!</b> — catch every robber or run the clock out.<br>
-    🥷 <b>Robber:</b> loot 5 diamonds before the clock runs out, <b>Hide</b> in wardrobes, under tables, behind plants.<br>
+    <p class="kbd">👮 <b>Cop:</b> no clock — sweep the light and catch every robber before they clear the place.<br>
+    🥷 <b>Robber:</b> loot all 5 diamonds, <b>Hide</b> in wardrobes, under tables, behind plants — but hide too long and the lights come on.<br>
     Desktop: arrows/WASD + Space · Phone: left stick + right action button</p>
 
   </div>
@@ -709,7 +711,7 @@ var GameCore = (function () {
     loot: {
       kind: 'gem', one: 'diamond', many: 'diamonds', label: 'DIAMONDS', hud: 'stolen', emoji: '💎',
       goal: 'Catch them all before they loot 5 diamonds.',
-      goalRobber: 'Loot all 5 diamonds before the clock runs out.'
+      goalRobber: 'Loot all 5 diamonds before the cops catch you.'
     },
     walls: MANSION_WALLS,
     hiding: MANSION_HIDING,
@@ -735,7 +737,7 @@ var GameCore = (function () {
     id: 'bank', name: 'Bank', emoji: '🏦', place: 'bank',
     loot: { kind: 'cash', one: 'cash bundle', many: 'cash bundles', label: 'CASH', hud: 'cash', emoji: '💵',
             goal: 'Catch them all before they loot 5 cash bundles.',
-            goalRobber: 'Loot all 5 cash bundles before the clock runs out.' },
+            goalRobber: 'Loot all 5 cash bundles before the cops catch you.' },
     walls: [
     { x: 0, y: 0, w: 1500, h: 30 },
     { x: 0, y: 1020, w: 1500, h: 30 },
@@ -909,7 +911,18 @@ var GameCore = (function () {
     fearRadius: 132,
     hideDuration: 3.4,
     gameTime: 60,
-    cell: 25
+    cell: 25,
+    /* ---- v6 ---- the clock only counts up: a round ends on loot or on arrests.
+       Two rules keep a round from stalling: loot slips away from a cop who
+       camps it, and a robber who hides too long turns the lights on. */
+    campRange: 140,        // a cop this close to loot is standing guard over it
+    campTime: 5,           // ...for this long, and the loot moves
+    lootCopGap: 220,       // a new spot keeps every cop at least this far away
+    lootOldGap: 180,       // and is never the spot it just left
+    lootGap: 150,          // nor within reach of another pile
+    hideReveal: 10,        // hiding this long turns every light in the place on
+    hideWarn: 3,           // the hider is warned this many seconds before that
+    lightsOnTime: 7
   };
 
   /* ---------- geometry ---------- */
@@ -1160,6 +1173,9 @@ var GameCore = (function () {
       catchFlash: 0,
       shake: 0,
       t: 0,
+      elapsed: 0,
+      lightsOn: 0,
+      lightsWho: null,
       events: []
     };
     for (var i = 0; i < GEMS.length; i++) {
@@ -1375,6 +1391,190 @@ var GameCore = (function () {
     }
   }
 
+  /* ================= V6 RULES: NO CLOCK, LOOT THAT MOVES, LIGHTS THAT COME ON ================= */
+
+  // a clock that only counts up, shown as 01:24 instead of a countdown
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  // every cop on this map: the AI room cops, or the one cop of solo cop mode
+  function copsOnMap(g) {
+    if (g.cops && g.cops.length) return g.cops;
+    if (g.mode === 'cop' && g.player) return [g.player];
+    return [];
+  }
+
+  // is somebody already carrying this pile off? then it stays where it is
+  function lootBusy(g, gem) {
+    var i;
+    if (g.robbers) {
+      for (i = 0; i < g.robbers.length; i++) {
+        var r = g.robbers[i];
+        if (!r || r.caught) continue;
+        if (r.stealing && r.stealGem === gem) return true;
+        if (r.state === 'steal' && g.gems[r.target] === gem) return true;
+      }
+    }
+    if (g.mates) {
+      for (i = 0; i < g.mates.length; i++) {
+        var m = g.mates[i];
+        if (!m || m.caught) continue;
+        if (m.state === 'steal' && g.gems[m.target] === gem) return true;
+      }
+    }
+    var p = g.player;
+    if (p && p.stealing && p.stealGem === gem) return true;
+    return false;
+  }
+
+  // a spot a pile of loot may move to: open floor, no furniture or hiding place
+  // on it, clear of the other piles, far from every cop and off the robbers' feet
+  function lootSpotOk(g, x, y, gem) {
+    var i, d;
+    if (x < 70 || y < 70 || x > W - 70 || y > H - 70) return false;
+    if (hitsWall(x, y, 24)) return false;
+    for (i = 0; i < HIDING.length; i++) {
+      if (pointInRect(x, y, HIDING[i])) return false;
+    }
+    for (i = 0; i < g.gems.length; i++) {
+      var o = g.gems[i];
+      if (!o || o === gem || o.taken) continue;
+      if (Math.sqrt((o.x - x) * (o.x - x) + (o.y - y) * (o.y - y)) < CFG.lootGap) return false;
+    }
+    var cops = copsOnMap(g);
+    for (i = 0; i < cops.length; i++) {
+      var c = cops[i];
+      if (!c || c.caught) continue;
+      if (Math.sqrt((c.x - x) * (c.x - x) + (c.y - y) * (c.y - y)) < CFG.lootCopGap) return false;
+    }
+    var crew = (g.robbers && g.robbers.length) ? g.robbers : (g.mates || []);
+    for (i = 0; i < crew.length; i++) {
+      var r = crew[i];
+      if (!r || r.caught) continue;
+      if (Math.sqrt((r.x - x) * (r.x - x) + (r.y - y) * (r.y - y)) < 90) return false;
+    }
+    var pl = g.player;
+    if (pl && pl !== cops[0] && !pl.caught &&
+        Math.sqrt((pl.x - x) * (pl.x - x) + (pl.y - y) * (pl.y - y)) < 90) return false;
+    return true;
+  }
+
+  // move one pile somewhere a camping cop cannot reach it
+  function relocateLoot(g, gem) {
+    var ox = gem.x, oy = gem.y, best = null, bs = -1, i, k;
+    var cops = copsOnMap(g);
+    for (i = 0; i < 300; i++) {
+      var x = 80 + Math.random() * (W - 160);
+      var y = 80 + Math.random() * (H - 160);
+      if (!lootSpotOk(g, x, y, gem)) continue;
+      var dc = 9999;
+      for (k = 0; k < cops.length; k++) {
+        var c = cops[k];
+        if (!c || c.caught) continue;
+        var d = Math.sqrt((c.x - x) * (c.x - x) + (c.y - y) * (c.y - y));
+        if (d < dc) dc = d;
+      }
+      var away = Math.sqrt((ox - x) * (ox - x) + (oy - y) * (oy - y));
+      if (away < CFG.lootOldGap) continue;
+      var score = Math.min(dc, 640) + Math.min(420, away) * 0.5 + Math.random() * 40;
+      if (score > bs) { bs = score; best = { x: x, y: y }; }
+    }
+    if (!best) {
+      // a map with no free corner left: widen the search once more, gently
+      for (i = 0; i < 300 && !best; i++) {
+        var nx0 = nearestFreePoint(80 + Math.random() * (W - 160), 80 + Math.random() * (H - 160), 26);
+        if (!nx0) continue;
+        if (hitsWall(nx0.x, nx0.y, 24)) continue;
+        if (Math.sqrt((nx0.x - ox) * (nx0.x - ox) + (nx0.y - oy) * (nx0.y - oy)) < CFG.lootOldGap) continue;
+        best = nx0;
+      }
+    }
+    if (!best) return false;
+    gem.x = best.x; gem.y = best.y;
+    gem.campT = 0;
+    gem.moved = (gem.moved || 0) + 1;
+    g.events.push({ type: 'lootmove', x: ox, y: oy, nx: gem.x, ny: gem.y, id: gem.id });
+    return true;
+  }
+
+  // a cop parked next to a pile that nobody is taking makes it disappear
+  function updateLootCamping(g, dt) {
+    var i, k, cops = copsOnMap(g);
+    for (i = 0; i < g.gems.length; i++) {
+      var gem = g.gems[i];
+      if (!gem || gem.taken) continue;
+      if (lootBusy(g, gem)) { gem.campT = 0; continue; }
+      var near = false;
+      for (k = 0; k < cops.length; k++) {
+        var c = cops[k];
+        if (!c || c.caught) continue;
+        var ddx = c.x - gem.x, ddy = c.y - gem.y;
+        if (ddx * ddx + ddy * ddy <= CFG.campRange * CFG.campRange) { near = true; break; }
+      }
+      if (!near) { gem.campT = 0; continue; }   // the cop walked off: the guard resets
+      gem.campT = (gem.campT || 0) + dt;
+      if (gem.campT >= CFG.campTime) relocateLoot(g, gem);
+    }
+  }
+
+  // every robber on the map, however the mode stores them
+  function robberCrewList(g) {
+    var list = [], i;
+    if (g.robbers && g.robbers.length) for (i = 0; i < g.robbers.length; i++) list.push(g.robbers[i]);
+    if (g.mates && g.mates.length) for (i = 0; i < g.mates.length; i++) list.push(g.mates[i]);
+    if (g.mode === 'robber' && g.player) list.push(g.player);
+    return list;
+  }
+
+  // how long this robber has left before the lights come on (0 = no warning)
+  function hideWarnLeft(g, r) {
+    if (!r || !r.radius || g.lightsOn > 0) return 0;
+    if (!(r.hidden || r.state === 'hide')) return 0;
+    var left = CFG.hideReveal - (r.hideLong || 0);
+    return (left > 0 && left <= CFG.hideWarn) ? left : 0;
+  }
+
+  // count how long everybody has been holding still in cover; at ten seconds the
+  // whole place lights up, the hider is pushed out of the spot and every cop sees
+  // the map end to end for seven seconds
+  function checkLightsOn(g, dt) {
+    if (g.lightsOn > 0) {
+      g.lightsOn = Math.max(0, g.lightsOn - dt);
+      if (g.lightsOn === 0) {
+        g.lightsWho = null;
+        var rest = robberCrewList(g);
+        for (var q = 0; q < rest.length; q++) if (rest[q]) rest[q].hideLong = 0;
+      }
+      return;
+    }
+    var list = robberCrewList(g), i, trigger = null;
+    for (i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (!r || r.caught) continue;
+      var hiding = !!(r.hidden || r.state === 'hide');
+      if (!hiding) { r.hideLong = 0; continue; }
+      r.hideLong = (r.hideLong || 0) + dt;
+      if (r.hideLong >= CFG.hideReveal && !trigger) trigger = r;
+    }
+    if (!trigger) return;
+    g.lightsOn = CFG.lightsOnTime;
+    g.lightsWho = trigger.slot !== undefined ? trigger.slot : (trigger.id !== undefined ? trigger.id : 0);
+    g.lightsCount = (g.lightsCount || 0) + 1;
+    if (trigger.hidden) unhideFor(g, trigger);
+    if (trigger.state === 'hide') {
+      trigger.state = 'seek';
+      trigger.spot = null;
+      trigger.path = null;
+      trigger.hideT = 0;
+      seekGem(g, trigger);
+    }
+    trigger.hideLong = 0;
+    g.events.push({ type: 'lights', x: trigger.x, y: trigger.y, slot: trigger.slot });
+  }
+
   /* ---------- catching ---------- */
   function tryCatch(g) {
     if (g.status !== 'playing') return false;
@@ -1456,11 +1656,9 @@ var GameCore = (function () {
     for (var i = 0; i < g.robbers.length; i++) updateRobber(g, g.robbers[i], dt);
 
     if (g.status === 'playing') {
-      g.timeLeft -= dt;
-      if (g.timeLeft <= 0) {
-        g.timeLeft = 0;
-        g.status = g.stolen >= g.gems.length ? 'robbers' : 'police';
-      }
+      g.elapsed = (g.elapsed || 0) + dt;      // v6: the clock counts up, it never ends a round
+      updateLootCamping(g, dt);
+      checkLightsOn(g, dt);
     }
     return g;
   }
@@ -1551,6 +1749,9 @@ var GameCore = (function () {
       stolen: 0,
       caught: 0,
       t: 0,
+      elapsed: 0,
+      lightsOn: 0,
+      lightsWho: null,
       events: [],
       shake: 0,
       spotted: 0,
@@ -1795,10 +1996,10 @@ var GameCore = (function () {
       }
     }
 
-    g.timeLeft -= dt;
-    if (g.timeLeft <= 0) {
-      g.timeLeft = 0;
-      g.status = g.stolen >= g.gems.length ? 'robbers' : 'cops';
+    if (g.status === 'playing') {
+      g.elapsed = (g.elapsed || 0) + dt;      // v6: no clock — loot or handcuffs end the round
+      updateLootCamping(g, dt);
+      checkLightsOn(g, dt);
     }
     return g;
   }
@@ -1908,6 +2109,9 @@ var GameCore = (function () {
       reason: '',
       timeLeft: CFG_O.time,
       t: 0,
+      elapsed: 0,
+      lightsOn: 0,
+      lightsWho: null,
       gems: [],
       stolen: 0,
       caught: 0,
@@ -2087,7 +2291,8 @@ var GameCore = (function () {
     var best = null, bd = Infinity;
     for (var i = 0; i < g.robbers.length; i++) {
       var r = g.robbers[i];
-      if (r.caught || r.hidden) continue;
+      if (r.caught) continue;
+      if (r.hidden && !(g.lightsOn > 0)) continue;   // with the lights on, cover saves nobody
       var d = distXY(r.x, r.y, cop.x, cop.y);
       if (d <= CFG_O.copCatchRange && d < bd && hasLOS(cop.x, cop.y, r.x, r.y)) { bd = d; best = r; }
     }
@@ -2101,7 +2306,8 @@ var GameCore = (function () {
     if (!g || !cop) return null;
     for (var i = 0; i < g.robbers.length; i++) {
       var r = g.robbers[i];
-      if (r.caught || r.hidden) continue;
+      if (r.caught) continue;
+      if (r.hidden && !(g.lightsOn > 0)) continue;   // with the lights on, cover saves nobody
       var d = distXY(r.x, r.y, cop.x, cop.y);
       if (d <= bd && hasLOS(cop.x, cop.y, r.x, r.y)) { bd = d; best = r; }
     }
@@ -2118,6 +2324,7 @@ var GameCore = (function () {
 
   function copSeesForRules(g, c, r) {
     if (!c || !r || r.caught) return false;
+    if (g.lightsOn > 0) return true;         // lights on: every robber is in plain sight
     var d = distXY(r.x, r.y, c.x, c.y);
     if (r.hidden) {
       if (d > CFG_O.hiddenDiscover) return false;
@@ -2211,12 +2418,9 @@ var GameCore = (function () {
       else if (g.caught >= g.robbers.length) { g.status = 'police'; g.reason = 'all'; }
     }
     if (g.status === 'playing') {
-      g.timeLeft -= dt;
-      if (g.timeLeft <= 0) {
-        g.timeLeft = 0;
-        if (g.stolen >= g.gems.length) { g.status = 'robbers'; g.reason = 'loot'; }
-        else { g.status = 'police'; g.reason = 'time'; }
-      }
+      g.elapsed = (g.elapsed || 0) + dt;      // v6: the clock counts up, it never ends the round
+      updateLootCamping(g, dt);
+      checkLightsOn(g, dt);
     }
     return g;
   }
@@ -2224,7 +2428,14 @@ var GameCore = (function () {
   /* ---- snapshot for the guests ---- */
   function encodeState(g) {
     var gm = 0, i;
-    for (i = 0; i < g.gems.length; i++) if (g.gems[i].taken) gm += Math.pow(2, i);
+    var gp = [], hb = [];
+    for (i = 0; i < g.gems.length; i++) {
+      if (g.gems[i].taken) gm += Math.pow(2, i);
+      else gp.push([g.gems[i].id, Math.round(g.gems[i].x), Math.round(g.gems[i].y)]);
+    }
+    for (i = 0; i < g.robbers.length; i++) {
+      if (g.robbers[i].hidden) hb.push([g.robbers[i].slot, Math.round((g.robbers[i].hideLong || 0) * 10) / 10]);
+    }
     var cp = [], rb = [];
     for (i = 0; i < g.cops.length; i++) {
       var c = g.cops[i];
@@ -2239,10 +2450,15 @@ var GameCore = (function () {
       st: g.status === 'playing' ? 0 : (g.status === 'police' ? 1 : 2),
       rs: g.reason || '',
       tl: Math.round(g.timeLeft * 10) / 10,
+      el: Math.round((g.elapsed || 0) * 10) / 10,
       sn: g.stolen,
       ca: g.caught,
       sp: Math.round((g.spotted || 0) * 100),
       gm: gm,
+      gp: gp,
+      hb: hb,
+      lo: Math.round((g.lightsOn || 0) * 100) / 100,
+      lw: (g.lightsWho === null || g.lightsWho === undefined) ? -1 : g.lightsWho,
       cp: cp,
       rb: rb
     };
@@ -2289,8 +2505,20 @@ var GameCore = (function () {
     g.stolen = s.sn;
     g.caught = s.ca;
     g.spotted = (s.sp || 0) / 100;
+    g.elapsed = s.el || 0;
+    g.lightsOn = s.lo || 0;
+    g.lightsWho = (s.lw === undefined || s.lw < 0) ? null : s.lw;
     var i;
     for (i = 0; i < g.gems.length; i++) g.gems[i].taken = !!(s.gm && (s.gm & Math.pow(2, i)));
+    if (s.gp) for (i = 0; i < s.gp.length; i++) {
+      var lg = g.gems[s.gp[i][0]];
+      if (lg && !lg.taken) { lg.x = s.gp[i][1]; lg.y = s.gp[i][2]; }
+    }
+    if (s.hb) for (i = 0; i < s.hb.length; i++) {
+      for (var hj = 0; hj < g.robbers.length; hj++) {
+        if (g.robbers[hj].slot === s.hb[i][0]) g.robbers[hj].hideLong = s.hb[i][1];
+      }
+    }
     for (i = 0; i < s.cp.length; i++) putEnt(g, s.cp[i], 'cop');
     for (i = 0; i < s.rb.length; i++) putEnt(g, s.rb[i], 'robber');
     if (s.st !== 0) {
@@ -2343,6 +2571,7 @@ var GameCore = (function () {
   // does any cop's light reach this robber (used for drawing in cop view)
   function robberSeenByCops(g, r) {
     if (!r || r.caught) return false;
+    if (g.lightsOn > 0) return true;         // lights on: the whole map is lit
     var cops = allCops(g);
     for (var i = 0; i < cops.length; i++) {
       var c = cops[i];
@@ -2412,6 +2641,15 @@ var GameCore = (function () {
     cancelSteal: cancelSteal,
     allCops: allCops,
     robberSeenByCops: robberSeenByCops,
+    fmtClock: fmtClock,
+    copsOnMap: copsOnMap,
+    lootBusy: lootBusy,
+    lootSpotOk: lootSpotOk,
+    relocateLoot: relocateLoot,
+    updateLootCamping: updateLootCamping,
+    checkLightsOn: checkLightsOn,
+    hideWarnLeft: hideWarnLeft,
+    robberCrewList: robberCrewList,
     pickSpot: pickSpot,
     _grid: grid,
     _COLS: COLS,
@@ -2494,9 +2732,23 @@ var GameCore = (function () {
     var copTotal = g.robbers ? g.robbers.length : 3;
     elCaught.textContent = g.caught + '/' + copTotal;
     elStolen.textContent = g.stolen + '/5';
-    elTime.textContent = Math.ceil(g.timeLeft);
+    elTime.textContent = C.fmtClock(g.elapsed);
+    var lblTime = document.getElementById('lblTime');
+    if (lblTime) lblTime.textContent = g.lightsOn > 0 ? 'lights on' : 'elapsed';
     chipStolen.className = 'chip' + (g.stolen >= 4 ? ' danger' : (g.stolen >= 2 ? ' warn' : ''));
-    chipTime.className = 'chip' + (g.timeLeft <= 10 ? ' danger' : (g.timeLeft <= 20 ? ' warn' : ''));
+    chipTime.className = 'chip' + (g.lightsOn > 0 ? ' danger' : '');
+    var chipWarn = document.getElementById('chipWarn');
+    var chipLights = document.getElementById('chipLights');
+    var iAmRobber = !!(g.player && (g.mode === 'robber' || (g.mode === 'online' && g.mySide === 'robber')));
+    var warnLeft = iAmRobber ? C.hideWarnLeft(g, g.player) : 0;
+    if (chipWarn) {
+      chipWarn.style.display = warnLeft > 0 ? '' : 'none';
+      if (warnLeft > 0) {
+        var vWarn = document.getElementById('vWarn');
+        if (vWarn) vWarn.textContent = Math.ceil(warnLeft);
+      }
+    }
+    if (chipLights) chipLights.style.display = g.lightsOn > 0 ? '' : 'none';
     if (g.mode === 'robber' || (g.mode === 'online' && g.mySide === 'robber')) {
       var chased = false;
       for (var i = 0; i < g.cops.length; i++) if (g.cops[i].state === 'chase') chased = true;
@@ -3271,6 +3523,7 @@ var GameCore = (function () {
 
   function drawFog(cam, beamPts, shakeX, shakeY) {
     if (NO_FOG) return;
+    if (game.lightsOn > 0) return;    // v6: lights on — there is no dark left to draw
     var p = game.player;
     fctx.setTransform(1, 0, 0, 1, 0, 0);
     fctx.globalCompositeOperation = 'source-over';
@@ -3395,6 +3648,29 @@ var GameCore = (function () {
     }
   }
 
+  // v6: the lights-on window, said plainly at the top of the screen
+  function drawLightsBanner() {
+    var g = game;
+    if (!(g.lightsOn > 0)) return;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,238,190,0.075)';
+    ctx.fillRect(0, 0, viewW, viewH);
+    var msg = '💡 Lights on — ' + Math.max(1, Math.ceil(g.lightsOn)) + 's';
+    ctx.font = 'bold 16px -apple-system, Segoe UI, Roboto, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    var w = ctx.measureText(msg).width + 30;
+    ctx.globalAlpha = 0.74 + Math.sin(g.t * 6) * 0.18;
+    ctx.fillStyle = 'rgba(255,206,92,0.95)';
+    rr(ctx, viewW / 2 - w / 2, 126, w, 32, 16);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#3a2602';
+    ctx.fillText(msg, viewW / 2, 143);
+    ctx.restore();
+  }
+
   function drawFloats(dt) {
     for (var i = floats.length - 1; i >= 0; i--) {
       var f = floats[i];
@@ -3482,6 +3758,7 @@ var GameCore = (function () {
     drawFog(cam, beamPts, shakeX, shakeY);
     drawLightGlow(cam, beamPts, shakeX, shakeY);
     drawGhostWalls(cam, shakeX, shakeY);
+    drawLightsBanner();
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     drawHints(cam);
 
@@ -3536,12 +3813,24 @@ var GameCore = (function () {
       } else if (e.type === 'mate') {
         floats.push({ x: e.x, y: e.y - 24, text: 'Crew caught! 🚓', color: '#ffb86b', life: 1.4 });
         beep(260, 0.12, 0.08);
+      } else if (e.type === 'lootmove') {
+        var mvIc = C.mapMeta().loot.emoji;
+        floats.push({ x: e.x, y: e.y - 22, text: mvIc + ' moved!', color: '#8ff0ff', life: 1.7 });
+        floats.push({ x: e.nx, y: e.ny - 22, text: '✨ ' + mvIc, color: '#8ff0ff', life: 1.7 });
+        toast(mvIc + ' Loot moved — a cop was camping it', 2600);
+        beep(880, 0.06, 0.07);
+        setTimeout(function () { beep(1180, 0.08, 0.06); }, 90);
+      } else if (e.type === 'lights') {
+        floats.push({ x: e.x, y: e.y - 24, text: '💡 Lights on!', color: '#ffd166', life: 1.7 });
+        toast('💡 Lights on — somebody hid too long', 2800);
+        beep(480, 0.09, 0.08);
+        setTimeout(function () { beep(720, 0.14, 0.08); }, 110);
       } else if (e.type === 'hide') {
         beep(520, 0.05, 0.04);
       } else if (e.type === 'unhide') {
         beep(420, 0.05, 0.04);
       }
-      if (e.type === 'steal' || e.type === 'catch') updateHud();
+      if (e.type === 'steal' || e.type === 'catch' || e.type === 'lootmove' || e.type === 'lights') updateHud();
     }
   }
 
@@ -3647,14 +3936,15 @@ var GameCore = (function () {
       var lt = C.mapMeta().loot, pl0 = C.mapMeta().place;
       if (win) { title = 'You got away!'; note = 'All five ' + lt.many + ' left the ' + pl0 + '.'; medal = '🏆'; }
       else if (g.caught >= 3) { title = 'The crew is in cuffs'; note = 'Every robber was caught.'; medal = '💥'; }
-      else { title = 'Out of time'; note = 'The clock ran out with ' + g.stolen + '/5 ' + lt.many + ' gone.'; medal = '⏱'; }
+      else { title = 'The cops got you'; note = 'The round ended with ' + g.stolen + '/5 ' + lt.many + ' gone.'; medal = '💡'; }
       stats = [
         { v: g.stolen + '/5', l: lt.label },
         { v: (3 - g.caught) + '/3', l: 'CREW FREE' },
-        { v: Math.max(0, Math.ceil(g.timeLeft)) + 's', l: 'TIME LEFT' }
+        { v: C.fmtClock(g.elapsed), l: 'TIME' }
       ];
       tip = 'One tap on the Steal button fills the ring — no need to hold it. Hide in ' +
-        (C.mapId() === 'bank' ? 'lockers, under desks, behind plants, inside the ATM booth.' : 'wardrobes, under tables, behind plants.');
+        (C.mapId() === 'bank' ? 'lockers, under desks, behind plants, inside the ATM booth.' : 'wardrobes, under tables, behind plants.') +
+        ' Ten seconds in cover and the lights come on.';
     } else {
       var lt2 = C.mapMeta().loot;
       if (win) { title = C.mapMeta().name + ' secured'; note = g.caught + '/' + g.robbers.length + ' robbers caught.'; medal = '🏆'; }
@@ -3662,7 +3952,7 @@ var GameCore = (function () {
       stats = [
         { v: g.caught + '/' + (g.robbers ? g.robbers.length : 3), l: 'ROBBERS CAUGHT' },
         { v: g.stolen + '/5', l: lt2.label },
-        { v: Math.max(0, Math.ceil(g.timeLeft)) + 's', l: 'TIME LEFT' }
+        { v: C.fmtClock(g.elapsed), l: 'TIME' }
       ];
       tip = 'Sweep the light, get right up close and hit Catch! — walls and furniture block your beam. A thief in a good hiding place is only found when a cop is right beside it.';
     }
@@ -3761,7 +4051,7 @@ var GameCore = (function () {
         '<button class="big sm ghost" id="btnJoin">🔗 Join Room</button>' +
         '<p class="note">One code, up to 10 phones. Real players only — no AI in a room; the host picks the map and the sides are drawn at random.</p>' +
       '</div>' +
-      '<p class="kbd">👮 <b>Cop:</b> sweep the light, get close, hit <b>Catch!</b> — catch every thief or run the clock out.<br>' +
+      '<p class="kbd">👮 <b>Cop:</b> no clock — sweep the light and catch every thief before they clear the place.<br>' +
       '🥷 <b>Robber:</b> ' + meta.loot.goalRobber + ' <b>Hide</b> in ' + (meta.id === 'bank' ? 'lockers, under desks, behind plants, inside the ATM booth.' : 'wardrobes, under tables, behind plants.') + '<br>' +
       'Desktop: arrows/WASD + Space · Phone: left stick + right action button</p>';
   }
@@ -4034,6 +4324,7 @@ var GameCore = (function () {
 
   function drawRobberFog(cam, shakeX, shakeY) {
     if (NO_FOG) return;
+    if (game.lightsOn > 0) return;    // v6: lights on — the robber sees the whole map too
     var g = game, p = g.player;
     fctx.setTransform(1, 0, 0, 1, 0, 0);
     fctx.globalCompositeOperation = 'source-over';
@@ -4305,6 +4596,7 @@ var GameCore = (function () {
     drawCopBeams(cam, shakeX, shakeY);
     drawGhostWalls(cam, shakeX, shakeY);
     drawRobberExtras(cam);
+    drawLightsBanner();
 
     // caught: the round goes on without you
     if (g.mode === 'online' && g.player && g.player.caught) {
@@ -4320,6 +4612,26 @@ var GameCore = (function () {
       ctx.fill();
       ctx.fillStyle = '#ffdfe4';
       ctx.fillText(msg, viewW / 2, 108);
+      ctx.restore();
+    }
+
+    // v6: three seconds' notice before the lights come on over this hiding place
+    var warnLeft = C.hideWarnLeft(g, g.player);
+    if (warnLeft > 0 && !(g.player && g.player.caught)) {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 15px -apple-system, Segoe UI, Roboto, sans-serif';
+      var wmsg = '⏳ Lights on in ' + Math.ceil(warnLeft) + ' — move!';
+      var ww = ctx.measureText(wmsg).width + 26;
+      ctx.globalAlpha = 0.74 + Math.sin(g.t * 9) * 0.22;
+      ctx.fillStyle = 'rgba(255,170,40,0.94)';
+      rr(ctx, viewW / 2 - ww / 2, 92, ww, 30, 15);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#3a2200';
+      ctx.fillText(wmsg, viewW / 2, 108);
       ctx.restore();
     }
 
@@ -5081,7 +5393,7 @@ var GameCore = (function () {
     var lootO = C.mapMeta().loot;
     var note;
     if (copsWin) {
-      if (why === 'time') note = 'Time ran out with ' + g.stolen + '/5 ' + lootO.many + ' gone.';
+      if (why === 'time') note = 'The round stopped with ' + g.stolen + '/5 ' + lootO.many + ' gone.';
       else if (g.mySide === 'robber') note = 'Caught. All ' + g.robbers.length + ' thief' + (g.robbers.length === 1 ? '' : 'ves') + ' are in cuffs.';
       else note = 'Every robber is in handcuffs.';
     } else {
@@ -5097,7 +5409,7 @@ var GameCore = (function () {
       '<div class="stat">' +
         '<div><b>' + g.caught + '/' + g.robbers.length + '</b><span>THIEVES CAUGHT</span></div>' +
         '<div><b>' + g.stolen + '/5</b><span>' + lootO.label + '</span></div>' +
-        '<div><b>' + Math.max(0, Math.ceil(g.timeLeft)) + 's</b><span>TIME LEFT</span></div>' +
+        '<div><b>' + C.fmtClock(g.elapsed) + '</b><span>TIME</span></div>' +
       '</div>' +
       '<button class="big green" id="btnRematch">🎲 Play Again (New Sides)</button>' +
       '<button class="side" id="btnLeaveRoom">Leave room</button>' +
@@ -5536,11 +5848,13 @@ var GameCore = (function () {
     setMap: function (id) { return C.setMap(id); }, mapChipsHTML: mapChipsHTML,
     drawCash: drawCash, drawLoot: drawLoot, toggleSpeaker: toggleSpeaker, updateNetButtons: updateNetButtons,
     draw: draw, setGame: function (g) { game = g; },
+    drawLightsBanner: drawLightsBanner,
     tagVisible: tagVisible,
     debug: function () {
       return {
         running: running, mode: game ? game.mode : '', side: game ? game.mySide : '',
-        act: actQueued, held: actHeld, catch: catchQueued, over: gameOverShown
+        act: actQueued, held: actHeld, catch: catchQueued, over: gameOverShown,
+        lights: game ? (game.lightsOn || 0) : 0, elapsed: game ? (game.elapsed || 0) : 0
       };
     },
     startMatch: startMatch, hostRoom: hostRoom, joinRoom: joinRoom, showLobby: showLobby
