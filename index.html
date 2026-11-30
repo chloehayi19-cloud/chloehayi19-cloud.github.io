@@ -2733,8 +2733,6 @@ var GameCore = (function () {
     elCaught.textContent = g.caught + '/' + copTotal;
     elStolen.textContent = g.stolen + '/5';
     elTime.textContent = C.fmtClock(g.elapsed);
-    var lblTime = document.getElementById('lblTime');
-    if (lblTime) lblTime.textContent = g.lightsOn > 0 ? 'lights on' : 'elapsed';
     chipStolen.className = 'chip' + (g.stolen >= 4 ? ' danger' : (g.stolen >= 2 ? ' warn' : ''));
     chipTime.className = 'chip' + (g.lightsOn > 0 ? ' danger' : '');
     var chipWarn = document.getElementById('chipWarn');
