@@ -313,6 +313,27 @@
   .mapChip.on i{ color:#ffcf8a; }
   .mapLabel{ font-size:11.5px; font-weight:800; letter-spacing:.6px; color:#b9c9ee; text-transform:uppercase; margin:0 0 6px; }
 
+  /* ---------- v7: the player's own name ---------- */
+  .nameBox{
+    display:flex; align-items:center; gap:10px;
+    margin:0 0 12px; padding:9px 12px 8px;
+    border:1px solid rgba(255,196,90,.36); border-radius:16px;
+    background: linear-gradient(180deg, rgba(96,72,26,.30), rgba(18,22,40,.34));
+  }
+  .nameBox .ico{ flex:0 0 auto; font-size:18px; line-height:1; }
+  .nameBox .col{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .nameBox .nlabel{ font-size:10px; font-weight:800; letter-spacing:.7px; color:#ffcf8a; text-transform:uppercase; }
+  .nameInput{
+    width:100%; -webkit-appearance:none; appearance:none; border:none; border-radius:0;
+    border-bottom:1.5px solid rgba(255,196,90,.36); background:transparent;
+    color:#fff; font-size:19px; font-weight:900; letter-spacing:.3px;
+    padding:1px 0 4px; outline:none; min-height:28px;
+    touch-action:auto; -webkit-user-select:text; user-select:text;
+  }
+  .nameInput::placeholder{ color:#5d6a88; font-weight:700; }
+  .nameInput:focus{ border-bottom-color: rgba(255,196,90,.9); }
+  .nameBox .nlen{ flex:0 0 auto; font-size:10.5px; font-weight:800; color:#7f92b8; font-variant-numeric:tabular-nums; }
+
   /* ---------- the build badge ---------- */
   #ver{
     position:fixed; z-index:9; left: calc(9px + env(safe-area-inset-left));
@@ -489,7 +510,7 @@
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="ver" aria-label="Build version">v6</div>
+<div id="ver" aria-label="Build version">v7</div>
 
 <div id="hud">
   <div class="chip" id="chipCaught"><span class="ico">🚔</span><b id="vCaught">0/3</b><span>caught</span></div>
@@ -536,6 +557,14 @@
     <div class="mapChips" id="mapChipsStart">
       <button class="mapChip on" data-map="mansion"><b>🏰</b><span>Mansion</span><i>💎 5 diamonds</i></button>
       <button class="mapChip" data-map="bank"><b>🏦</b><span>Bank</span><i>💵 5 cash bundles</i></button>
+    </div>
+    <div class="nameBox" id="nameBox">
+      <span class="ico">🏷️</span>
+      <div class="col">
+        <span class="nlabel" id="nameLabel">Your name</span>
+        <input class="nameInput" id="nameInput" type="text" maxlength="14" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="You" aria-labelledby="nameLabel">
+      </div>
+      <span class="nlen" id="nameLen">0/14</span>
     </div>
     <div class="modeBox">
       <div class="modeTitle">👤 Solo vs AI</div>
@@ -2279,7 +2308,7 @@ var GameCore = (function () {
     cancelSteal(r);
     r.stealT = 0;
     g.caught++;
-    g.events.push({ type: 'catch', x: r.x, y: r.y, human: r.human ? 1 : 0, slot: r.slot });
+    g.events.push({ type: 'catch', x: r.x, y: r.y, human: r.human ? 1 : 0, slot: r.slot, nm: r.name || '' });
     g.shake = 9;
     if (g.caught >= g.robbers.length) { g.status = 'police'; g.reason = 'all'; }
   }
@@ -3743,7 +3772,7 @@ var GameCore = (function () {
     }
     if (g.player) drawPolice(g.player, g.t);
 
-    if (g.mode === 'online') drawPlayerTags();
+    drawNameTags();
 
     drawWalls(cam);
 
@@ -3790,7 +3819,7 @@ var GameCore = (function () {
     if (!e) return;
     {
       if (e.type === 'catch') {
-        floats.push({ x: e.x, y: e.y - 20, text: 'Caught! 🚔', color: '#ffd166', life: 1.4 });
+        floats.push({ x: e.x, y: e.y - 20, text: (e.nm ? e.nm + ' caught! 🚔' : 'Caught! 🚔'), color: '#ffd166', life: 1.4 });
         beep(660, 0.08, 0.09); setTimeout(function () { beep(990, 0.12, 0.08); }, 70);
       } else if (e.type === 'stealstart') {
         beep(760, 0.04, 0.05);
@@ -4032,6 +4061,81 @@ var GameCore = (function () {
     });
   }
 
+  /* ---------------- v7: the player's own name ----------------
+     Typed once on the start screen and kept on this phone, so every match —
+     solo or a room — puts the same name over the character. */
+  var NAME_KEY = 'cvr.player.name';
+  var NAME_MAX = 14;
+  var DEFAULT_NAME = 'You';
+
+  // what may be typed: no control characters, no markup, at most NAME_MAX
+  function stripName(v) {
+    var s = String(v === null || v === undefined ? '' : v);
+    s = s.replace(/[\u0000-\u001f\u007f]/g, '');
+    s = s.replace(/[<>&"'`\\\/]/g, '');
+    if (s.length > NAME_MAX) s = s.slice(0, NAME_MAX);
+    return s;
+  }
+  // what may be kept: also trimmed, single spaces
+  function cleanName(v) {
+    var s = stripName(v).replace(/\s+/g, ' ');
+    return s.replace(/^\s+|\s+$/g, '');
+  }
+  function escHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  var savedName = '';
+  try { savedName = cleanName(window.localStorage.getItem(NAME_KEY)); } catch (e) { savedName = ''; }
+  function myName() { return savedName || DEFAULT_NAME; }
+  function setName(v) {
+    savedName = cleanName(v);
+    try { window.localStorage.setItem(NAME_KEY, savedName); } catch (e) {}
+    return savedName;
+  }
+
+  function nameBoxHTML() {
+    return '<div class="nameBox" id="nameBox">' +
+        '<span class="ico">🏷️</span>' +
+        '<div class="col">' +
+          '<span class="nlabel" id="nameLabel">Your name</span>' +
+          '<input class="nameInput" id="nameInput" type="text" maxlength="' + NAME_MAX + '" autocomplete="off" ' +
+            'autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" ' +
+            'placeholder="' + DEFAULT_NAME + '" aria-labelledby="nameLabel">' +
+        '</div>' +
+        '<span class="nlen" id="nameLen">0/' + NAME_MAX + '</span>' +
+      '</div>';
+  }
+
+  function bindNameInput() {
+    var inp = document.getElementById('nameInput');
+    if (!inp || inp.__nameBound) return;
+    inp.__nameBound = true;
+    inp.value = savedName;
+    function count() {
+      var el = document.getElementById('nameLen');
+      if (el) el.textContent = inp.value.length + '/' + NAME_MAX;
+    }
+    function settle() {
+      var s = cleanName(inp.value);
+      inp.value = s;
+      setName(s);
+      count();
+    }
+    count();
+    // typing keeps the caret where the thumb put it; the tidy-up happens after
+    inp.addEventListener('input', function () { setName(inp.value); count(); });
+    inp.addEventListener('change', settle);
+    inp.addEventListener('blur', settle);
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
+    });
+    inp.addEventListener('focus', function () {
+      try { inp.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    });
+  }
+
   function startScreenHTML() {
     var meta = C.mapMeta();
     return '' +
@@ -4039,6 +4143,7 @@ var GameCore = (function () {
       '<p class="sub">' + meta.emoji + ' ' + meta.name + ' heist · 5 ' + meta.loot.many + ' · solo or up to 10 players</p>' +
       '<div class="mapLabel">🗺 Pick a map</div>' +
       mapChipsHTML('mapChipsStart') +
+      nameBoxHTML() +
       '<div class="modeBox">' +
         '<div class="modeTitle">👤 Solo vs AI</div>' +
         '<button class="big sm" id="btnCop">👮 Play as Cop</button>' +
@@ -4074,6 +4179,7 @@ var GameCore = (function () {
 
   function bindStart() {
     bindMapChips('mapChipsStart');
+    bindNameInput();
     var bc = document.getElementById('btnCop');
     var br = document.getElementById('btnRobber');
     var bcr = document.getElementById('btnCreate');
@@ -4496,14 +4602,64 @@ var GameCore = (function () {
     }
   }
 
-  // a phone only puts a name over a character this side can actually see
-  // A seat label marks YOUR side only. An opponent is never numbered — not in
-  // the beam, not standing in front of you, not while it is catching its breath
-  // behind a plant. Yuna's rule: P1/P2/P3 belongs to your team and nobody else.
+  // v7 — a name sits over a character only when this phone can really see that
+  // character. Your own name rides over your own head; your team is always
+  // readable; the other side only when they are in sight — a torch beam, the
+  // ambient glow at arm's length, a clear line within vision, or the lights on.
+  // A robber still in cover shows no name to a cop until the lights come on:
+  // v5/v6 kept the seat number secret by that rule and the chosen name is held
+  // to exactly the same one.
+  var lastTags = [];
+
+  function viewerSide(g) {
+    if (!g) return '';
+    if (g.mode === 'online') return g.mySide || '';
+    return g.mode === 'robber' ? 'robber' : 'cop';
+  }
+
+  function sideOf(g, e) {
+    if (!e) return '';
+    if (e.side) return e.side;
+    if (e === g.player) return g.mode === 'robber' ? 'robber' : 'cop';
+    if (g.robbers && g.robbers.indexOf(e) >= 0) return 'robber';
+    if (g.mates && g.mates.indexOf(e) >= 0) return 'robber';
+    if (g.cops && g.cops.indexOf(e) >= 0) return 'cop';
+    return '';
+  }
+
+  // the name the room carried, the player's own name, or a plain AI label
+  function nameTagOf(g, e) {
+    if (!e) return '';
+    if (e === g.player) return myName();
+    if (e.name) return String(e.name);
+    var i, n, lists = [g.robbers || [], g.mates || []];
+    for (var L = 0; L < lists.length; L++) {
+      for (i = 0; i < lists[L].length; i++) {
+        if (lists[L][i] !== e) continue;
+        n = (e.id === undefined ? i : e.id) + 1;
+        return 'Robber ' + n;
+      }
+    }
+    for (i = 0; i < (g.cops || []).length; i++) {
+      if (g.cops[i] !== e) continue;
+      n = (e.id === undefined ? i : e.id) + 1;
+      return 'Cop ' + n;
+    }
+    return e.slot !== undefined ? 'Player ' + (e.slot + 1) : '';
+  }
+
   function tagVisible(g, e) {
-    if (!e || e.caught || e.slot === undefined || e.slot === g.mySlot) return false;
-    if (g.mySide !== 'cop' && g.mySide !== 'robber') return false;   // not seated yet
-    return e.side === g.mySide;
+    if (!g || !e || e.caught) return false;
+    var vs = viewerSide(g);
+    if (!vs) return false;                                  // not seated yet
+    if (e === g.player) return !e.hidden;                   // your own name, unless you are in cover
+    var es = sideOf(g, e);
+    if (!es) return false;
+    if (es === vs) return true;                             // your team is always readable
+    if ((g.lightsOn || 0) > 0) return true;                 // lights on — the map is in plain sight
+    if (e.hidden) return false;                             // still hidden: nothing to read
+    if (vs === 'cop') return !!C.robberSeenByCops(g, e);    // the torch decides
+    return !!copSeenByRobbers(g, e);                        // the robber's own eyes
   }
 
   function copSeenByRobbers(g, e) {
@@ -4514,26 +4670,50 @@ var GameCore = (function () {
     return C.hasLOS(me.x, me.y, e.x, e.y);
   }
 
-  // small seat label over the other phones, so ten players stay readable
-  function drawPlayerTags() {
+  // one name, in a small pill above the head — yours outlined in gold
+  function drawTagAt(g, e) {
+    var t = nameTagOf(g, e);
+    if (!t) return;
+    var mine = (e === g.player);
+    var side = sideOf(g, e);
+    ctx.save();
+    ctx.font = 'bold 11px -apple-system, Segoe UI, Roboto, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    var w = ctx.measureText(t).width + 14;
+    var x = e.x - w / 2, y = e.y - 47;
+    ctx.fillStyle = mine ? 'rgba(52,42,14,0.86)'
+      : (side === 'cop' ? 'rgba(48,86,160,0.84)' : 'rgba(96,40,120,0.84)');
+    rr(ctx, x, y, w, 16, 8);
+    ctx.fill();
+    if (mine) {
+      ctx.strokeStyle = 'rgba(255,214,130,0.95)';
+      ctx.lineWidth = 1.2;
+      rr(ctx, x, y, w, 16, 8);
+      ctx.stroke();
+    }
+    ctx.fillStyle = mine ? '#ffe9b8' : 'rgba(238,245,255,0.97)';
+    ctx.fillText(t, e.x, y + 8);
+    ctx.restore();
+  }
+
+  // every phone draws the names it is allowed to see — solo and online alike
+  function drawNameTags() {
     var g = game;
-    var all = g.cops.concat(g.robbers);
+    if (!g) return;
+    var all = [];
+    if (g.mode === 'online') all = (g.cops || []).concat(g.robbers || []);
+    else if (g.mode === 'robber') all = (g.player ? [g.player] : []).concat(g.mates || [], g.cops || []);
+    else all = (g.player ? [g.player] : []).concat(g.robbers || []);
+    lastTags = [];
     for (var i = 0; i < all.length; i++) {
       var e = all[i];
       if (!tagVisible(g, e)) continue;
       if (Math.abs(e.x - cam0.x) > cam0.w + 60 || Math.abs(e.y - cam0.y) > cam0.h + 60) continue;
-      var t = 'P' + (e.slot + 1);
-      ctx.save();
-      ctx.font = 'bold 11px -apple-system, Segoe UI, Roboto, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      var w = ctx.measureText(t).width + 12;
-      ctx.fillStyle = e.side === 'cop' ? 'rgba(48,86,160,0.78)' : 'rgba(96,40,120,0.78)';
-      rr(ctx, e.x - w / 2, e.y - 46, w, 16, 8);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(235,243,255,0.95)';
-      ctx.fillText(t, e.x, e.y - 38);
-      ctx.restore();
+      var nm = nameTagOf(g, e);
+      if (!nm) continue;
+      lastTags.push({ name: nm, side: sideOf(g, e), mine: e === g.player, slot: e.slot });
+      drawTagAt(g, e);
     }
   }
   var cam0 = { x: 0, y: 0, w: 0, h: 0 };
@@ -4587,7 +4767,7 @@ var GameCore = (function () {
 
     for (i = 0; i < g.cops.length; i++) drawPolice(g.cops[i], g.t);
 
-    if (g.mode === 'online') drawPlayerTags();
+    drawNameTags();
 
     ctx.restore();
 
@@ -4685,6 +4865,7 @@ var GameCore = (function () {
     roomSize: 2,
     mySlot: -1,
     lobby: [],             // [{slot, name, peerId}] in join order
+    names: {},             // host: seat -> the name that phone sent in its hello
     roster: [],            // the same list plus the side dealt at kick-off
     started: false,
     inputs: {},            // host: seat -> the last button state that guest sent
@@ -4902,7 +5083,7 @@ var GameCore = (function () {
         var me = p.slot === Net.mySlot;
         html += '<div class="lobbyRow' + (me ? ' me' : '') + '">' +
           '<span class="seat">P' + (p.slot + 1) + '</span>' +
-          '<span class="pname">' + (p.name || ('Player ' + (p.slot + 1))) + '</span>' +
+          '<span class="pname">' + escHtml(p.name || ('Player ' + (p.slot + 1))) + '</span>' +
           (p.slot === 0 ? '<span class="tagHost">HOST</span>' : '') +
           (me ? '<span class="tagYou">YOU</span>' : '') +
           '</div>';
@@ -4960,7 +5141,7 @@ var GameCore = (function () {
     Net.role = 'host';
     Net.code = genCode();
     Net.mySlot = 0;
-    Net.lobby = [{ slot: 0, name: 'You', peerId: '' }];
+    Net.lobby = [{ slot: 0, name: myName(), peerId: '' }];
     hostTries++;
     setRoomCode(Net.code);
     renderLobby();
@@ -5022,7 +5203,7 @@ var GameCore = (function () {
     }, 12000);
     whenOpen(c, function () {
       clearTimeout(openTimer);
-      var entry = { slot: seat, name: 'Player ' + (seat + 1), peerId: c.peer };
+      var entry = { slot: seat, name: (Net.names[seat] || ('Player ' + (seat + 1))), peerId: c.peer };
       var found = false;
       for (var i = 0; i < Net.lobby.length; i++) if (Net.lobby[i].slot === seat) { Net.lobby[i] = entry; found = true; }
       if (!found) Net.lobby.push(entry);
@@ -5088,7 +5269,7 @@ var GameCore = (function () {
         whenOpen(c, function () {
           clearTimeout(jt);
           Net.connected = true;
-          try { c.send({ t: 'hi', name: 'Player' }); } catch (e) {}
+          try { c.send({ t: 'hi', name: myName() }); } catch (e) {}
           setJoinErr('Connected — waiting for the room…', true);
           showLobby();
         });
@@ -5118,6 +5299,16 @@ var GameCore = (function () {
       toast('That room is full');
       onlineReset();
       showJoin('', false);
+      return;
+    }
+    // v7: the name the guest typed on its own start screen, before kick-off
+    if (d.t === 'hi' && Net.role === 'host' && seat >= 0) {
+      var nm = cleanName(d.name);
+      if (nm) {
+        Net.names[seat] = nm;
+        for (var hi = 0; hi < Net.lobby.length; hi++) if (Net.lobby[hi].slot === seat) Net.lobby[hi].name = nm;
+        if (!online.active) broadcastLobby();
+      }
       return;
     }
     if (d.t === 'hello' && Net.role === 'guest') {
@@ -5457,6 +5648,7 @@ var GameCore = (function () {
     Net.code = '';
     Net.mySlot = -1;
     Net.lobby = [];
+    Net.names = {};
     Net.roster = [];
     Net.started = false;
     voiceStop();
@@ -5848,7 +6040,9 @@ var GameCore = (function () {
     drawCash: drawCash, drawLoot: drawLoot, toggleSpeaker: toggleSpeaker, updateNetButtons: updateNetButtons,
     draw: draw, setGame: function (g) { game = g; },
     drawLightsBanner: drawLightsBanner,
-    tagVisible: tagVisible,
+    tagVisible: tagVisible, nameTagOf: nameTagOf, drawNameTags: drawNameTags,
+    lastTags: function () { return lastTags.slice(); },
+    myName: myName, setName: setName, cleanName: cleanName, bindNameInput: bindNameInput,
     debug: function () {
       return {
         running: running, mode: game ? game.mode : '', side: game ? game.mySide : '',
