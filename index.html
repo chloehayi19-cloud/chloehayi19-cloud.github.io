@@ -50,6 +50,12 @@
   .chip.danger{ border-color:rgba(255,80,95,.75); color:#ffc9cf; animation:pulse .75s ease-in-out infinite; }
   .chip.danger b{ color:#ff7b86; }
   @keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.06);} }
+  /* ---------- v8: the two new HUD countdowns ---------- */
+  .chip.boost{ border-color:rgba(255,206,90,.70); color:#ffe6b0; }
+  .chip.boost b{ color:#ffd166; }
+  .chip.radar{ border-color:rgba(110,240,255,.60); color:#c9fbff; }
+  .chip.radar b{ color:#7ef0ff; }
+  .note.newv{ color:#ffcf8a; margin:7px 0 11px; }
 
   /* ---------- round joystick (virtual stick) ---------- */
   #stick{
@@ -510,12 +516,14 @@
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="ver" aria-label="Build version">v7</div>
+<div id="ver" aria-label="Build version">v8</div>
 
 <div id="hud">
   <div class="chip" id="chipCaught"><span class="ico">🚔</span><b id="vCaught">0/3</b><span>caught</span></div>
   <div class="chip" id="chipStolen"><span class="ico" id="icoLoot">💎</span><b id="vStolen">0/5</b><span id="lblStolen">stolen</span></div>
   <div class="chip" id="chipTime"><span class="ico">⏱</span><b id="vTime">00:00</b><span id="lblTime">elapsed</span></div>
+  <div class="chip boost" id="chipBoost" style="display:none"><span class="ico">⚡</span><b id="vBoost">6.0s</b><span>boost</span></div>
+  <div class="chip radar" id="chipRadar" style="display:none"><span class="ico">📡</span><b id="vRadar">6s</b><span id="lblRadar">radar</span></div>
   <div class="chip danger" id="chipWarn" style="display:none"><span class="ico">⏳</span><b id="vWarn">3</b><span>to lights on</span></div>
   <div class="chip" id="chipLights" style="display:none"><span class="ico">💡</span><b>LIGHTS ON</b></div>
   <div class="chip" id="chipRole" style="display:none"><span class="ico" id="vRole">👮 COP</span></div>
@@ -558,6 +566,7 @@
       <button class="mapChip on" data-map="mansion"><b>🏰</b><span>Mansion</span><i>💎 5 diamonds</i></button>
       <button class="mapChip" data-map="bank"><b>🏦</b><span>Bank</span><i>💵 5 cash bundles</i></button>
     </div>
+    <p class="note newv">⚡ Speed bolts · 📡 Radar · 💣 Mines — scattered on both maps</p>
     <div class="nameBox" id="nameBox">
       <span class="ico">🏷️</span>
       <div class="col">
@@ -1205,6 +1214,11 @@ var GameCore = (function () {
       elapsed: 0,
       lightsOn: 0,
       lightsWho: null,
+      items: [],
+      bombs: [],
+      reveals: [],
+      radarT: 0,
+      radarBy: '',
       events: []
     };
     for (var i = 0; i < GEMS.length; i++) {
@@ -1212,6 +1226,7 @@ var GameCore = (function () {
     }
     for (var j = 0; j < 3; j++) g.robbers.push(makeRobber(j));
     for (var k = 0; k < g.robbers.length; k++) seekGem(g, g.robbers[k]);
+    makeFloorItems(g);          // v8: bolts, radar and mines on this map
     return g;
   }
 
@@ -1376,7 +1391,7 @@ var GameCore = (function () {
       if (scared) { fleeTo(g, r); return; }
       var gem = g.gems[r.target];
       if (!gem || gem.taken) { seekGem(g, r); return; }
-      if (followPath(r, dt, CFG.robberSneak, gem.x, gem.y)) {
+      if (followPath(r, dt, CFG.robberSneak * boostMul(r), gem.x, gem.y)) {
         r.state = 'steal';
         r.stealT = 0;
       }
@@ -1406,7 +1421,7 @@ var GameCore = (function () {
     if (r.state === 'flee') {
       var spot = r.spot;
       if (!spot) { fleeTo(g, r); return; }
-      if (followPath(r, dt, CFG.robberFlee, spot.cx, spot.cy)) {
+      if (followPath(r, dt, CFG.robberFlee * boostMul(r), spot.cx, spot.cy)) {
         r.state = 'hide';
         r.hideT = 0;
         r.path = null;
@@ -1421,6 +1436,292 @@ var GameCore = (function () {
   }
 
   /* ================= V6 RULES: NO CLOCK, LOOT THAT MOVES, LIGHTS THAT COME ON ================= */
+
+  /* ================= V8: THINGS ON THE FLOOR — BOLTS, RADAR AND MINES =================
+     Three objects lie about the mansion and the bank. Two are pickups: a
+     lightning bolt that makes whoever takes it run 1.55x for six seconds, and a
+     radar dish that puts every thief on the map for six seconds — a thief who
+     reaches it first smashes it instead. The third is a mine: step on one and
+     it goes off, shakes the room and marks that character on every screen for
+     five seconds, even a thief in cover. Nothing here changes a v6/v7 rule;
+     every mode walks its own floor and a room takes the host's word for it. */
+
+  var CFG_P = {
+    speedMul: 1.55,      // a bolt runs you this much faster
+    boostTime: 6,        // for this long
+    radarTime: 6,        // a dish lights the thieves up for this long
+    bombReveal: 5,       // a mine marks whoever stepped on it for this long
+    itemReach: 24,       // you pick something up this close to it
+    bombRadius: 27,      // and step on a mine this close to it
+    boostCount: 4,
+    radarCount: 3,
+    bombCount: 6,
+    itemGap: 150,        // floor objects keep this far from each other
+    spawnGap: 170,       // and this far from every place a character starts
+    lootGap: 120         // and off the piles of loot
+  };
+
+  function randBetween(a, b) { return a + Math.random() * (b - a); }
+
+  // every place a match can start a character, for the "never on a spawn" rule
+  function mapSpawnPoints() {
+    var m = MAPS[MAP_ID] || MAPS.mansion, out = [], lists, i, j;
+    lists = [m.copSpawns, m.robberSpawns, m.copStarts, m.robberStarts];
+    for (i = 0; i < lists.length; i++) {
+      if (!lists[i]) continue;
+      for (j = 0; j < lists[i].length; j++) if (lists[i][j]) out.push(lists[i][j]);
+    }
+    if (m.playerStart) out.push(m.playerStart);
+    if (m.onlineStart) { out.push(m.onlineStart.cop); out.push(m.onlineStart.robber); }
+    return out;
+  }
+
+  // open floor, well off the walls and out of every hiding place
+  function pickupSpotOk(x, y) {
+    if (x < 90 || y < 90 || x > W - 90 || y > H - 90) return false;
+    if (hitsWall(x, y, 26)) return false;
+    for (var i = 0; i < HIDING.length; i++) {
+      var h = HIDING[i];
+      if (x > h.x - 10 && x < h.x + h.w + 10 && y > h.y - 10 && y < h.y + h.h + 10) return false;
+    }
+    return true;
+  }
+
+  function clearOf(x, y, pts, gap) {
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      if (!p) continue;
+      if (distXY(x, y, p.x, p.y) < gap) return false;
+    }
+    return true;
+  }
+
+  // a fair spot for a floor object: off the spawns and the loot, away from
+  // everything else on the floor, and of all the spots that pass, the one that
+  // keeps the floor most spread out. A coarse sweep of the floor, not a lucky
+  // guess, so a crowded map still finds a legal corner.
+  function findPickupSpot(g, others) {
+    var spawns = mapSpawnPoints();
+    var ents = floorEnts(g);
+    var best = null, bs = -1, x, y, k, near, score;
+    for (x = 105; x <= W - 105; x += 45) {
+      for (y = 105; y <= H - 105; y += 45) {
+        if (!pickupSpotOk(x, y)) continue;
+        if (!clearOf(x, y, spawns, CFG_P.spawnGap)) continue;
+        if (!clearOf(x, y, g.gems || [], CFG_P.lootGap)) continue;
+        if (!clearOf(x, y, ents, 78)) continue;      // never under somebody's feet
+        if (!clearOf(x, y, others, CFG_P.itemGap)) continue;
+        near = 700;
+        for (k = 0; k < others.length; k++) near = Math.min(near, distXY(x, y, others[k].x, others[k].y));
+        score = Math.min(near, 900) + Math.random() * 90;
+        if (score <= bs) continue;
+        bs = score;
+        best = { x: x, y: y };
+        // a small offset, but only where it still obeys every rule
+        var jx = x + (Math.random() - 0.5) * 38, jy = y + (Math.random() - 0.5) * 38;
+        if (pickupSpotOk(jx, jy) && clearOf(jx, jy, spawns, CFG_P.spawnGap) &&
+            clearOf(jx, jy, g.gems || [], CFG_P.lootGap) && clearOf(jx, jy, ents, 78) &&
+            clearOf(jx, jy, others, CFG_P.itemGap)) {
+          best = { x: jx, y: jy };
+        }
+      }
+    }
+    if (best) return best;
+    // a map that really is full: keep the objects as far apart as it allows
+    // the spawns and the loot keep their distance whatever happens; only the
+    // gap between the floor objects themselves gives way, a little at a time
+    for (var gap = CFG_P.itemGap - 15; gap >= 115 && !best; gap -= 15) {
+      for (x = 105; x <= W - 105 && !best; x += 25) {
+        for (y = 105; y <= H - 105 && !best; y += 25) {
+          if (!pickupSpotOk(x, y)) continue;
+          if (!clearOf(x, y, spawns, CFG_P.spawnGap)) continue;
+          if (!clearOf(x, y, g.gems || [], CFG_P.lootGap)) continue;
+          if (!clearOf(x, y, ents, 60)) continue;
+          if (!clearOf(x, y, others, gap)) continue;
+          best = { x: x, y: y };
+        }
+      }
+    }
+    return best;
+  }
+
+  // the floor of a fresh match: four bolts, three radar dishes and six mines
+  function makeFloorItems(g) {
+    var placed = [], i, kinds = [];
+    if (!g.items) g.items = [];
+    if (!g.bombs) g.bombs = [];
+    if (!g.reveals) g.reveals = [];
+    g.items.length = 0;
+    g.bombs.length = 0;
+    g.reveals.length = 0;
+    g.radarT = 0;
+    g.radarBy = '';
+    for (i = 0; i < CFG_P.boostCount; i++) kinds.push('boost');
+    for (i = 0; i < CFG_P.radarCount; i++) kinds.push('radar');
+    // deal the two kinds across the floor instead of all the bolts first
+    for (i = kinds.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = kinds[i];
+      kinds[i] = kinds[j]; kinds[j] = t;
+    }
+    for (i = 0; i < kinds.length; i++) {
+      var p = findPickupSpot(g, placed);
+      if (!p) continue;
+      placed.push(p);
+      g.items.push({ id: i, kind: kinds[i], x: p.x, y: p.y, active: true, cd: 0 });
+    }
+    for (i = 0; i < CFG_P.bombCount; i++) {
+      var b = findPickupSpot(g, placed);
+      if (!b) continue;
+      placed.push(b);
+      g.bombs.push({ id: i, x: b.x, y: b.y, active: true, cd: 0 });
+    }
+  }
+
+  // a pickup or a mine that comes back lands somewhere else on the floor
+  function rehomeItem(g, item) {
+    var others = [], i;
+    for (i = 0; i < g.items.length; i++) if (g.items[i] !== item) others.push(g.items[i]);
+    for (i = 0; i < g.bombs.length; i++) if (g.bombs[i] !== item) others.push(g.bombs[i]);
+    var p = findPickupSpot(g, others);
+    if (p) { item.x = p.x; item.y = p.y; }
+  }
+
+  // everybody standing on the floor who can pick something up or trip a mine
+  function floorEnts(g) {
+    var out = [], i, l;
+    var lists = [g.cops, g.robbers, g.mates];
+    if (g.player) out.push(g.player);
+    for (l = 0; l < lists.length; l++) {
+      var arr = lists[l];
+      if (!arr) continue;
+      for (i = 0; i < arr.length; i++) {
+        var e = arr[i];
+        if (!e || e.caught || e === g.player) continue;
+        if (out.indexOf(e) >= 0) continue;
+        out.push(e);
+      }
+    }
+    return out;
+  }
+
+  function sideOfEnt(g, e) {
+    if (!e) return '';
+    if (e.side) return e.side;
+    if (e === g.player) return g.mode === 'robber' ? 'robber' : 'cop';
+    if (g.cops && g.cops.indexOf(e) >= 0) return 'cop';
+    if (g.mates && g.mates.indexOf(e) >= 0) return 'robber';
+    if (g.robbers && g.robbers.indexOf(e) >= 0) return 'robber';
+    return '';
+  }
+
+  // how fast this character moves right now — a bolt in their pocket runs them
+  function boostMul(e) { return (e && e.boostT > 0) ? CFG_P.speedMul : 1; }
+
+  function takePickup(g, e, it) {
+    it.active = false;
+    it.cd = it.kind === 'radar' ? randBetween(20, 25) : randBetween(15, 20);
+    var side = sideOfEnt(g, e);
+    if (it.kind === 'boost') {
+      e.boostT = CFG_P.boostTime;
+      g.events.push({ type: 'boost', x: it.x, y: it.y, side: side, slot: e.slot });
+    } else if (side === 'cop') {
+      g.radarT = CFG_P.radarTime;
+      g.radarBy = (e.slot === undefined || e.slot === null) ? -1 : e.slot;
+      g.events.push({ type: 'radar', x: it.x, y: it.y, side: side, slot: e.slot });
+    } else {
+      // a thief who gets there first takes the radar out of the cops' hands
+      g.events.push({ type: 'radarbreak', x: it.x, y: it.y, side: side, slot: e.slot });
+    }
+  }
+
+  // the two pickups: respawn timers, the bolt on each character, the radar window
+  function updatePickups(g, dt) {
+    var ents = floorEnts(g), i, k, e;
+    for (i = 0; i < g.items.length; i++) {
+      var it = g.items[i];
+      if (!it.active) {
+        it.cd = (it.cd || 0) - dt;
+        if (it.cd <= 0) { it.active = true; it.cd = 0; rehomeItem(g, it); }
+        continue;
+      }
+      for (k = 0; k < ents.length; k++) {
+        e = ents[k];
+        if (distXY(e.x, e.y, it.x, it.y) > CFG_P.itemReach + (e.radius || 0) * 0.3) continue;
+        takePickup(g, e, it);
+        break;
+      }
+    }
+    for (k = 0; k < ents.length; k++) {
+      e = ents[k];
+      if (e.boostT > 0) e.boostT = Math.max(0, e.boostT - dt);
+    }
+    if (g.radarT > 0) {
+      g.radarT = Math.max(0, g.radarT - dt);
+      if (g.radarT === 0) g.radarBy = '';
+    }
+    for (i = g.reveals.length - 1; i >= 0; i--) {
+      g.reveals[i].t -= dt;
+      if (g.reveals[i].t <= 0) g.reveals.splice(i, 1);
+    }
+  }
+
+  function blowBomb(g, b, e) {
+    b.active = false;
+    b.cd = randBetween(4, 7);
+    g.shake = Math.max(g.shake || 0, 16);
+    g.reveals.push({ ent: e, slot: e.slot, id: e.id, side: sideOfEnt(g, e), t: CFG_P.bombReveal, max: CFG_P.bombReveal });
+    g.events.push({ type: 'boom', x: b.x, y: b.y, side: sideOfEnt(g, e), slot: e.slot, id: e.id, nm: e.name || '' });
+  }
+
+  // the mines: someone steps on one and the whole map sees where they are
+  function updateMines(g, dt) {
+    var ents = floorEnts(g), i, k, e;
+    for (i = 0; i < g.bombs.length; i++) {
+      var b = g.bombs[i];
+      if (!b.active) {
+        b.cd = (b.cd || 0) - dt;
+        if (b.cd <= 0) { b.active = true; b.cd = 0; rehomeItem(g, b); }
+        continue;
+      }
+      for (k = 0; k < ents.length; k++) {
+        e = ents[k];
+        if (distXY(e.x, e.y, b.x, b.y) > CFG_P.bombRadius) continue;
+        blowBomb(g, b, e);
+        break;
+      }
+    }
+  }
+
+  // the character a mark belongs to (it rides on them for five seconds)
+  function revealEnt(g, rv) {
+    if (rv.ent && !rv.ent.caught) return rv.ent;
+    var lists = [g.cops || [], g.robbers || [], g.mates || []], i, j;
+    for (i = 0; i < lists.length; i++) {
+      for (j = 0; j < lists[i].length; j++) {
+        var e = lists[i][j];
+        if (e && rv.slot !== undefined && rv.slot !== null && e.slot === rv.slot) return e;
+      }
+    }
+    if (g.player && rv.slot !== undefined && g.player.slot === rv.slot) return g.player;
+    return rv.ent || null;
+  }
+
+  function revealPos(g, rv) {
+    var e = revealEnt(g, rv);
+    return e ? { x: e.x, y: e.y, ent: e } : null;
+  }
+
+  // every thief a radar dish has lit up — through walls and out of any hiding place
+  function radarTargets(g) {
+    if (!(g.radarT > 0)) return [];
+    var out = [], i;
+    if (g.mode === 'robber') return out;                       // the cops are holding it
+    if (g.mode === 'online' && g.mySide !== 'cop') return out; // so are the cops over there
+    var list = (g.robbers && g.robbers.length) ? g.robbers : (g.mates || []);
+    for (i = 0; i < list.length; i++) if (list[i] && !list[i].caught) out.push(list[i]);
+    return out;
+  }
+
 
   // a clock that only counts up, shown as 01:24 instead of a countdown
   function fmtClock(sec) {
@@ -1670,7 +1971,7 @@ var GameCore = (function () {
     var iy = clamp(input.my || 0, -1, 1);
     var mag = Math.sqrt(ix * ix + iy * iy);
     if (mag > 0.08) {
-      var spd = CFG.playerSpeed * Math.min(1, mag);   // stick: a small tilt walks slowly, full tilt runs
+      var spd = CFG.playerSpeed * Math.min(1, mag) * boostMul(pl);   // stick: a small tilt walks slowly, full tilt runs
       ix /= mag; iy /= mag;
       pl.facing = approachAngle(pl.facing, Math.atan2(iy, ix), Math.min(1, dt * 15));
       moveCircle(pl, ix * spd * dt, iy * spd * dt);
@@ -1688,6 +1989,8 @@ var GameCore = (function () {
       g.elapsed = (g.elapsed || 0) + dt;      // v6: the clock counts up, it never ends a round
       updateLootCamping(g, dt);
       checkLightsOn(g, dt);
+      updatePickups(g, dt);                   // v8: bolts, radar, mines
+      updateMines(g, dt);
     }
     return g;
   }
@@ -1784,6 +2087,11 @@ var GameCore = (function () {
       events: [],
       shake: 0,
       spotted: 0,
+      items: [],
+      bombs: [],
+      reveals: [],
+      radarT: 0,
+      radarBy: '',
       threatX: PLAYER_START.x,
       threatY: PLAYER_START.y
     };
@@ -1795,6 +2103,7 @@ var GameCore = (function () {
     for (var m = 0; m < g.mates.length; m++) seekGem(g, g.mates[m]);
     g.cops.push(makeCop(0));
     g.cops.push(makeCop(1));
+    makeFloorItems(g);          // v8: bolts, radar and mines on this map
     return g;
   }
 
@@ -1875,7 +2184,7 @@ var GameCore = (function () {
     if (c.state === 'chase') {
       var tgt = (c.target && !c.target.caught && !(c.target === g.player && c.target.hidden)) ? c.target : c.lastSeen;
       if (tgt) {
-        followPath(c, dt, CFG_R.copChase, tgt.x, tgt.y);
+        followPath(c, dt, CFG_R.copChase * boostMul(c), tgt.x, tgt.y);
         if (c.target) { c.lastSeen.x = c.target.x; c.lastSeen.y = c.target.y; }
       }
     } else {
@@ -1888,7 +2197,7 @@ var GameCore = (function () {
         c.way = PATROL_POINTS[idx];
         c.path = null;
       }
-      followPath(c, dt, CFG_R.copSpeed, c.way.x, c.way.y);
+      followPath(c, dt, CFG_R.copSpeed * boostMul(c), c.way.x, c.way.y);
     }
 
     var mvx = c.x - px, mvy = c.y - py;
@@ -1967,7 +2276,7 @@ var GameCore = (function () {
       if (mag > 0.55) unhide(g);          // a firm push on the stick climbs out
     }
     if (!pl.hidden && mag > 0.08) {
-      var spd = CFG.playerSpeed * Math.min(1, mag) * 0.94;
+      var spd = CFG.playerSpeed * Math.min(1, mag) * 0.94 * boostMul(pl);
       ix /= mag; iy /= mag;
       pl.facing = approachAngle(pl.facing, Math.atan2(iy, ix), Math.min(1, dt * 15));
       moveCircle(pl, ix * spd * dt, iy * spd * dt);
@@ -2030,6 +2339,8 @@ var GameCore = (function () {
       g.elapsed = (g.elapsed || 0) + dt;      // v6: no clock — loot or handcuffs end the round
       updateLootCamping(g, dt);
       checkLightsOn(g, dt);
+      updatePickups(g, dt);                   // v8: bolts, radar, mines
+      updateMines(g, dt);
     }
     return g;
   }
@@ -2155,6 +2466,11 @@ var GameCore = (function () {
       threatX: 0, threatY: 0,
       mySlot: -1,
       mySide: '',
+      items: [],
+      bombs: [],
+      reveals: [],
+      radarT: 0,
+      radarBy: '',
       player: null,
       roster: roster
     };
@@ -2195,6 +2511,7 @@ var GameCore = (function () {
     }
     g.cops.sort(function (a, b) { return a.slot - b.slot; });
     g.robbers.sort(function (a, b) { return a.slot - b.slot; });
+    makeFloorItems(g);          // v8: the host's floor, sent to every phone
     return g;
   }
 
@@ -2221,7 +2538,7 @@ var GameCore = (function () {
     var iy = clamp((input && input.my) || 0, -1, 1);
     var mag = Math.sqrt(ix * ix + iy * iy);
     if (mag > 0.08) {
-      var spd = speed * Math.min(1, mag);
+      var spd = speed * Math.min(1, mag) * boostMul(e);
       ix /= mag; iy /= mag;
       e.facing = approachAngle(e.facing, Math.atan2(iy, ix), Math.min(1, dt * 15));
       moveCircle(e, ix * spd * dt, iy * spd * dt);
@@ -2451,6 +2768,8 @@ var GameCore = (function () {
       g.elapsed = (g.elapsed || 0) + dt;      // v6: the clock counts up, it never ends the round
       updateLootCamping(g, dt);
       checkLightsOn(g, dt);
+      updatePickups(g, dt);                   // v8: bolts, radar, mines
+      updateMines(g, dt);
     }
     return g;
   }
@@ -2465,6 +2784,26 @@ var GameCore = (function () {
     }
     for (i = 0; i < g.robbers.length; i++) {
       if (g.robbers[i].hidden) hb.push([g.robbers[i].slot, Math.round((g.robbers[i].hideLong || 0) * 10) / 10]);
+    }
+    // v8: the floor (a pickup is [kind, x, y, up], a mine [x, y, armed]), who is
+    // running on a bolt, what the radar has lit and who a mine has marked
+    var fi = [], fb = [], bo = [], mk = [];
+    for (i = 0; i < (g.items || []).length; i++) {
+      var it2 = g.items[i];
+      fi.push([it2.kind === 'radar' ? 1 : 0, Math.round(it2.x), Math.round(it2.y), it2.active ? 1 : 0]);
+    }
+    for (i = 0; i < (g.bombs || []).length; i++) {
+      var bm2 = g.bombs[i];
+      fb.push([Math.round(bm2.x), Math.round(bm2.y), bm2.active ? 1 : 0]);
+    }
+    var everyone = (g.cops || []).concat(g.robbers || []);
+    for (i = 0; i < everyone.length; i++) {
+      if (everyone[i].boostT > 0) bo.push([everyone[i].slot, Math.round(everyone[i].boostT * 10) / 10]);
+    }
+    for (i = 0; i < (g.reveals || []).length; i++) {
+      var rv0 = g.reveals[i], re0 = revealEnt(g, rv0);
+      if (!re0 || re0.slot === undefined) continue;
+      mk.push([re0.slot, Math.round(rv0.t * 10) / 10]);
     }
     var cp = [], rb = [];
     for (i = 0; i < g.cops.length; i++) {
@@ -2490,7 +2829,12 @@ var GameCore = (function () {
       lo: Math.round((g.lightsOn || 0) * 100) / 100,
       lw: (g.lightsWho === null || g.lightsWho === undefined) ? -1 : g.lightsWho,
       cp: cp,
-      rb: rb
+      rb: rb,
+      it: fi,
+      bm: fb,
+      bo: bo,
+      mk: mk,
+      rt: Math.round((g.radarT || 0) * 10) / 10
     };
   }
 
@@ -2548,6 +2892,42 @@ var GameCore = (function () {
       for (var hj = 0; hj < g.robbers.length; hj++) {
         if (g.robbers[hj].slot === s.hb[i][0]) g.robbers[hj].hideLong = s.hb[i][1];
       }
+    }
+    /* ---- v8: the floor, the bolt each player is on, the radar and the marks ---- */
+    if (s.it) {
+      if (!g.items) g.items = [];
+      for (i = 0; i < s.it.length; i++) {
+        var pi = g.items[i];
+        if (!pi) { pi = g.items[i] = { id: i, cd: 0 }; }
+        pi.kind = s.it[i][0] ? 'radar' : 'boost';
+        pi.x = s.it[i][1]; pi.y = s.it[i][2];
+        pi.active = !!s.it[i][3];
+      }
+      g.items.length = s.it.length;
+    }
+    if (s.bm) {
+      if (!g.bombs) g.bombs = [];
+      for (i = 0; i < s.bm.length; i++) {
+        var pb = g.bombs[i];
+        if (!pb) { pb = g.bombs[i] = { id: i, cd: 0 }; }
+        pb.x = s.bm[i][0]; pb.y = s.bm[i][1]; pb.active = !!s.bm[i][2];
+      }
+      g.bombs.length = s.bm.length;
+    }
+    // a bolt the host has finished must end here too
+    var evs = (g.cops || []).concat(g.robbers || []);
+    for (i = 0; i < evs.length; i++) evs[i].boostT = 0;
+    if (s.bo) for (i = 0; i < s.bo.length; i++) {
+      var be = entOfSlot(g, s.bo[i][0]);
+      if (be) be.boostT = s.bo[i][1];
+    }
+    g.radarT = s.rt || 0;
+    if (!g.reveals) g.reveals = [];
+    g.reveals.length = 0;
+    if (s.mk) for (i = 0; i < s.mk.length; i++) {
+      var re = entOfSlot(g, s.mk[i][0]);
+      if (!re) continue;
+      g.reveals.push({ ent: re, slot: re.slot, id: re.id, side: re.side, t: s.mk[i][1], max: CFG_P.bombReveal });
     }
     for (i = 0; i < s.cp.length; i++) putEnt(g, s.cp[i], 'cop');
     for (i = 0; i < s.rb.length; i++) putEnt(g, s.rb[i], 'robber');
@@ -2679,6 +3059,20 @@ var GameCore = (function () {
     updateLootCamping: updateLootCamping,
     checkLightsOn: checkLightsOn,
     hideWarnLeft: hideWarnLeft,
+    CFG_P: CFG_P,
+    makeFloorItems: makeFloorItems,
+    findPickupSpot: findPickupSpot,
+    pickupSpotOk: pickupSpotOk,
+    floorEnts: floorEnts,
+    sideOfEnt: sideOfEnt,
+    boostMul: boostMul,
+    takePickup: takePickup,
+    updatePickups: updatePickups,
+    updateMines: updateMines,
+    blowBomb: blowBomb,
+    revealEnt: revealEnt,
+    revealPos: revealPos,
+    radarTargets: radarTargets,
     robberCrewList: robberCrewList,
     pickSpot: pickSpot,
     _grid: grid,
@@ -2709,6 +3103,7 @@ var GameCore = (function () {
   var running = false;
   var catchQueued = false;
   var floats = [];
+  var blasts = [];
   var hints = [];
   var lastTs = 0;
 
@@ -2777,6 +3172,29 @@ var GameCore = (function () {
       }
     }
     if (chipLights) chipLights.style.display = g.lightsOn > 0 ? '' : 'none';
+    // v8: the bolt in your pocket and the radar on the floor, both counted down
+    var chipBoost = document.getElementById('chipBoost');
+    var chipRadar = document.getElementById('chipRadar');
+    var boostLeft = (g.player && g.player.boostT) ? g.player.boostT : 0;
+    if (chipBoost) {
+      chipBoost.style.display = boostLeft > 0 ? '' : 'none';
+      if (boostLeft > 0) {
+        var vB = document.getElementById('vBoost');
+        if (vB) vB.textContent = boostLeft.toFixed(1) + 's';
+      }
+    }
+    var radarLeft = g.radarT || 0;
+    var robberEyes = (g.mode === 'robber' || (g.mode === 'online' && g.mySide === 'robber'));
+    if (chipRadar) {
+      chipRadar.style.display = radarLeft > 0 ? '' : 'none';
+      chipRadar.className = 'chip' + (radarLeft > 0 && robberEyes ? ' danger' : ' radar');
+      if (radarLeft > 0) {
+        var vR = document.getElementById('vRadar');
+        var lR = document.getElementById('lblRadar');
+        if (vR) vR.textContent = robberEyes ? 'TRACKED' : Math.ceil(radarLeft) + 's';
+        if (lR) lR.textContent = robberEyes ? 'radar on you' : 'radar';
+      }
+    }
     if (g.mode === 'robber' || (g.mode === 'online' && g.mySide === 'robber')) {
       var chased = false;
       for (var i = 0; i < g.cops.length; i++) if (g.cops[i].state === 'chase') chased = true;
@@ -3718,6 +4136,300 @@ var GameCore = (function () {
     }
   }
 
+  /* ---------------- v8: the floor can give and take ----------------
+     A lightning bolt and a radar dish lie on the floor and come back a little
+     later; so do the mines. Everything below is drawn the same way in solo and
+     in a room: the floor objects in the world, their shine through the dark,
+     the radar's rings through walls and the mark a mine leaves on whoever
+     stepped on it. */
+
+  function itemColor(it) { return it.kind === 'radar' ? '110,240,255' : '255,210,90'; }
+
+  // a lightning bolt, at any size
+  function iconBolt(x, y, s, fill) {
+    ctx.beginPath();
+    ctx.moveTo(x + 2.5 * s, y - 8 * s);
+    ctx.lineTo(x - 5.5 * s, y + 1.6 * s);
+    ctx.lineTo(x - 1.0 * s, y + 1.6 * s);
+    ctx.lineTo(x - 2.6 * s, y + 8 * s);
+    ctx.lineTo(x + 5.6 * s, y - 1.8 * s);
+    ctx.lineTo(x + 1.0 * s, y - 1.8 * s);
+    ctx.closePath();
+    ctx.fillStyle = fill || '#ffe066';
+    ctx.fill();
+  }
+
+  // a radar dish: three arcs with a sweeping hand
+  function iconRadar(x, y, s, t, fill) {
+    ctx.save();
+    ctx.strokeStyle = fill || '#7ef0ff';
+    ctx.lineWidth = Math.max(1, 1.5 * s);
+    ctx.lineCap = 'round';
+    for (var i = 1; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.arc(x, y + 2 * s, 3.2 * s * i, -Math.PI * 0.86, -Math.PI * 0.14);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(x, y + 2 * s, 1.5 * s, 0, TAU);
+    ctx.fillStyle = fill || '#7ef0ff';
+    ctx.fill();
+    var a = (t || 0) * 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x, y + 2 * s);
+    ctx.lineTo(x + Math.cos(a) * 9 * s, y + 2 * s + Math.sin(a) * 9 * s);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPickup(it, t) {
+    if (!it || !it.active) return;
+    var bob = Math.sin(t * 2.4 + it.id * 1.7) * 2.5;
+    var x = it.x, y = it.y + bob;
+    var col = itemColor(it);
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    ctx.beginPath(); ctx.ellipse(it.x, it.y + 9, 13, 6, 0, 0, TAU); ctx.fill();
+    var gl = ctx.createRadialGradient(x, y, 0, x, y, 27);
+    gl.addColorStop(0, 'rgba(' + col + ',0.52)');
+    gl.addColorStop(0.55, 'rgba(' + col + ',0.20)');
+    gl.addColorStop(1, 'rgba(' + col + ',0)');
+    ctx.fillStyle = gl;
+    ctx.beginPath(); ctx.arc(x, y, 27, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, 11.5, 0, TAU);
+    var disc = ctx.createLinearGradient(x, y - 11, x, y + 11);
+    disc.addColorStop(0, it.kind === 'radar' ? '#06303c' : '#3a2c05');
+    disc.addColorStop(1, '#0c1018');
+    ctx.fillStyle = disc; ctx.fill();
+    ctx.strokeStyle = 'rgba(' + col + ',0.95)'; ctx.lineWidth = 1.8; ctx.stroke();
+    if (it.kind === 'radar') iconRadar(x, y - 1, 0.82, t + it.id, '#9ff6ff');
+    else iconBolt(x, y, 0.95, '#ffe066');
+    ctx.restore();
+  }
+
+  function drawMine(b, t) {
+    if (!b || !b.active) return;
+    var blink = 0.5 + 0.5 * Math.sin(t * 7 + b.id * 2.1);
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.beginPath(); ctx.ellipse(b.x, b.y + 9, 13, 6, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,90,90,' + (0.10 + blink * 0.22).toFixed(3) + ')';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(b.x, b.y, 16 + blink * 4, 0, TAU); ctx.stroke();
+    var bg = ctx.createRadialGradient(b.x - 4, b.y - 5, 2, b.x, b.y, 12);
+    bg.addColorStop(0, '#4c525f'); bg.addColorStop(1, '#14161c');
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.arc(b.x, b.y, 11, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#08090d'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.strokeStyle = '#b98a4a'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(b.x + 6, b.y - 8);
+    ctx.quadraticCurveTo(b.x + 13, b.y - 14, b.x + 8, b.y - 19); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,224,120,' + (0.45 + blink * 0.55).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(b.x + 8, b.y - 19, 2.2 + blink * 1.4, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,70,70,' + (0.30 + blink * 0.70).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(b.x - 6, b.y + 2, 2.6, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  // everything lying on this map, under the characters
+  function drawFloorStuff(g, t) {
+    var i;
+    for (i = 0; i < (g.bombs || []).length; i++) drawMine(g.bombs[i], t);
+    for (i = 0; i < (g.items || []).length; i++) drawPickup(g.items[i], t);
+  }
+
+  // a bolt leaves a warm ring around you and three streaks behind you
+  function drawBoostAura(e, t) {
+    if (!e || !(e.boostT > 0)) return;
+    var k = Math.min(1, e.boostT / 0.6);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    var gl = ctx.createRadialGradient(e.x, e.y, 2, e.x, e.y, 30);
+    gl.addColorStop(0, 'rgba(255,214,90,' + (0.30 * k).toFixed(3) + ')');
+    gl.addColorStop(0.6, 'rgba(255,180,40,' + (0.13 * k).toFixed(3) + ')');
+    gl.addColorStop(1, 'rgba(255,180,40,0)');
+    ctx.fillStyle = gl;
+    ctx.beginPath(); ctx.arc(e.x, e.y, 30, 0, TAU); ctx.fill();
+    ctx.restore();
+    var back = (e.facing || 0) + Math.PI;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,226,140,' + (0.55 * k).toFixed(3) + ')';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    for (var i = -1; i <= 1; i++) {
+      var off = back + i * 0.28;
+      var len = 22 + Math.sin(t * 12 + i) * 4;
+      ctx.beginPath();
+      ctx.moveTo(e.x + Math.cos(off) * 10, e.y + Math.sin(off) * 10);
+      ctx.lineTo(e.x + Math.cos(off) * (10 + len), e.y + Math.sin(off) * (10 + len));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // a pickup shines a little through the dark, so you can see one before you
+  // walk onto it (screen space, drawn after the fog)
+  function drawFloorShine(cam) {
+    var g = game, i, it, d, sx, sy, a, col, gl;
+    if (!g.items || !g.player) return;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    for (i = 0; i < g.items.length; i++) {
+      it = g.items[i];
+      if (!it.active) continue;
+      d = Math.sqrt((it.x - g.player.x) * (it.x - g.player.x) + (it.y - g.player.y) * (it.y - g.player.y));
+      if (d > 760) continue;
+      sx = (it.x - cam.x) * zoom;
+      sy = (it.y - cam.y) * zoom;
+      if (sx < 6 || sy < 6 || sx > viewW - 6 || sy > viewH - 6) continue;
+      a = Math.max(0, 1 - d / 760);
+      col = itemColor(it);
+      ctx.save();
+      ctx.globalAlpha = 0.10 + a * 0.55;
+      ctx.globalCompositeOperation = 'lighter';
+      gl = ctx.createRadialGradient(sx, sy, 0, sx, sy, 22);
+      gl.addColorStop(0, 'rgba(' + col + ',0.55)');
+      gl.addColorStop(1, 'rgba(' + col + ',0)');
+      ctx.fillStyle = gl;
+      ctx.beginPath(); ctx.arc(sx, sy, 22, 0, TAU); ctx.fill();
+      ctx.restore();
+      if (d > C.CFG.ambientRadius) {
+        ctx.save();
+        ctx.globalAlpha = 0.30 + a * 0.55;
+        ctx.translate(sx, sy);
+        if (it.kind === 'radar') iconRadar(0, 1, 0.7, g.t + it.id, '#9ff6ff');
+        else iconBolt(0, 0, 0.7, '#ffe066');
+        ctx.restore();
+      }
+    }
+  }
+
+  // a radar dish marks every thief for six seconds — through walls, out of cover
+  function drawRadarScan(cam, shakeX, shakeY) {
+    var g = game;
+    var list = C.radarTargets(g);
+    if (!list.length) return;
+    ctx.save();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.translate(shakeX, shakeY);
+    ctx.translate(-cam.x * zoom, -cam.y * zoom);
+    ctx.scale(zoom, zoom);
+    var k = Math.min(1, g.radarT / 0.8);
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      var pulse = (g.t * 1.4 + i * 0.35) % 1;
+      ctx.strokeStyle = 'rgba(110,240,255,' + ((1 - pulse) * 0.75 * k).toFixed(3) + ')';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(r.x, r.y, 16 + pulse * 34, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(110,240,255,' + (0.9 * k).toFixed(3) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(r.x, r.y, 15, 0, TAU); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(r.x - 22, r.y); ctx.lineTo(r.x - 12, r.y);
+      ctx.moveTo(r.x + 12, r.y); ctx.lineTo(r.x + 22, r.y);
+      ctx.moveTo(r.x, r.y - 22); ctx.lineTo(r.x, r.y - 12);
+      ctx.moveTo(r.x, r.y + 12); ctx.lineTo(r.x, r.y + 22);
+      ctx.stroke();
+      var nm = nameTagOf(g, r) || '';
+      if (nm) {
+        ctx.font = 'bold 11px -apple-system, Segoe UI, Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        var w = ctx.measureText(nm).width + 14;
+        ctx.fillStyle = 'rgba(4,40,52,0.90)';
+        rr(ctx, r.x - w / 2, r.y - 44, w, 16, 8);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(110,240,255,' + (0.85 * k).toFixed(3) + ')';
+        ctx.lineWidth = 1.1;
+        rr(ctx, r.x - w / 2, r.y - 44, w, 16, 8);
+        ctx.stroke();
+        ctx.fillStyle = '#c9fbff';
+        ctx.fillText(nm, r.x, r.y - 36);
+      }
+    }
+    ctx.restore();
+  }
+
+  // an arrow at the edge of the screen points at a thief the radar has found
+  function drawRadarArrows(cam) {
+    var g = game;
+    var list = C.radarTargets(g);
+    if (!list.length) return;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var padX = 46, padTop = 74, padBot = 176;
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      var sx = (r.x - cam.x) * zoom, sy = (r.y - cam.y) * zoom;
+      if (sx > padX && sx < viewW - padX && sy > padTop && sy < viewH - padBot) continue;
+      var bx = Math.max(padX, Math.min(viewW - padX, sx));
+      var by = Math.max(padTop, Math.min(viewH - padBot, sy));
+      var ang = Math.atan2(sy - viewH / 2, sx - viewW / 2);
+      ctx.save();
+      ctx.globalAlpha = 0.68 + Math.sin(g.t * 5) * 0.16;
+      ctx.translate(bx, by);
+      ctx.rotate(ang);
+      ctx.fillStyle = '#6ef0ff';
+      ctx.beginPath(); ctx.moveTo(21, 0); ctx.lineTo(5, -8); ctx.lineTo(5, 8);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // a mine marks whoever stepped on it for five seconds, on every screen
+  function drawMineMarks(cam, shakeX, shakeY) {
+    var g = game;
+    if (!g.reveals || !g.reveals.length) return;
+    ctx.save();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.translate(shakeX, shakeY);
+    ctx.translate(-cam.x * zoom, -cam.y * zoom);
+    ctx.scale(zoom, zoom);
+    for (var i = 0; i < g.reveals.length; i++) {
+      var rv = g.reveals[i];
+      var pos = C.revealPos(g, rv);
+      if (!pos) continue;
+      var life = Math.max(0, rv.t) / (rv.max || 5);
+      var beat = 0.5 + 0.5 * Math.sin(g.t * 9);
+      var pulse = (g.t * 1.1) % 1;
+      ctx.strokeStyle = 'rgba(255,70,80,' + ((1 - pulse) * 0.8 * (0.4 + life * 0.6)).toFixed(3) + ')';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(pos.x, pos.y, 12 + pulse * 30, 0, TAU); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,60,70,' + (0.55 + beat * 0.4).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(pos.x, pos.y, 4.2, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,120,120,0.9)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(pos.x, pos.y, 11, 0, TAU); ctx.stroke();
+      ctx.font = 'bold 15px -apple-system, Segoe UI, Roboto, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('💣', pos.x, pos.y - 30);
+    }
+    ctx.restore();
+  }
+
+  // the blast of a mine: a fireball that dies in three quarters of a second
+  function drawBlasts(dt) {
+    for (var i = blasts.length - 1; i >= 0; i--) {
+      var b = blasts[i];
+      b.life -= dt;
+      if (b.life <= 0) { blasts.splice(i, 1); continue; }
+      var k = 1 - b.life / (b.max || 0.75);
+      var R = 18 + k * 54;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      var g1 = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, R);
+      g1.addColorStop(0, 'rgba(255,246,200,' + (0.85 * (1 - k)).toFixed(3) + ')');
+      g1.addColorStop(0.35, 'rgba(255,170,60,' + (0.55 * (1 - k)).toFixed(3) + ')');
+      g1.addColorStop(0.7, 'rgba(220,70,30,' + (0.30 * (1 - k)).toFixed(3) + ')');
+      g1.addColorStop(1, 'rgba(180,40,20,0)');
+      ctx.fillStyle = g1;
+      ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,220,160,' + (0.55 * (1 - k)).toFixed(3) + ')';
+      ctx.lineWidth = 3 * (1 - k) + 1;
+      ctx.beginPath(); ctx.arc(b.x, b.y, R * 1.05, 0, TAU); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   function draw(dt) {
     if (game.mode === 'robber') { drawRobberScene(dt); return; }
     if (game.mode === 'online' && game.mySide === 'robber') { drawRobberScene(dt); return; }
@@ -3759,18 +4471,19 @@ var GameCore = (function () {
     drawHidingBase(g.t, occupied);
 
     for (var gi = 0; gi < g.gems.length; gi++) drawLoot(g.gems[gi], g.t);
+    drawFloorStuff(g, g.t);          // v8: bolts, dishes and mines under everyone
 
     for (var ri = 0; ri < g.robbers.length; ri++) {
       var r = g.robbers[ri];
       if (r.caught) continue;
-      if (C.robberSeenByCops(g, r)) drawRobber(r, g.t, r.hidden);
+      if (C.robberSeenByCops(g, r)) { drawBoostAura(r, g.t); drawRobber(r, g.t, r.hidden); }
     }
 
     var cops = C.allCops(g);
     for (var ci = 0; ci < cops.length; ci++) {
-      if (cops[ci] !== g.player) drawPolice(cops[ci], g.t);
+      if (cops[ci] !== g.player) { drawBoostAura(cops[ci], g.t); drawPolice(cops[ci], g.t); }
     }
-    if (g.player) drawPolice(g.player, g.t);
+    if (g.player) { drawBoostAura(g.player, g.t); drawPolice(g.player, g.t); }
 
     drawNameTags();
 
@@ -3786,6 +4499,10 @@ var GameCore = (function () {
     drawFog(cam, beamPts, shakeX, shakeY);
     drawLightGlow(cam, beamPts, shakeX, shakeY);
     drawGhostWalls(cam, shakeX, shakeY);
+    drawFloorShine(cam);                       // v8: a bolt shines out of the dark
+    drawRadarScan(cam, shakeX, shakeY);        // v8: the thieves, through the walls
+    drawMineMarks(cam, shakeX, shakeY);        // v8: whoever set a mine off
+    drawRadarArrows(cam);                      // v8: and an arrow to any off screen
     drawLightsBanner();
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     drawHints(cam);
@@ -3803,6 +4520,7 @@ var GameCore = (function () {
     ctx.translate(-cam.x * zoom, -cam.y * zoom);
     ctx.scale(zoom, zoom);
     drawFloats(dt || 0.016);
+    drawBlasts(dt || 0.016);
     ctx.restore();
 
     // vignette
@@ -3853,12 +4571,30 @@ var GameCore = (function () {
         toast('💡 Lights on — somebody hid too long', 2800);
         beep(480, 0.09, 0.08);
         setTimeout(function () { beep(720, 0.14, 0.08); }, 110);
+      } else if (e.type === 'boost') {
+        floats.push({ x: e.x, y: e.y - 22, text: '⚡ Speed boost!', color: '#ffd166', life: 1.3 });
+        beep(720, 0.05, 0.07); setTimeout(function () { beep(1180, 0.1, 0.07); }, 55);
+      } else if (e.type === 'radar') {
+        floats.push({ x: e.x, y: e.y - 22, text: '📡 Radar up!', color: '#7ef0ff', life: 1.4 });
+        toast('📡 Radar — every thief shows for 6 s', 2400);
+        radarPing();
+      } else if (e.type === 'radarbreak') {
+        floats.push({ x: e.x, y: e.y - 22, text: '📡 Radar smashed', color: '#9fd6e0', life: 1.3 });
+        toast('📡 A thief smashed the radar', 2200);
+        beep(420, 0.06, 0.06); setTimeout(function () { beep(260, 0.12, 0.05); }, 70);
+      } else if (e.type === 'boom') {
+        blasts.push({ x: e.x, y: e.y, life: 0.75, max: 0.75 });
+        floats.push({ x: e.x, y: e.y - 26, text: '💥 BOOM', color: '#ffb86b', life: 1.3 });
+        toast('💣 ' + (e.nm ? e.nm + ' hit a mine' : 'A mine went off') + ' — the whole map sees where', 2400);
+        boomSound();
+        if (game && game.player) game.shake = Math.max(game.shake || 0, 12);
       } else if (e.type === 'hide') {
         beep(520, 0.05, 0.04);
       } else if (e.type === 'unhide') {
         beep(420, 0.05, 0.04);
       }
-      if (e.type === 'steal' || e.type === 'catch' || e.type === 'lootmove' || e.type === 'lights') updateHud();
+      if (e.type === 'steal' || e.type === 'catch' || e.type === 'lootmove' || e.type === 'lights' ||
+          e.type === 'boost' || e.type === 'radar' || e.type === 'boom') updateHud();
     }
   }
 
@@ -3869,6 +4605,68 @@ var GameCore = (function () {
   }
 
   /* ---------------- small sounds ---------------- */
+
+  // v8: a sonar ping when a radar dish is picked up
+  function radarPing() {
+    try {
+      if (!actx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        actx = new AC();
+      }
+      if (actx.state === 'suspended') actx.resume();
+      var now = actx.currentTime;
+      for (var i = 0; i < 3; i++) {
+        var t0 = now + i * 0.16;
+        var o = actx.createOscillator(), gn = actx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(1400, t0);
+        o.frequency.exponentialRampToValueAtTime(880, t0 + 0.14);
+        gn.gain.setValueAtTime(0.0001, t0);
+        gn.gain.exponentialRampToValueAtTime(0.09, t0 + 0.02);
+        gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+        o.connect(gn); gn.connect(actx.destination);
+        o.start(t0); o.stop(t0 + 0.2);
+      }
+    } catch (err) { /* stay silent */ }
+  }
+
+  // v8: the mine. A noise burst through a low-pass with a bass thump under it,
+  // and it stays quiet while the speaker button is muted.
+  function boomSound() {
+    try {
+      if (voice && voice.outOn === false) return;
+      if (!actx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        actx = new AC();
+      }
+      if (actx.state === 'suspended') actx.resume();
+      var now = actx.currentTime, sr = actx.sampleRate;
+      var len = Math.floor(sr * 0.55);
+      var buf = actx.createBuffer(1, len, sr);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        var k = 1 - i / len;
+        data[i] = (Math.random() * 2 - 1) * k * k;
+      }
+      var src = actx.createBufferSource(); src.buffer = buf;
+      var lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 820;
+      var g1 = actx.createGain();
+      g1.gain.setValueAtTime(0.45, now);
+      g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+      src.connect(lp); lp.connect(g1); g1.connect(actx.destination);
+      src.start(now); src.stop(now + 0.58);
+      var o = actx.createOscillator(), og = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(160, now);
+      o.frequency.exponentialRampToValueAtTime(36, now + 0.42);
+      og.gain.setValueAtTime(0.34, now);
+      og.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+      o.connect(og); og.connect(actx.destination);
+      o.start(now); o.stop(now + 0.48);
+    } catch (err) { /* stay silent */ }
+  }
   var actx = null;
   function beep(freq, dur, vol) {
     try {
@@ -3999,6 +4797,7 @@ var GameCore = (function () {
     var modeName = which === 'robber' ? 'robber' : 'cop';
     game = modeName === 'robber' ? C.createRobberGame() : C.createGame();
     floats.length = 0;
+    blasts.length = 0;
     hints.length = 0;
     catchQueued = false;
     actQueued = false;
@@ -4143,6 +4942,7 @@ var GameCore = (function () {
       '<p class="sub">' + meta.emoji + ' ' + meta.name + ' heist · 5 ' + meta.loot.many + ' · solo or up to 10 players</p>' +
       '<div class="mapLabel">🗺 Pick a map</div>' +
       mapChipsHTML('mapChipsStart') +
+      '<p class="note newv">⚡ Speed bolts · 📡 Radar · 💣 Mines — scattered on both maps</p>' +
       nameBoxHTML() +
       '<div class="modeBox">' +
         '<div class="modeTitle">👤 Solo vs AI</div>' +
@@ -4753,15 +5553,17 @@ var GameCore = (function () {
     drawHidingBase(g.t, occupied);
 
     for (i = 0; i < g.gems.length; i++) drawLoot(g.gems[i], g.t);
+    drawFloorStuff(g, g.t);          // v8: bolts, dishes and mines under everyone
 
     var mates = g.mode === 'online' ? g.robbers : g.mates;
     for (i = 0; i < mates.length; i++) {
       var mate = mates[i];
       if (mate.caught || mate === g.player) continue;
       if (g.mode === 'online' && mate.hidden) continue;
+      drawBoostAura(mate, g.t);
       drawRobber(mate, g.t, mate.state === 'hide' || !!mate.hidden);
     }
-    if (!g.player.hidden && !g.player.caught) drawRobber(g.player, g.t, false);
+    if (!g.player.hidden && !g.player.caught) { drawBoostAura(g.player, g.t); drawRobber(g.player, g.t, false); }
 
     drawWalls(cam);
 
@@ -4774,6 +5576,8 @@ var GameCore = (function () {
     drawRobberFog(cam, shakeX, shakeY);
     drawCopBeams(cam, shakeX, shakeY);
     drawGhostWalls(cam, shakeX, shakeY);
+    drawFloorShine(cam);                       // v8: a bolt shines out of the dark
+    drawMineMarks(cam, shakeX, shakeY);        // v8: whoever set a mine off
     drawRobberExtras(cam);
     drawLightsBanner();
 
@@ -4831,6 +5635,7 @@ var GameCore = (function () {
     ctx.translate(-cam.x * zoom, -cam.y * zoom);
     ctx.scale(zoom, zoom);
     drawFloats(dt || 0.016);
+    drawBlasts(dt || 0.016);
     ctx.restore();
 
     // vignette
@@ -5442,6 +6247,7 @@ var GameCore = (function () {
       C.bindMySlot(game, Net.mySlot);
     }
     floats.length = 0;
+    blasts.length = 0;
     hints.length = 0;
     catchQueued = false;
     actQueued = false;
@@ -6043,6 +6849,9 @@ var GameCore = (function () {
     tagVisible: tagVisible, nameTagOf: nameTagOf, drawNameTags: drawNameTags,
     lastTags: function () { return lastTags.slice(); },
     myName: myName, setName: setName, cleanName: cleanName, bindNameInput: bindNameInput,
+    updateHud: updateHud, boomSound: boomSound, radarPing: radarPing,
+    drawFloorStuff: drawFloorStuff, drawRadarScan: drawRadarScan,
+    drawMineMarks: drawMineMarks, drawBlasts: drawBlasts, blasts: function () { return blasts.slice(); },
     debug: function () {
       return {
         running: running, mode: game ? game.mode : '', side: game ? game.mySide : '',
