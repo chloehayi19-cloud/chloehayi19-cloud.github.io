@@ -23,7 +23,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
 body{
   font-family:var(--sans);color:var(--body);background:var(--ivory);
   background-image:
@@ -785,7 +785,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-R
     parking:['giu xe','do xe','bai xe','parking','주차'],
     promo:['khuyen mai','uu dai','giam gia','promo','discount','offer','voucher','할인','이벤트','프로모션'],
     booking:['dat lich','dat hen','giu cho','book','booking','appointment','reserve','schedule','예약','자리','잡아'],
-    eye:['dang mat','mat mot mi','mat tron','mat xech','eye shape','monolid','hooded','almond','눈매','쌍꺼풀','눈 모양','무쌍'],
+    eye:['dang mat','mat mot mi','mot mi','sup mi','mat tron','mat xech','mat nho','eye shape','monolid','hooded','almond','눈매','쌍꺼풀','눈 모양','무쌍'],
     skin:['da nhay cam','sensitive','da dau','acne','skin care','skincare','피부','민감','여드름'],
     human:['nhan vien','nguoi that','hotline','so cua tiem','goi dien','staff','human','사람','직원','전화'],
     thanks:['cam on','thank','thanks','감사','고마'],
@@ -882,7 +882,13 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-R
     }
     if(has(n, KW.parking)){ botSay(say('parking', lang) + '<div class="chips"><button class="chip" data-act="chip" data-text="'+addrChipText(lang)+'">'+addrChipLabel(lang)+'</button></div>'); return; }
     if(has(n, KW.promo)){ botSay(say('promo', lang) + '<div class="chips">'+bookChip(lang)+'</div>'); return; }
-    if(has(n, KW.eye)){ eyeReply(); return; }
+    if(has(n, KW.eye)){
+      if(has(n, ['mot mi','sup mi','무쌍','monolid','hooded'])) eyeAnswer('monolid');
+      else if(has(n, ['mat tron','round'])) eyeAnswer('round');
+      else if(has(n, ['mat xech','mat nho','almond','small'])) eyeAnswer('almond');
+      else eyeReply();
+      return;
+    }
     if(has(n, KW.skin)){ skinReply(); return; }
 
     var svc = matchService(n);
