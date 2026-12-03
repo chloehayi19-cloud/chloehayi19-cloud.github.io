@@ -169,7 +169,7 @@ button{font-family:inherit}
 .chip{
   border:1px solid var(--line);border-radius:99px;padding:6px 9px;cursor:pointer;
   font-size:11px;color:#5A4632;background:linear-gradient(180deg,#FFFDF8,#FBF3E6);
-  transition:transform .15s,background .15s;line-height:1.2;text-align:left;
+  transition:transform .15s,background .15s;line-height:1.2;text-align:left;text-decoration:none;
 }
 .chip:active{transform:scale(.97)}
 .chip.svc{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border-radius:9px;padding:7px 9px}
@@ -498,7 +498,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-R
     var dd = pad(d.getDate()), mm = pad(d.getMonth()+1), wd = d.getDay();
     if(lang === 'vi'){
       if(i===0) return 'Hôm nay · '+dd+'/'+mm;
-      if(i===1) return 'Mai · '+dd+'/'+mm;
+      if(i===1) return 'Ngày mai · '+dd+'/'+mm;
       return WD.vi[wd]+' '+dd+'/'+mm;
     }
     if(lang === 'ko'){
