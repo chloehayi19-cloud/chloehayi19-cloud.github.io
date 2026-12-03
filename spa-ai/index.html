@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF5EC">
+<meta name="description" content="YUNA LASH &amp; SPA — AI lễ tân đa ngữ (Việt · Hàn · Anh): tư vấn giá, dáng mi và đặt lịch tự động.">
+<title>YUNA LASH &amp; SPA · AI Lễ tân</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23123F35'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23D8B87C' text-anchor='middle'%3EY%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#FAF5EC; --cream:#F2E7D5; --paper:#FFFCF6;
+  --ink:#241B15; --body:#4E3E33; --muted:#8B7767;
+  --gold:#B08A46; --gold-l:#D8B87C; --gold-ll:#EFDFC3;
+  --emerald:#123F35; --emerald-2:#1B5648;
+  --line:rgba(176,138,70,.26);
+  --shadow:0 18px 40px -22px rgba(52,36,20,.35);
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --sans:'Be Vietnam Pro','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans);color:var(--body);background:var(--ivory);
+  background-image:
+    radial-gradient(900px 520px at 12% -8%, #FFF9EE 0%, rgba(255,249,238,0) 62%),
+    radial-gradient(760px 480px at 104% 2%, #F0E1C8 0%, rgba(240,225,200,0) 58%),
+    linear-gradient(180deg,#F7EFE1 0%, #EFE3D0 100%);
+  min-height:100dvh;
+}
+button{font-family:inherit}
+.app{
+  position:relative;width:100%;max-width:430px;height:100dvh;margin:0 auto;
+  display:flex;flex-direction:column;overflow:hidden;background:var(--ivory);
+}
+@media(min-width:560px){
+  body{display:grid;place-items:center;padding:26px 0}
+  .app{height:min(884px,calc(100dvh - 52px));border-radius:30px;
+    box-shadow:0 40px 90px -34px rgba(48,33,18,.5), 0 0 0 1px rgba(176,138,70,.3);}
+}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;align-items:center;gap:11px;padding:13px 16px 11px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#FFFDF8 0%,rgba(255,253,248,.72) 100%);
+}
+.monogram{
+  width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--serif);font-size:21px;font-weight:600;color:#8A6524;
+  background:radial-gradient(circle at 32% 24%,#FFFDF6 0%,#F3E4CB 62%,#E8D3B0 100%);
+  border:1px solid rgba(176,138,70,.55);box-shadow:inset 0 0 0 2px #FFFCF6;
+}
+.brand{min-width:0}
+.brand-name{font-family:var(--serif);font-size:15.5px;font-weight:600;letter-spacing:.145em;color:var(--ink);white-space:nowrap;line-height:1.15}
+.brand-sub{font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:3px;white-space:nowrap}
+.demo-pill{
+  margin-left:auto;flex:none;font-size:8px;letter-spacing:.16em;text-transform:uppercase;
+  color:#8A6524;border:1px solid var(--line);border-radius:99px;padding:4px 7px;
+  background:linear-gradient(180deg,#FFFDF8,#FBF2E2);
+}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:4px;padding:7px 10px;background:rgba(255,252,246,.78);border-bottom:1px solid var(--line)}
+.tab{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  border:0;background:transparent;padding:8px 6px;border-radius:11px;cursor:pointer;
+  font-size:12px;font-weight:600;letter-spacing:.01em;color:var(--muted);transition:.2s;
+}
+.tab svg{opacity:.75}
+.tab.active{background:var(--emerald);color:#F7EEDD;box-shadow:0 10px 20px -12px rgba(18,63,53,.9)}
+.tab.active svg{opacity:1}
+.tab .badge{
+  font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:99px;padding:0 4px;
+  background:var(--gold-l);color:#3A2A12;display:inline-grid;place-items:center;line-height:1;
+}
+
+/* ---------- views ---------- */
+.views{flex:1;display:flex;min-height:0}
+.view{flex:1;display:none;flex-direction:column;min-height:0}
+.view.active{display:flex}
+
+/* ---------- chat head ---------- */
+.chat-head{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;
+  border-bottom:1px solid var(--line);background:#FFFDF8;
+}
+.avatar{
+  width:33px;height:33px;flex:none;border-radius:50%;position:relative;
+  display:grid;place-items:center;font-family:var(--serif);font-size:16px;font-weight:600;color:#6B4E22;
+  background:radial-gradient(circle at 30% 24%,#FAEFDA 0%,#E8CFA4 100%);
+  border:1px solid rgba(176,138,70,.45);
+}
+.avatar::after{
+  content:"";position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;
+  background:#4C9A72;border:2px solid #FFFDF8;
+}
+.chat-id{min-width:0;flex:1}
+.chat-name{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.2}
+.chat-status{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:2px;white-space:nowrap}
+.langbar{display:flex;border:1px solid var(--line);border-radius:99px;padding:2px;background:#FFFDF8;flex:none}
+.langbar button{
+  border:0;background:transparent;font-size:9.5px;font-weight:700;letter-spacing:.05em;
+  color:var(--muted);padding:4px 6px;border-radius:99px;cursor:pointer;transition:.18s;
+}
+.langbar button.on{background:var(--gold-ll);color:#3B2C16;box-shadow:0 1px 3px rgba(120,90,40,.18)}
+.icon-btn{
+  width:28px;height:28px;flex:none;border-radius:50%;border:1px solid var(--line);
+  background:#FFFDF8;color:var(--muted);display:grid;place-items:center;cursor:pointer;
+}
+.icon-btn:active{transform:scale(.94)}
+
+/* ---------- chat body ---------- */
+.chat-scroll{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:14px 12px 6px;display:flex;flex-direction:column;gap:9px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Ctext x='150' y='215' font-family='Georgia,serif' font-size='230' fill='%23B08A46' fill-opacity='0.045' text-anchor='middle'%3EY%3C/text%3E%3C/svg%3E") center 76% / 210px no-repeat,
+    radial-gradient(120% 55% at 50% 0%, #FEFAF2 0%, rgba(254,250,242,0) 70%),
+    linear-gradient(180deg,#FAF4E9 0%,#F8F1E4 100%);
+}
+.chat-scroll::-webkit-scrollbar{width:0}
+.daydiv{text-align:center;font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:#A4917D;margin:1px 0 3px}
+.msg{display:flex;gap:6px;animation:rise .32s ease both}
+.msg.user{justify-content:flex-end}
+.mini-avatar{
+  width:23px;height:23px;flex:none;border-radius:50%;display:grid;place-items:center;margin-bottom:1px;
+  font-family:var(--serif);font-size:11.5px;color:#6B4E22;
+  background:radial-gradient(circle at 30% 24%,#FAEFDA,#E6CCA0);border:1px solid rgba(176,138,70,.4);
+}
+.bubble{
+  max-width:85%;padding:10px 12px;border-radius:15px;border-top-left-radius:5px;
+  background:#FFFDF8;border:1px solid rgba(176,138,70,.22);
+  font-size:12.8px;line-height:1.52;color:var(--body);
+  box-shadow:0 8px 18px -16px rgba(60,40,20,.6);
+  overflow-wrap:anywhere;
+}
+.msg.user .bubble{
+  background:linear-gradient(160deg,#17493D,#0F3930);color:#F4EADB;border:0;
+  border-radius:15px;border-top-right-radius:5px;
+  box-shadow:0 10px 20px -14px rgba(15,57,48,.85);
+}
+.bubble b{color:var(--ink);font-weight:600}
+.msg.user .bubble b{color:#FFF8EA}
+.softline{
+  display:block;margin:6px 0;padding:5px 8px;border-radius:7px;font-size:10.5px;letter-spacing:.03em;
+  color:#7B6446;background:linear-gradient(90deg,#FBF3E3,#FDF8EE);border:1px solid rgba(176,138,70,.2);
+}
+.step{
+  display:inline-block;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  color:#8A6524;background:var(--gold-ll);border-radius:4px;padding:2px 5px;margin:2px 0;
+}
+.hint{display:block;margin-top:4px;font-size:10.5px;color:var(--muted)}
+.cap{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:5px}
+.mcat{font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:#A08972;margin:7px 0 1px;font-weight:700}
+.mcat:first-child{margin-top:0}
+.menu-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:5.5px 0;border-bottom:1px solid rgba(176,138,70,.14)}
+.menu-row:last-of-type{border-bottom:0}
+.menu-row .nm{min-width:0}
+.menu-name{display:block;font-size:12px;color:var(--ink);font-weight:500;line-height:1.25}
+.menu-meta{display:block;font-size:9px;color:var(--muted);margin-top:1px}
+.menu-price{font-size:11.5px;font-weight:700;color:var(--emerald);white-space:nowrap;padding-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips.col{flex-direction:column;flex-wrap:nowrap}
+.chip{
+  border:1px solid var(--line);border-radius:99px;padding:6px 9px;cursor:pointer;
+  font-size:11px;color:#5A4632;background:linear-gradient(180deg,#FFFDF8,#FBF3E6);
+  transition:transform .15s,background .15s;line-height:1.2;text-align:left;
+}
+.chip:active{transform:scale(.97)}
+.chip.svc{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border-radius:9px;padding:7px 9px}
+.chip.svc b{font-size:10.5px;color:var(--emerald);font-weight:700;white-space:nowrap}
+.chip.off{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.chip.gold{background:linear-gradient(180deg,#DCC08B,#C7A462);border-color:#C39F5C;color:#33240F;font-weight:600}
+.chip.ghost{background:transparent}
+.typing i{display:inline-block;width:4.5px;height:4.5px;border-radius:50%;background:var(--gold);margin:0 2px;animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}
+.typing i:nth-child(3){animation-delay:.36s}
+
+/* ---------- confirmation card ---------- */
+.confirm{border:1px solid rgba(176,138,70,.65);border-radius:13px;overflow:hidden;margin:2px 0 8px;background:linear-gradient(180deg,#FFFDF7,#FBF3E3);box-shadow:0 12px 26px -20px rgba(70,48,20,.8)}
+.confirm-head{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;background:linear-gradient(100deg,#123F35,#1D5A4B);color:#F3E7D0}
+.confirm-head .t{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92}
+.confirm-code{font-size:10.5px;font-weight:700;letter-spacing:.07em;color:#EBD3A4}
+.confirm-body{padding:9px 11px 10px}
+.crow{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:11.5px;color:#6B5949}
+.crow b{color:var(--ink);font-weight:600;text-align:right}
+.crow.disc b{color:#2F7A5C}
+.ctotal{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:7px;padding-top:7px;font-size:12px;color:#6B5949}
+.ctotal span:last-child{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--emerald);font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+.confirm-note{font-size:9.5px;color:#7E6A56;margin-top:6px;line-height:1.4}
+
+/* ---------- composer ---------- */
+.composer{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(255,253,248,.97);backdrop-filter:blur(10px)}
+.composer-row{display:flex;align-items:center;gap:7px}
+.input-wrap{flex:1;display:flex;align-items:center;background:#FFFDF8;border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 12px}
+.input-wrap input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-family:inherit;font-size:12.5px;color:var(--ink);padding:9px 0}
+.input-wrap input::placeholder{color:#AE9C89}
+.send{width:35px;height:35px;flex:none;border-radius:50%;border:0;background:linear-gradient(160deg,#17493D,#0E362C);color:#F3E3C6;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 16px -10px rgba(15,54,44,.9)}
+.send:active{transform:scale(.95)}
+.composer-foot{display:flex;justify-content:center;gap:5px;align-items:center;margin-top:5px;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:#AE9C89}
+
+/* ---------- owner ---------- */
+.owner-scroll{flex:1;min-height:0;overflow-y:auto;padding:13px 13px 30px;background:linear-gradient(180deg,#FAF4E9,#F7EFE1)}
+.owner-scroll::-webkit-scrollbar{width:0}
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:15px 15px 14px;color:#F2E6CF;background:linear-gradient(150deg,#17493D 0%,#0E362D 55%,#123F35 100%);box-shadow:0 20px 36px -24px rgba(14,54,45,.9)}
+.hero::after{content:"Y";position:absolute;right:-4px;bottom:-34px;font-family:var(--serif);font-size:118px;line-height:1;color:rgba(216,184,124,.13);pointer-events:none}
+.hero .cap{color:#D8B87C;opacity:.95}
+.hero-title{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.01em;margin-top:2px}
+.hero-sub{font-size:10px;letter-spacing:.08em;color:rgba(242,230,207,.66);margin-top:2px;text-transform:uppercase}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.065);border:1px solid rgba(216,184,124,.24);border-radius:11px;padding:8px 10px}
+.stat .l{font-size:7.8px;letter-spacing:.13em;text-transform:uppercase;color:rgba(242,230,207,.62);line-height:1.3}
+.stat .n{font-family:var(--serif);font-size:22px;line-height:1.1;color:#F7E9CF;margin-top:3px;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+.rev{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(216,184,124,.22);position:relative;z-index:1}
+.rev span{font-size:7.8px;letter-spacing:.13em;text-transform:uppercase;color:rgba(242,230,207,.62);line-height:1.4}
+.rev b{font-family:var(--serif);font-size:17px;font-weight:600;color:#F7E9CF;white-space:nowrap;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+.shead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:18px 2px 8px}
+.shead h2{font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:.01em;margin:0;color:var(--ink)}
+.shead .sc{font-size:7.8px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700;white-space:nowrap}
+
+.bk{display:grid;grid-template-columns:42px 1fr auto;gap:9px;align-items:start;padding:10px 11px;margin-bottom:7px;border-radius:12px;background:#FFFDF8;border:1px solid var(--line);box-shadow:0 8px 18px -18px rgba(60,40,20,.55)}
+.bk.new{border-color:rgba(199,164,98,.85);box-shadow:0 0 0 3px rgba(199,164,98,.13),0 8px 18px -18px rgba(60,40,20,.55);animation:glow 2.4s ease-in-out infinite}
+.bkw{padding-top:1px}
+.bkw b{display:block;font-size:12.5px;font-weight:700;color:var(--emerald);letter-spacing:.01em}
+.bkw span{display:block;font-size:9px;color:var(--muted);margin-top:1px}
+.bkc{min-width:0}
+.bkc b{display:block;font-size:11.8px;color:var(--ink);font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bkc span{display:block;font-size:10px;color:#7A6653;margin-top:2px;line-height:1.3}
+.bkc .tel{font-size:9.5px;color:#A08B76;letter-spacing:.02em}
+.bkr{text-align:right}
+.bkr b{display:block;font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+.st{display:inline-block;margin-top:4px;font-size:7.6px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:2px 5px;border-radius:99px;border:1px solid;white-space:nowrap}
+.st.ok{color:#2F7A5C;border-color:rgba(47,122,92,.32);background:rgba(47,122,92,.08)}
+.st.wait{color:#9A7620;border-color:rgba(154,118,32,.35);background:rgba(199,164,98,.15)}
+.st.new{color:#8A5A12;border-color:rgba(176,138,70,.5);background:linear-gradient(180deg,#F3E2C1,#ECDBBA)}
+
+.edit{display:flex;align-items:center;gap:9px;padding:8px 10px;margin-bottom:6px;border-radius:11px;background:#FFFDF8;border:1px solid var(--line)}
+.edit.off{opacity:.55}
+.edit .nm{flex:1;min-width:0;font-size:11.8px;font-weight:500;color:var(--ink);line-height:1.25}
+.edit .nm small{display:block;font-size:8.8px;color:var(--muted);font-weight:400;margin-top:1px;letter-spacing:.04em}
+.price-input{width:78px;flex:none;text-align:right;border:0;border-bottom:1px solid var(--line);background:transparent;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--emerald);padding:3px 0;outline:none}
+.price-input:focus{border-bottom-color:var(--gold)}
+.toggle{width:32px;height:19px;flex:none;border-radius:99px;background:#E5D8C3;position:relative;border:0;cursor:pointer;transition:.2s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(60,40,20,.25)}
+.toggle.on{background:var(--emerald)}
+.toggle.on::after{left:16px}
+
+.card{background:#FFFDF8;border:1px solid var(--line);border-radius:13px;padding:12px;box-shadow:0 10px 24px -22px rgba(60,40,20,.6)}
+.card p{margin:0 0 8px;font-size:11px;line-height:1.55;color:#6B5949}
+.card p:last-child{margin-bottom:0}
+.note{background:linear-gradient(180deg,#FBF4E7,#F9F1E1);border:1px dashed rgba(176,138,70,.5);border-radius:10px;padding:9px 10px;font-size:10.5px;line-height:1.55;color:#5E4A36}
+.steps{margin:9px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;padding-left:20px;font-size:10.8px;line-height:1.5;color:#6B5949;margin-bottom:6px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--gold-ll);color:#7A5A1E;font-size:8.5px;font-weight:700;display:grid;place-items:center}
+.steps b{color:var(--ink);font-weight:600}
+.field{margin-top:9px}
+.field label{display:block;font-size:7.8px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px}
+.field input,.field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-family:inherit;font-size:11.5px;color:var(--ink);background:#FFFDF8;outline:none}
+.field input:focus,.field select:focus{border-color:var(--gold-l)}
+.btn{width:100%;border-radius:9px;padding:9px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border:1px solid var(--emerald);background:var(--emerald);color:#F3E7D0;margin-top:9px}
+.btn:active{transform:scale(.99)}
+.btn.ghost{background:transparent;border-color:var(--line);color:#6B5949}
+.api-state{display:flex;align-items:center;gap:6px;font-size:9.5px;color:#7A6653;margin-top:8px}
+.dot{width:6px;height:6px;border-radius:50%;background:#C7A462;flex:none}
+details{margin-top:9px;border-top:1px solid rgba(176,138,70,.2);padding-top:8px}
+summary{font-size:10px;letter-spacing:.06em;color:#8A6524;font-weight:600;cursor:pointer;outline:none}
+pre{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9px;line-height:1.5;color:#5E4A36;background:#FBF3E4;border:1px solid rgba(176,138,70,.22);border-radius:8px;padding:8px;margin:7px 0 0;max-height:190px;overflow:auto}
+.footnote{font-size:9px;color:#A18D79;line-height:1.5;margin:12px 4px 0;text-align:center}
+.reset-demo{margin-top:10px}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:50;
+  background:rgba(28,22,16,.92);color:#F7EDDD;font-size:11px;line-height:1.4;
+  padding:9px 14px;border-radius:99px;max-width:88%;text-align:center;
+  opacity:0;pointer-events:none;transition:.25s;box-shadow:0 12px 30px -12px rgba(0,0,0,.6);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes blink{0%,60%,100%{opacity:.28;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 3px rgba(199,164,98,.13),0 8px 18px -18px rgba(60,40,20,.55)}50%{box-shadow:0 0 0 5px rgba(199,164,98,.2),0 8px 18px -18px rgba(60,40,20,.55)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="monogram">Y</div>
+    <div class="brand">
+      <div class="brand-name">YUNA LASH &amp; SPA</div>
+      <div class="brand-sub">Phú Mỹ Hưng · Quận 7 · TP.HCM</div>
+    </div>
+    <div class="demo-pill">Demo</div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Chế độ xem">
+    <button class="tab active" data-view="chat" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2.5V11.5A7.5 7.5 0 0 1 11.5 4h1A7.5 7.5 0 0 1 20 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg>
+      Khách nhắn
+    </button>
+    <button class="tab" data-view="owner" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>
+      Chủ tiệm <span class="badge" id="tabBadge" hidden>0</span>
+    </button>
+  </nav>
+
+  <main class="views">
+    <!-- ============ CUSTOMER CHAT ============ -->
+    <section class="view active" id="viewChat" role="tabpanel" aria-label="Khách nhắn">
+      <div class="chat-head">
+        <div class="avatar">M</div>
+        <div class="chat-id">
+          <div class="chat-name" id="chatName">Mai · AI Lễ tân</div>
+          <div class="chat-status" id="chatStatus">Đang trực · Trả lời tức thì</div>
+        </div>
+        <div class="langbar" id="langbar" aria-label="Ngôn ngữ">
+          <button data-lang="vi" class="on">VI</button>
+          <button data-lang="ko">KO</button>
+          <button data-lang="en">EN</button>
+        </div>
+        <button class="icon-btn" id="resetChat" title="Bắt đầu lại" aria-label="Bắt đầu lại">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2.6 6.4"/><path d="M3 4v7h7"/></svg>
+        </button>
+      </div>
+      <div class="chat-scroll" id="chatScroll" aria-live="polite"></div>
+      <div class="composer">
+        <div class="composer-row">
+          <div class="input-wrap">
+            <input id="chatInput" type="text" autocomplete="off" placeholder="Nhắn cho Mai… (VD: Bảng giá nối mi?)" aria-label="Tin nhắn">
+          </div>
+          <button class="send" id="sendBtn" aria-label="Gửi">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12 20 4.5 13.5 20l-2.2-6.3L4.5 12z"/></svg>
+          </button>
+        </div>
+        <div class="composer-foot" id="footNote">
+          <svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+          <span>Tự nhận diện Việt · Hàn · Anh</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ OWNER DASHBOARD ============ -->
+    <section class="view" id="viewOwner" role="tabpanel" aria-label="Chủ tiệm">
+      <div class="owner-scroll">
+        <div class="hero">
+          <div class="cap">Yuna Lash &amp; Spa · Quận 7</div>
+          <div class="hero-title">Tổng quan hôm nay</div>
+          <div class="hero-sub" id="heroDate">—</div>
+          <div class="stats">
+            <div class="stat"><div class="l">Lịch hẹn hôm nay</div><div class="n" id="stToday">0</div></div>
+            <div class="stat"><div class="l">Khách mới từ chat</div><div class="n" id="stNew">0</div></div>
+          </div>
+          <div class="rev"><span>Doanh thu dự kiến hôm nay</span><b id="stRev">0đ</b></div>
+        </div>
+
+        <div class="shead"><h2>Lịch hẹn</h2><span class="sc">Live bookings</span></div>
+        <div id="bookingList"></div>
+
+        <div class="shead"><h2>Menu dịch vụ</h2><span class="sc">Editable</span></div>
+        <div id="menuList"></div>
+        <div class="footnote">Sửa giá hoặc tắt dịch vụ — thay đổi hiện ngay trong chat của khách.</div>
+
+        <div class="shead"><h2>Kết nối AI</h2><span class="sc">Settings · API</span></div>
+        <div class="card">
+          <p><b>Bản demo đang chạy bằng bộ luật hội thoại có sẵn</b> — không cần API, không tốn phí, hoạt động ngay trên GitHub Pages.</p>
+          <p>Khi nối khóa <b>OpenAI</b> hoặc <b>Gemini</b>, chính giao diện này sẽ trả lời mọi câu tự do, hiểu tiếng Việt – Hàn – Anh tốt hơn và tự tạo lịch hẹn.</p>
+          <div class="note">
+            <b>Cách nâng cấp trong 3 bước</b>
+            <ol class="steps">
+              <li>Tạo khóa tại <b>platform.openai.com</b> (GPT-4o mini) hoặc <b>aistudio.google.com</b> (Gemini Flash).</li>
+              <li>Giữ khóa ở <b>server</b> (Cloudflare Worker / Vercel) — không đặt khóa trong trang công khai.</li>
+              <li>Dán <b>system prompt</b> bên dưới vào backend, rồi thay bộ luật demo bằng một lệnh <b>fetch</b>.</li>
+            </ol>
+          </div>
+          <div class="field">
+            <label for="apiProvider">Nhà cung cấp</label>
+            <select id="apiProvider">
+              <option>OpenAI · GPT-4o mini</option>
+              <option>Google · Gemini 2.0 Flash</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="apiKey">API key (demo — không gửi đi)</label>
+            <input id="apiKey" type="password" placeholder="sk-… / AIza…" autocomplete="off">
+          </div>
+          <button class="btn" id="apiSave">Lưu &amp; kiểm tra</button>
+          <div class="api-state"><span class="dot"></span><span id="apiState">Chưa kết nối — đang dùng bộ luật demo</span></div>
+          <details>
+            <summary>Xem system prompt mẫu cho lễ tân AI</summary>
+            <pre id="sysPrompt"></pre>
+          </details>
+        </div>
+
+        <div class="shead"><h2>Cài đặt tiệm</h2><span class="sc">Store</span></div>
+        <div class="card">
+          <p style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:0">
+            <span>Ưu đãi khách lần đầu <b>15%</b><br><span style="font-size:9.5px;color:#8B7767">Tự trừ khi khách đặt lịch qua chat</span></span>
+            <button class="toggle on" id="promoToggle" aria-label="Ưu đãi khách lần đầu"></button>
+          </p>
+          <div class="note" style="margin-top:10px">
+            09:30 – 21:00 mỗi ngày · Nguyễn Văn Linh, Phú Mỹ Hưng, Quận 7<br>
+            Hotline +84 28 7300 1919 · Gửi xe miễn phí
+          </div>
+          <button class="btn ghost reset-demo" id="resetDemo">Đặt lại dữ liệu demo</button>
+        </div>
+        <div class="footnote">Dữ liệu chỉ tồn tại trong phiên demo này. Tên, số điện thoại và lịch hẹn đều là ví dụ.</div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= data ================= */
+  var SERVICES = [
+    { id:'classic', cat:'lash', price:350000, dur:60,
+      vi:{name:'Nối mi Classic', short:'Classic', desc:'Mi tự nhiên, nhẹ như mi thật — hợp đi làm mỗi ngày.'},
+      ko:{name:'클래식 래쉬 연장', short:'클래식', desc:'자연스럽고 가벼운 데일리 래쉬.'},
+      en:{name:'Classic Lash Extensions', short:'Classic', desc:'Natural, feather-light lashes for every day.'} },
+    { id:'volume', cat:'lash', price:480000, dur:75,
+      vi:{name:'Nối mi Volume', short:'Volume', desc:'3–5 sợi mỗi mi, dày mềm cho đôi mắt đầy đặn.'},
+      ko:{name:'볼륨 래쉬 연장', short:'볼륨', desc:'3~5가닥 볼륨으로 풍성하고 부드러운 눈매.'},
+      en:{name:'Volume Lashes', short:'Volume', desc:'3–5D fans for a soft, full look.'} },
+    { id:'wispy', cat:'lash', price:550000, dur:90,
+      vi:{name:'Thiết kế Wispy', short:'Wispy', desc:'Thiết kế theo dáng mắt, sắc nét kiểu Hàn.'},
+      ko:{name:'위스피 디자인', short:'위스피', desc:'눈매에 맞춘 K-뷰티 위스피 디자인.'},
+      en:{name:'Wispy Design Lashes', short:'Wispy', desc:'Custom-mapped, K-beauty wispy set.'} },
+    { id:'aqua', cat:'skin', price:650000, dur:60,
+      vi:{name:'Chăm sóc da Aqua Peel', short:'Aqua Peel', desc:'Làm sạch sâu, cấp ẩm — dịu cho da nhạy cảm.'},
+      ko:{name:'아쿠아필 피부관리', short:'아쿠아필', desc:'딥 클렌징과 보습, 민감 피부도 편안하게.'},
+      en:{name:'Aqua Peel Facial', short:'Aqua Peel', desc:'Deep cleanse and hydration, gentle on sensitive skin.'} },
+    { id:'scalp', cat:'hair', price:290000, dur:45,
+      vi:{name:'Gội đầu dưỡng sinh', short:'Gội đầu', desc:'Thảo dược, massage cổ vai gáy thư giãn.'},
+      ko:{name:'두피 스파 (헤드 스파)', short:'두피 스파', desc:'한방 두피 관리와 목·어깨 마사지.'},
+      en:{name:'Herbal Scalp Spa', short:'Scalp Spa', desc:'Herbal wash with neck and shoulder massage.'} },
+    { id:'aroma', cat:'body', price:600000, dur:60,
+      vi:{name:'Massage Aroma', short:'Aroma', desc:'Tinh dầu ấm, gỡ mệt sau ngày dài.'},
+      ko:{name:'아로마 마사지', short:'아로마', desc:'따뜻한 오일로 하루의 피로를 풀어드려요.'},
+      en:{name:'Aroma Massage', short:'Aroma', desc:'Warm aromatic oil, full-body unwind.'} }
+  ];
+
+  var HOURS = '09:30 – 21:00';
+  var ADDRESS = 'Nguyễn Văn Linh, Phú Mỹ Hưng, Quận 7, TP.HCM';
+  var PHONE = '+84 28 7300 1919';
+  var MAPS = 'https://www.google.com/maps/search/?api=1&query=Ph%C3%BA+M%E1%BB%B9+H%C6%B0ng+Qu%E1%BA%ADn+7+TP.HCM';
+  var SLOTS = ['09:30','11:00','13:00','15:00','17:00','18:30','19:30'];
+  var WD = {
+    vi:['CN','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'],
+    ko:['일','월','화','수','목','금','토'],
+    en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+  };
+  var LANGNAME = {vi:'Tiếng Việt', ko:'한국어', en:'English'};
+
+  var state = {
+    lang:'vi',
+    view:'chat',
+    stage:'idle',          // idle | service | date | time | contact
+    draft:{ service:null, dayIdx:null, time:null, name:null, phone:null },
+    promo:0.15,
+    seq:0,
+    bookings:[]
+  };
+
+  /* ================= helpers ================= */
+  function $(s, r){ return (r||document).querySelector(s); }
+  function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function norm(s){
+    return String(s).toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g,'')
+      .replace(/đ/g,'d')
+      .normalize('NFC');
+  }
+  function isoOf(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function addDays(n){ var d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+n); return d; }
+  function dayList(){ var out=[]; for(var i=0;i<6;i++) out.push(addDays(i)); return out; }
+  function todayISO(){ return isoOf(addDays(0)); }
+  function vnd(n, lang){
+    if(lang === 'vi') return n.toLocaleString('vi-VN') + 'đ';
+    return n.toLocaleString('en-US') + ' VND';
+  }
+  function vndShort(n, lang){ return vnd(n, lang || 'vi'); }
+  function svcById(id){ for(var i=0;i<state.menu.length;i++){ if(state.menu[i].id===id) return state.menu[i]; } return null; }
+  function dateLabel(d, i, lang){
+    var dd = pad(d.getDate()), mm = pad(d.getMonth()+1), wd = d.getDay();
+    if(lang === 'vi'){
+      if(i===0) return 'Hôm nay · '+dd+'/'+mm;
+      if(i===1) return 'Mai · '+dd+'/'+mm;
+      return WD.vi[wd]+' '+dd+'/'+mm;
+    }
+    if(lang === 'ko'){
+      if(i===0) return '오늘 · '+(d.getMonth()+1)+'/'+d.getDate();
+      if(i===1) return '내일 · '+(d.getMonth()+1)+'/'+d.getDate();
+      return (d.getMonth()+1)+'/'+d.getDate()+' ('+WD.ko[wd]+')';
+    }
+    if(i===0) return 'Today · '+mm+'/'+d.getDate();
+    if(i===1) return 'Tomorrow · '+mm+'/'+d.getDate();
+    return WD.en[wd]+' '+mm+'/'+d.getDate();
+  }
+  function fullDate(iso, lang){
+    var p = iso.split('-'), d = new Date(+p[0], +p[1]-1, +p[2]);
+    var dd = pad(d.getDate()), mm = pad(d.getMonth()+1), wd = d.getDay();
+    if(lang === 'vi') return WD.vi[wd]+', '+dd+'/'+mm;
+    if(lang === 'ko') return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD.ko[wd]+')';
+    return WD.en[wd]+', '+d.getDate()+' '+
+      ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+  }
+  function fmtPhone(p){
+    var s = String(p || '');
+    var d = s.replace(/\D/g, '');
+    if(/^\+84/.test(s) && d.length >= 11 && d.length <= 12) return '+84 ' + d.slice(2,4) + ' ' + d.slice(4,7) + ' ' + d.slice(7);
+    if(/^0/.test(s) && d.length === 10) return d.slice(0,4) + ' ' + d.slice(4,7) + ' ' + d.slice(7);
+    if(/^0/.test(s) && d.length === 11) return d.slice(0,4) + ' ' + d.slice(4,8) + ' ' + d.slice(8);
+    return s;
+  }
+  function durText(m, lang){
+    if(lang === 'ko') return m.dur + '분';
+    if(lang === 'en') return m.dur + ' min';
+    return m.dur + ' phút';
+  }
+  function toast(msg){
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  /* ================= phrases ================= */
+  var T = {
+    greet: {
+      vi: 'Xin chào, mình là <b>Mai</b> — lễ tân AI của <b>YUNA LASH &amp; SPA</b> 🌿<span class="softline">09:30 – 21:00 mỗi ngày · Phú Mỹ Hưng, Quận 7</span>Mình tư vấn giá, dáng mi và giữ chỗ cho bạn trong 1 phút. Bạn muốn bắt đầu từ đâu?',
+      ko: '안녕하세요, <b>유나 래쉬 &amp; 스파</b>의 AI 리셉션 <b>마이</b>입니다 🌿<span class="softline">매일 09:30 – 21:00 · 푸미흥 7군</span>가격, 눈매 상담, 예약을 1분 안에 도와드려요. 무엇이 궁금하세요?',
+      en: 'Hello, I\u2019m <b>Mai</b> — the AI receptionist at <b>YUNA LASH &amp; SPA</b> 🌿<span class="softline">Open 09:30 – 21:00 daily · Phú Mỹ Hưng, District 7</span>Ask me about prices, lash mapping, or holding a chair — in one minute. Where shall we start?'
+    },
+    hours: {
+      vi: 'Tiệm mở cửa <b>09:30 – 21:00</b> mỗi ngày, kể cả thứ Bảy và Chủ nhật. Khung đẹp nhất để nối mi là <b>10:00 – 12:00</b> hoặc sau <b>18:00</b> vì tiệm vắng hơn.<br>Bạn muốn mình giữ chỗ nào không?',
+      ko: '매일 <b>09:30 – 21:00</b> 영업해요. 주말도 쉬지 않아요. 래쉬는 <b>오전 10–12시</b>나 <b>저녁 6시 이후</b>가 가장 한산합니다.<br>자리를 잡아드릴까요?',
+      en: 'We\u2019re open <b>09:30 – 21:00</b> every day, weekends included. The calmest slots for lashes are <b>10:00 – 12:00</b> and after <b>18:00</b>.<br>Shall I hold one for you?'
+    },
+    address: {
+      vi: 'Tiệm ở <b>Phú Mỹ Hưng, Quận 7, TP.HCM</b> — trên đường Nguyễn Văn Linh, cách Crescent Mall khoảng 5 phút đi xe.<br>Khách gửi xe máy và ô tô <b>miễn phí</b> ở tầng hầm toà nhà.',
+      ko: '푸미흥(7군) 응우옌반린 거리에 있어요. 크레센트몰에서 차로 약 5분.<br>오토바이와 자동차 모두 건물 지하에 <b>무료 주차</b>됩니다.',
+      en: 'We\u2019re in <b>Phú Mỹ Hưng, District 7, Ho Chi Minh City</b> — on Nguyễn Văn Linh, about 5 minutes by car from Crescent Mall.<br>Free parking for motorbikes and cars in the building\u2019s basement.'
+    },
+    parking: {
+      vi: 'Gửi xe <b>miễn phí</b> cho cả xe máy và ô tô ở tầng hầm toà nhà, có bảo vệ trông 24/7. Bạn chỉ cần nói tên tiệm ở quầy gửi xe nhé.',
+      ko: '건물 지하에 오토바이·자동차 모두 <b>무료 주차</b>이고 24시간 경비가 있어요. 주차 데스크에서 가게 이름만 말씀하시면 됩니다.',
+      en: 'Parking is <b>free</b> for motorbikes and cars in the basement, with 24/7 security. Just mention the salon name at the parking desk.'
+    },
+    promo: {
+      vi: 'Khách lần đầu được giảm <b>15%</b> cho mọi dịch vụ — mình tự trừ vào thẻ xác nhận, không cần mã.<br>Ví dụ: Nối mi Volume 480.000đ còn <b>408.000đ</b>. Bạn muốn thử dịch vụ nào?',
+      ko: '첫 방문 고객은 모든 시술 <b>15% 할인</b>이에요. 예약 확인서에 자동으로 적용되고, 코드는 필요 없어요.<br>예: 볼륨 래쉬 480,000 VND → <b>408,000 VND</b>. 어떤 시술을 원하세요?',
+      en: 'First-time guests get <b>15% off</b> every service — applied automatically on your confirmation, no code needed.<br>Example: Volume lashes 480,000 VND → <b>408,000 VND</b>. Which service would you like?'
+    },
+    bookingIntro: {
+      vi: 'Tuyệt ạ! Chỉ 3 bước là xong.<br><span class="step">Bước 1/3</span> Bạn muốn làm dịch vụ nào?',
+      ko: '좋아요! 3단계면 끝나요.<br><span class="step">1 / 3</span> 어떤 시술을 원하세요?',
+      en: 'Lovely — it takes three quick steps.<br><span class="step">Step 1 / 3</span> Which service would you like?'
+    },
+    svcPicked: {
+      vi: function(m){ return 'Đã chọn <b>'+m.vi.name+'</b> · '+durText(m,'vi')+' · <b>'+vnd(m.price,'vi')+'</b>.<br><span class="step">Bước 2/3</span> Bạn muốn đến ngày nào?'; },
+      ko: function(m){ return '<b>'+m.ko.name+'</b> 선택했어요 · '+durText(m,'ko')+' · <b>'+vnd(m.price,'ko')+'</b>.<br><span class="step">2 / 3</span> 어느 날짜가 좋으세요?'; },
+      en: function(m){ return '<b>'+m.en.name+'</b> · '+durText(m,'en')+' · <b>'+vnd(m.price,'en')+'</b>.<br><span class="step">Step 2 / 3</span> Which day suits you?'; }
+    },
+    timePrompt: {
+      vi: function(d){ return '<b>'+d+'</b> còn những khung này ạ. Bạn chọn giờ nào?'; },
+      ko: function(d){ return '<b>'+d+'</b> 남은 시간입니다. 원하시는 시간을 골라 주세요.'; },
+      en: function(d){ return 'Available on <b>'+d+'</b>. Which time works for you?'; }
+    },
+    contact: {
+      vi: '<span class="step">Bước 3/3</span> Cho mình <b>tên</b> và <b>số điện thoại (Zalo)</b> để giữ chỗ nhé.<span class="hint">Ví dụ: Lan, 0901 234 567</span>',
+      ko: '<span class="step">3 / 3</span> 예약자 <b>이름</b>과 <b>전화번호(Zalo)</b>를 알려주세요.<span class="hint">예: 민지, 0901 234 567</span>',
+      en: '<span class="step">Step 3 / 3</span> May I have your <b>name</b> and <b>phone (Zalo)</b> to hold the chair?<span class="hint">e.g. Lan, 0901 234 567</span>'
+    },
+    askName: {
+      vi: 'Mình ghi tên bạn là gì ạ?',
+      ko: '성함을 알려주시겠어요?',
+      en: 'What name should I put on the booking?'
+    },
+    askPhone: {
+      vi: 'Số điện thoại (Zalo) của bạn là gì ạ? Mình cần để xác nhận trước giờ hẹn.',
+      ko: '전화번호(Zalo)를 알려주세요. 예약 확인에 필요해요.',
+      en: 'And your phone number (Zalo)? I need it to confirm before your visit.'
+    },
+    retryContact: {
+      vi: 'Mình chưa đọc được số điện thoại ạ. Bạn gửi lại giúp mình <b>tên</b> và <b>số</b> nhé.<span class="hint">Ví dụ: Lan, 0901 234 567</span>',
+      ko: '전화번호를 못 알아봤어요. <b>이름</b>과 <b>번호</b>를 다시 보내 주세요.<span class="hint">예: 민지, 0901 234 567</span>',
+      en: 'I couldn\u2019t read that number. Please send your <b>name</b> and <b>phone</b> again.<span class="hint">e.g. Lan, 0901 234 567</span>'
+    },
+    confirmIntro: {
+      vi: 'Đã giữ chỗ cho bạn 🌿',
+      ko: '자리를 잡아두었어요 🌿',
+      en: 'Your chair is held 🌿'
+    },
+    confirmOutro: {
+      vi: 'Lịch hẹn vừa được gửi tới bảng điều khiển của chủ tiệm. Hẹn gặp bạn ở YUNA nhé!',
+      ko: '예약이 사장님 대시보드로 전송되었어요. 유나에서 만나요!',
+      en: 'The booking just reached the owner\u2019s dashboard. See you at YUNA!'
+    },
+    cancel: {
+      vi: 'Không sao ạ, mình đã xoá phần đặt lịch đang làm. Bạn muốn bắt đầu lại hay hỏi gì khác?',
+      ko: '괜찮아요, 진행 중이던 예약을 지웠어요. 다시 시작할까요, 다른 게 궁금하세요?',
+      en: 'No problem — I cleared the booking in progress. Start again, or is there something else?'
+    },
+    fallback: {
+      vi: 'Mình chưa chắc hiểu đúng ý bạn ạ. Bạn có thể hỏi về <b>bảng giá</b>, <b>giờ mở cửa</b>, <b>địa chỉ</b>, hoặc để mình <b>tư vấn dáng mi</b>.',
+      ko: '제가 정확히 이해하지 못했어요. <b>가격</b>, <b>영업시간</b>, <b>주소</b>를 물어보시거나 <b>눈매 상담</b>을 받아보세요.',
+      en: 'I\u2019m not sure I followed. You can ask about <b>prices</b>, <b>hours</b>, <b>address</b>, or let me <b>advise on lash styles</b>.'
+    },
+    eye: {
+      vi: 'Dáng mi nên chọn theo mắt nhé:<br>• <b>Mắt một mí / sụp mí</b> → Volume hoặc Wispy, uốn J/D giúp mắt mở hơn.<br>• <b>Mắt tròn</b> → Classic hoặc Wispy đuôi dài nhẹ, mềm mắt.<br>• <b>Mắt xếch, nhỏ</b> → Wispy cat-eye kéo đuôi.<br>Mắt bạn gần dáng nào?',
+      ko: '눈매에 맞춰 추천드릴게요:<br>• <b>무쌍/속쌍</b> → 볼륨이나 위스피, J/D 컬로 눈이 커 보여요.<br>• <b>동그란 눈</b> → 클래식이나 살짝 긴 위스피가 부드러워요.<br>• <b>가로로 긴 눈</b> → 캣아이 위스피로 꼬리를 살려요.<br>어느 쪽에 가까우세요?',
+      en: 'Let\u2019s map it to your eye shape:<br>• <b>Monolid / hooded</b> → Volume or Wispy with a J/D curl opens the eye.<br>• <b>Round eyes</b> → Classic or a softly tapered Wispy.<br>• <b>Almond / small</b> → Wispy cat-eye extends the outer corner.<br>Which is closest to yours?'
+    },
+    skin: {
+      vi: 'Da nhạy cảm vẫn làm <b>Aqua Peel</b> được ạ — bên mình dùng đầu peel nhẹ, huyết thanh không cồn và giảm lực hút.<br>Nếu đang có mụn viêm, mình đổi sang liệu trình phục hồi da nhé. Bạn muốn giữ chỗ Aqua Peel không?',
+      ko: '민감성 피부도 <b>아쿠아필</b> 가능해요. 약한 필링 팁과 알코올 없는 앰플을 쓰고 흡입 강도를 낮춥니다.<br>염증성 트러블이 있으면 진정·회복 관리를 추천해요. 아쿠아필로 잡아드릴까요?',
+      en: 'Sensitive skin can still do <b>Aqua Peel</b> — we use a gentle tip, alcohol-free serum and lower suction.<br>If there\u2019s active inflammation, I\u2019ll switch you to a calming protocol. Shall I hold an Aqua Peel?'
+    },
+    human: {
+      vi: 'Mình là AI, nhưng lúc nào cũng có người thật trực máy: <b>'+PHONE+'</b> (09:30 – 21:00).<br>Bạn muốn mình để lại tên và số để chủ tiệm gọi lại không?',
+      ko: '저는 AI지만, 항상 직원이 전화를 받아요: <b>'+PHONE+'</b> (09:30 – 21:00).<br>원하시면 이름과 번호를 남겨 사장님이 다시 연락드리게 할게요.',
+      en: 'I\u2019m an AI, but a real person is always on the line: <b>'+PHONE+'</b> (09:30 – 21:00).<br>Shall I leave your name and number for a call back?'
+    },
+    thanks: {
+      vi: 'Cảm ơn bạn nhiều 🌿 Hẹn gặp bạn ở YUNA LASH &amp; SPA nhé!',
+      ko: '감사합니다 🌿 유나 래쉬 &amp; 스파에서 봬요!',
+      en: 'Thank you 🌿 See you at YUNA LASH &amp; SPA!'
+    },
+    greetBack: {
+      vi: 'Chào bạn 🌿 Mình có thể giúp gì cho bạn hôm nay — bảng giá, dáng mi hay đặt lịch?',
+      ko: '안녕하세요 🌿 오늘은 무엇을 도와드릴까요? 가격, 눈매 상담, 예약 모두 가능해요.',
+      en: 'Hello 🌿 How can I help today — pricing, lash mapping, or a booking?'
+    },
+    langSwitch: {
+      vi: 'Mình chuyển sang <b>tiếng Việt</b> nhé 🌿',
+      ko: '이제 <b>한국어</b>로 도와드릴게요 🌿',
+      en: 'I\u2019ll continue in <b>English</b> 🌿'
+    },
+    reaskService: {
+      vi: 'Bạn chọn giúp mình một dịch vụ bên dưới nhé:',
+      ko: '아래에서 시술을 하나 골라 주세요:',
+      en: 'Please pick one of the services below:'
+    },
+    reaskDate: {
+      vi: 'Bạn muốn đến ngày nào ạ? Mình còn chỗ những ngày sau:',
+      ko: '어느 날짜로 잡아드릴까요? 아래 날짜에 자리가 있어요:',
+      en: 'Which day would you like? These days still have space:'
+    },
+    reaskTime: {
+      vi: 'Bạn chọn giúp mình một khung giờ còn trống nhé:',
+      ko: '아래 남은 시간 중에서 골라 주세요:',
+      en: 'Please choose one of the open times:'
+    },
+    lashIntro: {
+      vi: 'Bên mình có 3 kiểu nối mi chính:<br>• <b>Classic</b> 350.000đ — nhẹ, tự nhiên<br>• <b>Volume</b> 480.000đ — dày mềm<br>• <b>Wispy</b> 550.000đ — thiết kế theo mắt<br>Bạn thích kiểu nào?',
+      ko: '래쉬는 세 가지가 있어요:<br>• <b>클래식</b> 350,000 VND — 가볍고 자연스러움<br>• <b>볼륨</b> 480,000 VND — 풍성하고 부드러움<br>• <b>위스피</b> 550,000 VND — 눈매 맞춤 디자인<br>어떤 스타일이 좋으세요?',
+      en: 'We offer three lash styles:<br>• <b>Classic</b> 350,000 VND — light and natural<br>• <b>Volume</b> 480,000 VND — soft and full<br>• <b>Wispy</b> 550,000 VND — mapped to your eyes<br>Which one appeals to you?'
+    }
+  };
+
+  function say(key, lang){ return T[key][lang || state.lang]; }
+
+  /* ================= chat rendering ================= */
+  var chatScroll, chatInput;
+
+  function scrollDown(){
+    if(!chatScroll) return;
+    chatScroll.scrollTop = chatScroll.scrollHeight;
+  }
+  function addMsg(role, html){
+    var wrap = document.createElement('div');
+    wrap.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+    if(role === 'user'){
+      wrap.innerHTML = '<div class="bubble">' + html + '</div>';
+    } else {
+      wrap.innerHTML = '<div class="mini-avatar">M</div><div class="bubble">' + html + '</div>';
+    }
+    chatScroll.appendChild(wrap);
+    scrollDown();
+    return wrap;
+  }
+
+  var typingEl = null;
+  function showTyping(){
+    if(typingEl) return;
+    typingEl = document.createElement('div');
+    typingEl.className = 'msg bot';
+    typingEl.innerHTML = '<div class="mini-avatar">M</div><div class="bubble typing"><i></i><i></i><i></i></div>';
+    chatScroll.appendChild(typingEl);
+    scrollDown();
+  }
+  function hideTyping(){
+    if(typingEl){ typingEl.remove(); typingEl = null; }
+  }
+
+  var chain = Promise.resolve();
+  function botSay(html, delay){
+    chain = chain.then(function(){
+      return new Promise(function(res){
+        showTyping();
+        setTimeout(function(){
+          hideTyping();
+          addMsg('bot', html);
+          res();
+        }, delay || 600);
+      });
+    });
+    return chain;
+  }
+
+  /* ================= chips ================= */
+  function serviceChips(lang){
+    var rows = state.menu.filter(function(m){ return m.active; }).map(function(m){
+      return '<button class="chip svc" data-act="svc" data-id="'+m.id+'"><span>'+m[lang].name+'</span><b>'+vnd(m.price, lang)+'</b></button>';
+    }).join('');
+    return '<div class="chips col">' + rows + '</div>';
+  }
+  function dayChips(lang){
+    var out = dayList().map(function(d, i){
+      return '<button class="chip" data-act="day" data-i="'+i+'">'+dateLabel(d, i, lang)+'</button>';
+    }).join('');
+    return '<div class="chips">' + out + '</div>';
+  }
+  function slotFree(dateISO, time){
+    var taken = state.bookings.some(function(b){ return b.dateISO === dateISO && b.time === time; });
+    return !taken;
+  }
+  function timeChips(lang){
+    var d = dayList()[state.draft.dayIdx];
+    var iso = isoOf(d);
+    var out = SLOTS.map(function(t, i){
+      var free = slotFree(iso, t);
+      if(!free) return '<button class="chip off" disabled>'+t+'</button>';
+      return '<button class="chip" data-act="time" data-t="'+t+'">'+t+'</button>';
+    }).join('');
+    return '<div class="chips">' + out + '</div>';
+  }
+  function bookChip(lang, label){
+    return '<button class="chip gold" data-act="book">' + (label || ({vi:'Đặt lịch ngay', ko:'지금 예약하기', en:'Book now'}[lang])) + '</button>';
+  }
+
+  /* ================= price card ================= */
+  function priceCard(lang){
+    var cats = {
+      lash:{vi:'Nối mi · Lash', ko:'래쉬', en:'Lashes'},
+      skin:{vi:'Chăm sóc da · Skin', ko:'피부관리', en:'Skin'},
+      hair:{vi:'Gội đầu · Hair', ko:'두피·헤어', en:'Hair'},
+      body:{vi:'Massage · Body', ko:'마사지', en:'Body'}
+    };
+    var rows = '', cur = null;
+    state.menu.forEach(function(m){
+      if(!m.active) return;
+      if(m.cat !== cur){ cur = m.cat; rows += '<div class="mcat">'+cats[m.cat][lang]+'</div>'; }
+      rows += '<div class="menu-row"><div class="nm"><span class="menu-name">'+m[lang].name+'</span>'+
+              '<span class="menu-meta">'+durText(m, lang)+'</span></div>'+
+              '<div class="menu-price">'+vnd(m.price, lang)+'</div></div>';
+    });
+    var title = {vi:'Bảng giá · Lash &amp; Skin', ko:'가격표 · 래쉬 &amp; 스킨', en:'Price list · Lash &amp; Skin'}[lang];
+    var foot = {vi:'Giá đã gồm VAT · Khách lần đầu giảm 15%', ko:'VAT 포함 · 첫 방문 15% 할인', en:'VAT included · 15% off your first visit'}[lang];
+    return '<div class="cap">'+title+'</div>' + rows +
+      '<div style="margin-top:8px;font-size:9.5px;color:#8B7767">'+foot+'</div>' +
+      '<div class="chips">' + bookChip(lang) + '</div>';
+  }
+
+  /* ================= intent ================= */
+  var KW = {
+    price:['gia','bang gia','bao nhieu','price','pricing','cost','how much','menu','service list','가격','얼마','금액','요금','가격표','비용'],
+    hours:['gio mo cua','mo cua','dong cua','gio lam','may gio','open','opening','hours','closing','close at','영업시간','몇 시','오픈','영업','문 여'],
+    address:['dia chi','o dau','duong nao','address','where are you','location','directions','주소','어디','위치'],
+    parking:['giu xe','do xe','bai xe','parking','주차'],
+    promo:['khuyen mai','uu dai','giam gia','promo','discount','offer','voucher','할인','이벤트','프로모션'],
+    booking:['dat lich','dat hen','giu cho','book','booking','appointment','reserve','schedule','예약','자리','잡아'],
+    eye:['dang mat','mat mot mi','mat tron','mat xech','eye shape','monolid','hooded','almond','눈매','쌍꺼풀','눈 모양','무쌍'],
+    skin:['da nhay cam','sensitive','da dau','acne','skin care','skincare','피부','민감','여드름'],
+    human:['nhan vien','nguoi that','hotline','so cua tiem','goi dien','staff','human','사람','직원','전화'],
+    thanks:['cam on','thank','thanks','감사','고마'],
+    greet:['xin chao','chao ban','hello','hi','hey','안녕','반가'],
+    cancel:['huy','취소','cancel','thoi khong dat','reset','đừng đặt']
+  };
+  function has(n, arr){
+    for(var i=0;i<arr.length;i++){
+      if(n.indexOf(arr[i]) !== -1) return true;
+    }
+    return false;
+  }
+  function word(n, w){
+    return new RegExp('(^|[^a-z0-9])'+w+'([^a-z0-9]|$)').test(n);
+  }
+  function detectLang(t){
+    if(/[\uAC00-\uD7AF\u3131-\u318E]/.test(t)) return 'ko';
+    if(/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i.test(t)) return 'vi';
+    var n = norm(t);
+    if(/(^|[^a-z0-9])(dat lich|dat hen|bang gia|bao nhieu|gia|gio mo cua|dia chi|giu xe|noi mi|cham soc da|goi dau|khuyen mai|uu dai|cam on|xin chao|chao|tieng viet)([^a-z0-9]|$)/.test(n)) return 'vi';
+    if(/(^|[^a-z0-9])(price|pricing|cost|book|booking|appointment|reserve|address|location|parking|discount|promo|offer|facial|lash|lashes|hours|open|hello|hi|hey|thanks|thank you|please|sensitive|skin|where|how much)([^a-z0-9]|$)/.test(n)) return 'en';
+    return state.lang;
+  }
+  function matchService(n){
+    if(has(n,['classic','co dien','클래식'])) return 'classic';
+    if(has(n,['volume','볼륨'])) return 'volume';
+    if(has(n,['wispy','위스피','thiet ke'])) return 'wispy';
+    if(has(n,['aqua','cham soc da','facial','peel','아쿠아','피부관리'])) return 'aqua';
+    if(has(n,['goi dau','scalp','head spa','두피','머리'])) return 'scalp';
+    if(has(n,['massage','aroma','마사지'])) return 'aroma';
+    if(has(n,['noi mi','lash','mi','래쉬']) && (word(n,'mi') || has(n,['noi mi','lash','래쉬']))) return 'LASH';
+    return null;
+  }
+
+  /* ================= routing ================= */
+  function handleSend(raw){
+    var text = String(raw || '').trim();
+    if(!text) return;
+    var lang = (state.stage === 'contact') ? state.lang : detectLang(text);
+    addMsg('user', esc(text));
+    if(lang !== state.lang){
+      state.lang = lang;
+      syncLangUI();
+      botSay(say('langSwitch', lang), 420);
+    }
+    route(text);
+  }
+
+  function route(text){
+    var lang = state.lang;
+    var n = norm(text);
+
+    if(state.stage === 'contact'){ tryContact(text, lang); return; }
+    if(has(n, KW.cancel) && state.stage !== 'idle'){ resetDraft(); botSay(say('cancel', lang)); return; }
+
+    if(has(n, KW.booking) && state.stage !== 'idle'){
+      var restartSvc = matchService(n);
+      resetDraft();
+      if(restartSvc && restartSvc !== 'LASH'){
+        state.stage = 'date';
+        state.draft = { service:restartSvc };
+        botSay(say('svcPicked', lang)(svcById(restartSvc)) + dayChips(lang));
+      } else {
+        startBooking();
+      }
+      return;
+    }
+
+    if(state.stage === 'service'){
+      var sid = matchService(n);
+      if(sid && sid !== 'LASH'){ chooseService(sid); return; }
+      if(has(n, KW.booking)){ askService(); return; }
+    }
+    if(state.stage === 'date'){
+      var di = parseDay(n);
+      if(di !== null){ chooseDay(di); return; }
+      botSay(say('reaskDate', lang) + dayChips(lang)); return;
+    }
+    if(state.stage === 'time'){
+      var tm = parseTime(n);
+      if(tm){ chooseTime(tm); return; }
+      botSay(say('reaskTime', lang) + timeChips(lang)); return;
+    }
+
+    if(has(n, KW.booking)){
+      var pick = matchService(n);
+      if(pick && pick !== 'LASH'){ state.stage = 'date'; state.draft = {service:pick}; botSay(say('svcPicked', lang)(svcById(pick)) + dayChips(lang)); return; }
+      startBooking(); return;
+    }
+    if(has(n, KW.price)){ botSay(priceCard(lang)); return; }
+    if(has(n, KW.hours)){ botSay(say('hours', lang) + '<div class="chips">'+bookChip(lang)+'<button class="chip" data-act="chip" data-text="'+addrChipText(lang)+'">'+addrChipLabel(lang)+'</button></div>'); return; }
+    if(has(n, KW.address)){
+      botSay(say('address', lang) + '<div class="chips"><a class="chip" href="'+MAPS+'" target="_blank" rel="noopener">'+mapLabel(lang)+'</a>'+bookChip(lang)+'</div>'); return;
+    }
+    if(has(n, KW.parking)){ botSay(say('parking', lang) + '<div class="chips"><button class="chip" data-act="chip" data-text="'+addrChipText(lang)+'">'+addrChipLabel(lang)+'</button></div>'); return; }
+    if(has(n, KW.promo)){ botSay(say('promo', lang) + '<div class="chips">'+bookChip(lang)+'</div>'); return; }
+    if(has(n, KW.eye)){ eyeReply(); return; }
+    if(has(n, KW.skin)){ skinReply(); return; }
+
+    var svc = matchService(n);
+    if(svc === 'LASH'){ lashReply(); return; }
+    if(svc){ serviceReply(svc); return; }
+
+    if(has(n, KW.human)){ botSay(say('human', lang)); return; }
+    if(has(n, KW.thanks)){ botSay(say('thanks', lang)); return; }
+    if(word(n,'hi') || word(n,'hello') || word(n,'hey') || has(n,['xin chao','chao ban','안녕','반가'])){ botSay(say('greetBack', lang), 480); return; }
+
+    botSay(say('fallback', lang) + '<div class="chips">'+
+      '<button class="chip" data-act="price">'+({vi:'Bảng giá',ko:'가격표',en:'Prices'}[lang])+'</button>'+
+      '<button class="chip" data-act="hours">'+({vi:'Giờ mở cửa',ko:'영업시간',en:'Hours'}[lang])+'</button>'+
+      '<button class="chip" data-act="eye">'+({vi:'Tư vấn dáng mi',ko:'눈매 상담',en:'Lash advice'}[lang])+'</button>'+
+      bookChip(lang)+'</div>');
+  }
+
+  function addrChipLabel(lang){ return {vi:'Địa chỉ &amp; giữ xe', ko:'주소·주차', en:'Address & parking'}[lang]; }
+  function addrChipText(lang){ return {vi:'Địa chỉ và giữ xe ở đâu?', ko:'주소와 주차 알려주세요', en:'Where are you and is there parking?'}[lang]; }
+  function mapLabel(lang){ return {vi:'Mở Google Maps', ko:'구글 지도 열기', en:'Open Google Maps'}[lang]; }
+
+  function parseDay(n){
+    if(has(n,['hom nay','today','오늘'])) return 0;
+    if(has(n,['ngay mai','mai','tomorrow','내일'])) return 1;
+    var m = n.match(/(\d{1,2})[\/.](\d{1,2})/);
+    if(m){
+      var d = dayList();
+      for(var i=0;i<d.length;i++){
+        if(d[i].getDate() === +m[1] && (d[i].getMonth()+1) === +m[2]) return i;
+      }
+    }
+    if(/^\s*[0-5]\s*$/.test(n)) return +n;
+    return null;
+  }
+  function parseTime(n){
+    var m = n.match(/(\d{1,2})\s*[:hg]\s*(\d{2})?/);
+    if(m){
+      var hh = +m[1], mm = m[2] ? +m[2] : 0;
+      var t = pad(hh) + ':' + pad(mm);
+      if(SLOTS.indexOf(t) !== -1) return t;
+      return null;
+    }
+    return null;
+  }
+
+  function askService(){
+    state.stage = 'service';
+    botSay(say('bookingIntro', state.lang) + serviceChips(state.lang));
+  }
+  function startBooking(){ state.draft = {}; askService(); }
+
+  function chooseService(id){
+    var lang = state.lang, m = svcById(id);
+    if(!m || !m.active){ botSay(say('reaskService', lang) + serviceChips(lang)); return; }
+    state.stage = 'date';
+    state.draft = { service:id };
+    botSay(say('svcPicked', lang)(m) + dayChips(lang));
+  }
+  function chooseDay(i){
+    var lang = state.lang;
+    state.stage = 'time';
+    state.draft.dayIdx = i;
+    var d = dayList()[i];
+    botSay(say('timePrompt', lang)(dateLabel(d, i, lang)) + timeChips(lang));
+  }
+  function chooseTime(t){
+    var lang = state.lang;
+    var d = dayList()[state.draft.dayIdx];
+    if(!slotFree(isoOf(d), t)){ botSay(say('reaskTime', lang) + timeChips(lang)); return; }
+    state.stage = 'contact';
+    state.draft.time = t;
+    botSay(say('contact', lang));
+  }
+
+  function resetDraft(){
+    state.stage = 'idle';
+    state.draft = {};
+  }
+
+  function tryContact(text, lang){
+    var m = text.match(/(\+?\d[\d\s.\-]{7,15}\d)/);
+    var phone = m ? m[1].replace(/[^\d+]/g,'') : null;
+    var name = text;
+    if(m) name = text.replace(m[1], ' ');
+    name = name.replace(/[,;:•\-–]/g,' ')
+      .replace(/\b(ten|tên|name|이름|sdt|sđt|phone|so dien thoai|số điện thoại|tell)\b/gi, ' ')
+      .replace(/\s+/g,' ').trim();
+    var nameOk = name.length >= 1 && /[a-zA-ZÀ-ỹ가-힣]/.test(name) && !/\d/.test(name);
+
+    if(phone && phone.replace(/\D/g,'').length < 9) phone = null;
+
+    if(phone && nameOk){ finalize(name, phone); return; }
+    if(phone && state.draft.name){ finalize(state.draft.name, phone); return; }
+    if(phone){ state.draft.phone = phone; botSay(say('askName', lang)); return; }
+    if(nameOk && state.draft.phone){ finalize(name, state.draft.phone); return; }
+    if(nameOk && name.split(' ').length <= 4){ state.draft.name = name; botSay(say('askPhone', lang)); return; }
+    botSay(say('retryContact', lang));
+  }
+
+  function finalize(name, phone){
+    var lang = state.lang;
+    var m = svcById(state.draft.service);
+    var d = dayList()[state.draft.dayIdx];
+    var dateISO = isoOf(d);
+    var price = m.price;
+    var disc = Math.round(price * state.promo);
+    var total = price - disc;
+    var id = 'YLS-' + (1043 + (++state.seq));
+
+    var b = {
+      id:id, name:name, phone:fmtPhone(phone), serviceId:m.id,
+      dateISO:dateISO, time:state.draft.time,
+      status:'new', source:'Chat', total:total, promo:disc
+    };
+    state.bookings.push(b);
+    resetDraft();
+    botSay(confirmHTML(b, lang), 750);
+    updateBadge();
+    renderStats();
+    renderBookings();
+  }
+
+  function confirmHTML(b, lang){
+    var m = svcById(b.serviceId);
+    var labels = {
+      vi:{t:'Xác nhận lịch hẹn', svc:'Dịch vụ', date:'Ngày', time:'Giờ · Thời lượng', guest:'Khách', sub:'Tạm tính', disc:'Ưu đãi khách lần đầu −15%', total:'Tổng thanh toán', sent:'Đã gửi tới bảng điều khiển chủ tiệm', place:'Nguyễn Văn Linh, Phú Mỹ Hưng, Q.7 · gửi xe miễn phí'},
+      ko:{t:'예약 확인', svc:'시술', date:'날짜', time:'시간 · 소요', guest:'예약자', sub:'정가', disc:'첫 방문 15% 할인', total:'결제 금액', sent:'사장님 대시보드로 전송 완료', place:'응우옌반린, 푸미흥 7군 · 무료 주차'},
+      en:{t:'Booking confirmation', svc:'Service', date:'Date', time:'Time · duration', guest:'Guest', sub:'Subtotal', disc:'First visit −15%', total:'Total', sent:'Sent to the owner dashboard', place:'Nguyễn Văn Linh, Phú Mỹ Hưng, D.7 · free parking'}
+    }[lang];
+    var discTxt = state.promo > 0 ? ('−' + vnd(b.promo, lang)) : vnd(0, lang);
+    return '<div class="confirm">' +
+      '<div class="confirm-head"><span class="t">'+labels.t+'</span><span class="confirm-code">'+b.id+'</span></div>' +
+      '<div class="confirm-body">' +
+        '<div class="crow"><span>'+labels.svc+'</span><b>'+m[lang].name+'</b></div>' +
+        '<div class="crow"><span>'+labels.date+'</span><b>'+fullDate(b.dateISO, lang)+'</b></div>' +
+        '<div class="crow"><span>'+labels.time+'</span><b>'+b.time+' · '+durText(m, lang)+'</b></div>' +
+        '<div class="crow"><span>'+labels.guest+'</span><b>'+esc(b.name)+' · '+esc(b.phone)+'</b></div>' +
+        '<div class="crow"><span>'+labels.sub+'</span><b>'+vnd(m.price, lang)+'</b></div>' +
+        (state.promo > 0 ? '<div class="crow disc"><span>'+labels.disc+'</span><b>'+discTxt+'</b></div>' : '') +
+        '<div class="ctotal"><span>'+labels.total+'</span><span>'+vnd(b.total, lang)+'</span></div>' +
+        '<div class="confirm-note">✓ '+labels.sent+'</div>' +
+        '<div class="confirm-note">📍 '+labels.place+'</div>' +
+      '</div></div>' +
+      '<div style="font-size:11.5px;margin-bottom:2px">'+say('confirmOutro', lang)+'</div>' +
+      '<div class="chips"><button class="chip gold" data-act="owner">'+({vi:'Xem bảng điều khiển',ko:'대시보드 보기',en:'Open dashboard'}[lang])+'</button>'+
+      '<button class="chip" data-act="book">'+({vi:'Đặt lịch khác',ko:'다른 예약',en:'Book another'}[lang])+'</button></div>';
+  }
+
+  function serviceReply(id){
+    var lang = state.lang, m = svcById(id);
+    var advice = {
+      classic:{vi:'Hợp mắt tròn hoặc ai thích vẻ tự nhiên, đi làm hằng ngày.', ko:'동그란 눈이나 자연스러운 데일리 룩에 잘 맞아요.', en:'Lovely on round eyes or anyone after an everyday, natural look.'},
+      volume:{vi:'Hợp mắt một mí hoặc sụp mí — độ dày giúp mắt mở và có chiều sâu.', ko:'무쌍·속쌍 눈매에 잘 맞아요. 볼륨이 눈을 또렷하게 해줘요.', en:'Great for monolids or hooded eyes — the volume opens and deepens the eye.'},
+      wispy:{vi:'Thiết kế theo dáng mắt, hợp mắt xếch hoặc muốn vẻ sắc nét kiểu Hàn.', ko:'눈매 맞춤 디자인으로, 가로로 긴 눈이나 또렷한 K-뷰티 룩에 좋아요.', en:'Mapped to your eye shape — ideal for almond eyes or a sharp K-beauty finish.'},
+      aqua:{vi:'Phù hợp da dầu, da xỉn màu; da nhạy cảm vẫn làm được với lực hút nhẹ.', ko:'지성·칙칙한 피부에 좋고, 민감성도 약한 흡입으로 가능해요.', en:'Good for oily or dull skin; sensitive skin is fine with gentle suction.'},
+      scalp:{vi:'Thư giãn cổ vai gáy, hợp sau giờ làm hoặc trước khi đi ngủ.', ko:'목·어깨까지 풀어줘서 퇴근 후나 잠들기 전에 좋아요.', en:'Melts neck and shoulder tension — ideal after work or before bed.'},
+      aroma:{vi:'Dành cho ai mỏi lưng, vai hoặc muốn ngủ ngon hơn.', ko:'허리·어깨가 뻐근하거나 숙면을 원할 때 좋아요.', en:'For tight backs and shoulders, or a deeper night\u2019s sleep.'}
+    }[id];
+    var heading = {vi:'Dịch vụ', ko:'시술', en:'Service'}[lang];
+    return botSay('<div class="cap">'+heading+'</div><b>'+m[lang].name+'</b><br>'+
+      m[lang].desc+'<br>'+
+      '<span style="font-size:10.5px;color:#8B7767">'+durText(m, lang)+' · <b style="color:#123F35">'+vnd(m.price, lang)+'</b></span><br>'+
+      '<span style="font-size:11px">'+advice+'</span>'+
+      '<div class="chips"><button class="chip gold" data-act="svc" data-id="'+m.id+'">'+({vi:'Chọn dịch vụ này',ko:'이 시술로 예약',en:'Choose this'}[lang])+'</button>'+
+      '<button class="chip" data-act="price">'+({vi:'Xem bảng giá',ko:'가격표',en:'Price list'}[lang])+'</button></div>');
+  }
+
+  function lashReply(){
+    var lang = state.lang;
+    var chips = ['classic','volume','wispy'].map(function(id){
+      var m = svcById(id);
+      return '<button class="chip svc" data-act="svc" data-id="'+id+'"><span>'+m[lang].name+'</span><b>'+vnd(m.price, lang)+'</b></button>';
+    }).join('');
+    botSay(say('lashIntro', lang) + '<div class="chips col">'+chips+'</div><div class="chips"><button class="chip" data-act="eye">'+({vi:'Tư vấn theo dáng mắt',ko:'눈매 상담',en:'Advice by eye shape'}[lang])+'</button></div>');
+  }
+
+  function eyeReply(){
+    var lang = state.lang;
+    var chips = {vi:['Mắt một mí','Mắt tròn','Mắt xếch'], ko:['무쌍','동그란 눈','가로로 긴 눈'], en:['Monolid / hooded','Round eyes','Almond / small']}[lang];
+    var vals = ['monolid','round','almond'];
+    var html = '<div class="chips">';
+    chips.forEach(function(c, i){ html += '<button class="chip" data-act="eye" data-v="'+vals[i]+'">'+c+'</button>'; });
+    html += '</div>';
+    botSay(say('eye', lang) + html);
+  }
+
+  function skinReply(){
+    var lang = state.lang;
+    var m = svcById('aqua');
+    botSay(say('skin', lang) + '<div class="chips">'+
+      (m.active ? '<button class="chip gold" data-act="svc" data-id="aqua">'+({vi:'Giữ chỗ Aqua Peel',ko:'아쿠아필 예약',en:'Hold Aqua Peel'}[lang])+'</button>' : '') +
+      '<button class="chip" data-act="price">'+({vi:'Bảng giá',ko:'가격표',en:'Prices'}[lang])+'</button></div>');
+  }
+
+  function eyeAnswer(v){
+    var lang = state.lang;
+    var map = {
+      vi:{
+        monolid:'Với mắt một mí hoặc sụp mí, mình khuyên <b>Volume</b> (480.000đ) hoặc <b>Wispy</b> uốn J/D — độ dày nâng mí, đuôi mi mở mắt rõ hơn.',
+        round:'Mắt tròn hợp <b>Classic</b> (350.000đ) hoặc <b>Wispy</b> đuôi dài nhẹ — mềm mắt mà vẫn có điểm nhấn.',
+        almond:'Mắt xếch hoặc nhỏ hợp <b>Wispy cat-eye</b> (550.000đ) — kéo dài đuôi mắt, tạo cảm giác sâu hơn.'
+      },
+      ko:{
+        monolid:'무쌍·속쌍에는 <b>볼륨</b>(480,000 VND)이나 J/D 컬의 <b>위스피</b>를 추천해요. 볼륨이 눈꺼풀을 들어 올려 눈이 또렷해 보여요.',
+        round:'동그란 눈에는 <b>클래식</b>(350,000 VND)이나 살짝 긴 <b>위스피</b>가 부드럽고 자연스러워요.',
+        almond:'가로로 긴 눈에는 <b>위스피 캣아이</b>(550,000 VND)가 좋아요. 꼬리를 길게 빼면 눈이 깊어 보여요.'
+      },
+      en:{
+        monolid:'For monolids or hooded eyes I\u2019d choose <b>Volume</b> (480,000 VND) or <b>Wispy</b> with a J/D curl — the density lifts the lid and opens the eye.',
+        round:'Round eyes suit <b>Classic</b> (350,000 VND) or a softly tapered <b>Wispy</b> — gentle with a subtle lift.',
+        almond:'For almond or smaller eyes, <b>Wispy cat-eye</b> (550,000 VND) extends the outer corner and adds depth.'
+      }
+    }[lang][v];
+    var sid = v === 'monolid' ? 'volume' : (v === 'round' ? 'classic' : 'wispy');
+    botSay(map + '<div class="chips"><button class="chip gold" data-act="svc" data-id="'+sid+'">'+({vi:'Đặt kiểu này',ko:'이 스타일 예약',en:'Book this style'}[lang])+'</button></div>');
+  }
+
+  /* ================= dashboard ================= */
+  function renderStats(){
+    var today = todayISO();
+    var todays = state.bookings.filter(function(b){ return b.dateISO === today; });
+    var rev = todays.reduce(function(s, b){ return s + (b.total || 0); }, 0);
+    var fresh = state.bookings.filter(function(b){ return b.status === 'new'; }).length;
+    $('#stToday').textContent = String(todays.length);
+    $('#stNew').textContent = String(fresh);
+    $('#stRev').textContent = vndShort(rev, 'vi');
+    $('#heroDate').textContent = fullDate(today, 'vi');
+    var badge = $('#tabBadge');
+    badge.textContent = String(fresh);
+    badge.hidden = fresh === 0;
+  }
+
+  function renderBookings(){
+    var list = $('#bookingList');
+    var sorted = state.bookings.slice().sort(function(a, b){
+      if(a.dateISO !== b.dateISO) return a.dateISO < b.dateISO ? -1 : 1;
+      return a.time < b.time ? -1 : 1;
+    });
+    list.innerHTML = sorted.map(function(b){
+      var m = svcById(b.serviceId);
+      var p = b.dateISO.split('-');
+      var dd = p[2] + '/' + p[1];
+      var st = b.status === 'new'
+        ? '<span class="st new">Mới · chat</span>'
+        : (b.status === 'pending' ? '<span class="st wait">Chờ xác nhận</span>' : '<span class="st ok">Đã xác nhận</span>');
+      return '<div class="bk'+(b.status === 'new' ? ' new' : '')+'">'+
+        '<div class="bkw"><b>'+b.time+'</b><span>'+dd+'</span></div>'+
+        '<div class="bkc"><b>'+esc(b.name)+'</b><span>'+m.vi.name+' · '+m.dur+'′</span><span class="tel">'+esc(b.phone)+'</span></div>'+
+        '<div class="bkr"><b>'+vnd(b.total, 'vi')+'</b><br>'+st+'</div>'+
+      '</div>';
+    }).join('');
+  }
+
+  function renderMenu(){
+    var list = $('#menuList');
+    list.innerHTML = state.menu.map(function(m){
+      return '<div class="edit'+(m.active ? '' : ' off')+'" data-id="'+m.id+'">'+
+        '<div class="nm">'+m.vi.name+'<small>'+m.dur+' phút · '+m.vi.short+'</small></div>'+
+        '<input class="price-input" type="text" inputmode="numeric" value="'+m.price.toLocaleString('vi-VN')+'" aria-label="Giá '+m.vi.name+'">'+
+        '<button class="toggle'+(m.active ? ' on' : '')+'" aria-label="Bật tắt '+m.vi.name+'"></button>'+
+      '</div>';
+    }).join('');
+  }
+
+  function updateBadge(){ renderStats(); }
+
+  /* ================= boot ================= */
+  function greet(){
+    var lang = state.lang;
+    addMsg('bot', say('greet', lang) + '<div class="chips">'+
+      '<button class="chip" data-act="chip" data-text="Bảng giá nối mi?">Bảng giá nối mi?</button>'+
+      '<button class="chip" data-act="chip" data-text="오늘 오후 예약 가능한가요?">오늘 오후 예약 가능?</button>'+
+      '<button class="chip" data-act="chip" data-text="Do you have facials for sensitive skin?">Facials for sensitive skin?</button>'+
+      '<button class="chip" data-act="chip" data-text="Địa chỉ và giữ xe ở đâu?">Địa chỉ &amp; giữ xe</button>'+
+      '<button class="chip" data-act="chip" data-text="첫 방문 15% 할인 있나요?">첫 방문 15% 할인?</button>'+
+      '<button class="chip" data-act="chip" data-text="Book volume lashes">Book volume lashes</button>'+
+      '</div>');
+    botSay(popularCard(lang), 900);
+  }
+
+  function popularCard(lang){
+    var picks = ['volume','wispy','aqua'].map(function(id){ return svcById(id); }).filter(function(m){ return m && m.active; });
+    var rows = picks.map(function(m){
+      return '<div class="menu-row"><div class="nm"><span class="menu-name">'+m[lang].name+'</span>'+
+        '<span class="menu-meta">'+durText(m, lang)+'</span></div>'+
+        '<div class="menu-price">'+vnd(m.price, lang)+'</div></div>';
+    }).join('');
+    var cap = {vi:'Được chọn nhiều nhất tuần này', ko:'이번 주 가장 인기 있는 시술', en:'Most booked this week'}[lang];
+    var more = {vi:'Xem toàn bộ bảng giá', ko:'전체 가격표 보기', en:'See full price list'}[lang];
+    return '<div class="cap">'+cap+'</div>' + rows +
+      '<div class="chips"><button class="chip" data-act="price">'+more+'</button></div>';
+  }
+
+  function syncLangUI(){
+    $$('#langbar button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-lang') === state.lang);
+    });
+    var ph = {
+      vi:'Nhắn cho Mai… (VD: Bảng giá nối mi?)',
+      ko:'마이에게 메시지… (예: 오늘 예약 가능?)',
+      en:'Message Mai… (e.g. lash pricing?)'
+    }[state.lang];
+    chatInput.placeholder = ph;
+    $('#chatStatus').textContent = {
+      vi:'Đang trực · Trả lời tức thì',
+      ko:'상담 가능 · 즉시 답변',
+      en:'Online · Replies instantly'
+    }[state.lang];
+    var foot = $('#footNote span');
+    if(foot) foot.textContent = {
+      vi:'Tự nhận diện Việt · Hàn · Anh',
+      ko:'베트남어 · 한국어 · 영어 자동 인식',
+      en:'Auto-detects VI · KO · EN'
+    }[state.lang];
+    var cn = $('#chatName');
+    if(cn) cn.textContent = {
+      vi:'Mai · AI Lễ tân',
+      ko:'마이 · AI 리셉션',
+      en:'Mai · AI Receptionist'
+    }[state.lang];
+  }
+
+  function initBookings(){
+    var today = todayISO(), tomorrow = isoOf(addDays(1));
+    state.bookings = [
+      { id:'YLS-1024', name:'Nguyễn Thu Hà', phone:'0903 118 224', serviceId:'volume', dateISO:today, time:'10:00', status:'confirmed', source:'Zalo', total:480000 },
+      { id:'YLS-1031', name:'김민지 · Kim Minji', phone:'+82 10 5521 8830', serviceId:'aqua', dateISO:today, time:'15:30', status:'confirmed', source:'KakaoTalk', total:650000 },
+      { id:'YLS-1042', name:'Sarah Trần', phone:'0938 771 409', serviceId:'wispy', dateISO:tomorrow, time:'18:00', status:'pending', source:'Instagram', total:550000 }
+    ];
+  }
+
+  function switchView(v){
+    state.view = v;
+    $$('.tab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-view') === v); t.setAttribute('aria-selected', t.getAttribute('data-view') === v); });
+    $('#viewChat').classList.toggle('active', v === 'chat');
+    $('#viewOwner').classList.toggle('active', v === 'owner');
+    if(v === 'owner'){ renderStats(); renderBookings(); }
+  }
+
+  function boot(){
+    chatScroll = $('#chatScroll');
+    chatInput = $('#chatInput');
+    state.menu = SERVICES.map(function(s){ return Object.assign({}, s, {active:true}); });
+    initBookings();
+
+    $('#heroDate').textContent = fullDate(todayISO(), 'vi');
+    renderMenu();
+    renderStats();
+    renderBookings();
+    $('#sysPrompt').textContent = [
+      'Bạn là Mai, lễ tân AI của YUNA LASH & SPA (Nguyễn Văn Linh, Phú Mỹ Hưng, Quận 7, TP.HCM).',
+      'Giờ mở cửa 09:30–21:00 hằng ngày. Hotline +84 28 7300 1919. Gửi xe miễn phí.',
+      'Luôn tự nhận diện ngôn ngữ của khách (Việt / Hàn / Anh) và trả lời đúng ngôn ngữ đó.',
+      'Bảng giá: Classic 350.000đ (60′), Volume 480.000đ (75′), Wispy 550.000đ (90′), Aqua Peel 650.000đ (60′), Gội đầu dưỡng sinh 290.000đ (45′), Massage Aroma 600.000đ (60′).',
+      'Tư vấn dáng mi theo mắt: một mí/sụp mí → Volume hoặc Wispy J/D; mắt tròn → Classic/Wispy nhẹ; mắt xếch → Wispy cat-eye.',
+      'Đặt lịch 3 bước: dịch vụ → ngày & giờ → tên & số điện thoại. Sau đó xuất thẻ xác nhận kèm mã YLS-xxxx và tổng tiền đã trừ 15% khách lần đầu.',
+      'Chỉ dùng thông tin ở trên. Không hứa giảm giá khác, không bịa dịch vụ. Ngoài phạm vi thì xin lỗi và mời gọi hotline.'
+    ].join('\n');
+
+    /* send */
+    $('#sendBtn').addEventListener('click', function(){
+      var v = chatInput.value;
+      chatInput.value = '';
+      handleSend(v);
+      chatInput.focus();
+    });
+    chatInput.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); var v = chatInput.value; chatInput.value=''; handleSend(v); }
+    });
+
+    /* delegation in chat */
+    chatScroll.addEventListener('click', function(e){
+      var el = e.target.closest('[data-act]');
+      if(!el) return;
+      var act = el.getAttribute('data-act');
+      if(act === 'chip'){
+        var t = el.getAttribute('data-text');
+        handleSend(t);
+      } else if(act === 'book'){
+        if(state.stage === 'idle' || state.stage === 'contact') startBooking();
+        else askService();
+      } else if(act === 'svc'){
+        var id = el.getAttribute('data-id');
+        var m = svcById(id);
+        addMsg('user', esc(m[state.lang].name));
+        chooseService(id);
+      } else if(act === 'day'){
+        var i = +el.getAttribute('data-i');
+        addMsg('user', esc(dateLabel(dayList()[i], i, state.lang)));
+        chooseDay(i);
+      } else if(act === 'time'){
+        var tt = el.getAttribute('data-t');
+        addMsg('user', tt);
+        chooseTime(tt);
+      } else if(act === 'eye'){
+        var v = el.getAttribute('data-v');
+        if(v){ addMsg('user', esc(el.textContent)); eyeAnswer(v); }
+        else { addMsg('user', esc(el.textContent)); eyeReply(); }
+      } else if(act === 'price'){
+        addMsg('user', ({vi:'Bảng giá',ko:'가격표',en:'Prices'}[state.lang]));
+        botSay(priceCard(state.lang));
+      } else if(act === 'hours'){
+        addMsg('user', ({vi:'Giờ mở cửa',ko:'영업시간',en:'Hours'}[state.lang]));
+        route('gio mo cua');
+      } else if(act === 'owner'){
+        switchView('owner');
+      }
+    });
+
+    /* language toggle */
+    $('#langbar').addEventListener('click', function(e){
+      var b = e.target.closest('button[data-lang]');
+      if(!b) return;
+      var l = b.getAttribute('data-lang');
+      if(l === state.lang) return;
+      state.lang = l;
+      syncLangUI();
+      botSay(say('langSwitch', l), 420);
+    });
+
+    /* reset chat */
+    $('#resetChat').addEventListener('click', function(){
+      resetDraft();
+      chatScroll.innerHTML = '';
+      greetingDivider();
+      greet();
+      toast('Đã bắt đầu lại cuộc trò chuyện');
+    });
+
+    /* tabs */
+    $$('.tab').forEach(function(t){
+      t.addEventListener('click', function(){ switchView(t.getAttribute('data-view')); });
+    });
+
+    /* menu editor */
+    $('#menuList').addEventListener('change', function(e){
+      var inp = e.target.closest('.price-input');
+      if(!inp) return;
+      var row = inp.closest('.edit');
+      var m = svcById(row.getAttribute('data-id'));
+      var v = parseInt(inp.value.replace(/[^\d]/g, ''), 10);
+      if(!v || v < 1000) v = m.price;
+      m.price = v;
+      inp.value = v.toLocaleString('vi-VN');
+      toast('Đã cập nhật giá · chat dùng giá mới');
+    });
+    $('#menuList').addEventListener('click', function(e){
+      var tg = e.target.closest('.toggle');
+      if(!tg) return;
+      var row = tg.closest('.edit');
+      var m = svcById(row.getAttribute('data-id'));
+      m.active = !m.active;
+      tg.classList.toggle('on', m.active);
+      row.classList.toggle('off', !m.active);
+      toast(m.active ? 'Đã bật lại dịch vụ' : 'Đã tạm ẩn dịch vụ khỏi chat');
+    });
+
+    /* promo */
+    $('#promoToggle').addEventListener('click', function(){
+      var on = !this.classList.contains('on');
+      this.classList.toggle('on', on);
+      state.promo = on ? 0.15 : 0;
+      toast(on ? 'Ưu đãi 15% đang bật' : 'Đã tắt ưu đãi 15%');
+    });
+
+    /* api demo */
+    $('#apiSave').addEventListener('click', function(){
+      var key = $('#apiKey').value.trim();
+      if(!key){
+        toast('Chưa có khóa — bản demo vẫn chạy bằng bộ luật có sẵn');
+        return;
+      }
+      $('#apiState').textContent = 'Bản demo: khóa không được gửi đi hay lưu lại';
+      toast('Đã ghi nhận (giả lập). Xem 3 bước bên dưới để nối thật.');
+    });
+
+    /* reset demo */
+    $('#resetDemo').addEventListener('click', function(){
+      state.seq = 0;
+      state.promo = 0.15;
+      $('#promoToggle').classList.add('on');
+      state.menu = SERVICES.map(function(s){ return Object.assign({}, s, {active:true}); });
+      renderMenu();
+      initBookings();
+      renderStats();
+      renderBookings();
+      resetDraft();
+      chatScroll.innerHTML = '';
+      greetingDivider();
+      greet();
+      toast('Đã đặt lại dữ liệu demo');
+    });
+
+    function greetingDivider(){
+      var d = document.createElement('div');
+      d.className = 'daydiv';
+      d.textContent = 'Hôm nay · ' + pad(new Date().getDate()) + '/' + pad(new Date().getMonth()+1);
+      chatScroll.appendChild(d);
+    }
+    window.__greetingDivider = greetingDivider;
+    greetingDivider();
+    syncLangUI();
+    greet();
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+</body>
+</html>
