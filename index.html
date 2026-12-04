@@ -516,7 +516,7 @@
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="ver" aria-label="Build version">v8</div>
+<div id="ver" aria-label="Build version">v8.1</div>
 
 <div id="hud">
   <div class="chip" id="chipCaught"><span class="ico">🚔</span><b id="vCaught">0/3</b><span>caught</span></div>
@@ -566,7 +566,7 @@
       <button class="mapChip on" data-map="mansion"><b>🏰</b><span>Mansion</span><i>💎 5 diamonds</i></button>
       <button class="mapChip" data-map="bank"><b>🏦</b><span>Bank</span><i>💵 5 cash bundles</i></button>
     </div>
-    <p class="note newv">⚡ Speed bolts · 📡 Radar · 💣 Mines — scattered on both maps</p>
+    <p class="note newv">⚡ Speed bolts · 📡 Radar · 💣 Mines — scattered on both maps<br>🔥 v8.1 — a mine no longer shakes the screen</p>
     <div class="nameBox" id="nameBox">
       <span class="ico">🏷️</span>
       <div class="col">
@@ -1442,8 +1442,8 @@ var GameCore = (function () {
      lightning bolt that makes whoever takes it run 1.55x for six seconds, and a
      radar dish that puts every thief on the map for six seconds — a thief who
      reaches it first smashes it instead. The third is a mine: step on one and
-     it goes off, shakes the room and marks that character on every screen for
-     five seconds, even a thief in cover. Nothing here changes a v6/v7 rule;
+     it goes off and marks that character on every screen for five seconds,
+     even a thief in cover — as of v8.1 it no longer shakes the screen. Nothing here changes a v6/v7 rule;
      every mode walks its own floor and a room takes the host's word for it. */
 
   var CFG_P = {
@@ -1668,7 +1668,8 @@ var GameCore = (function () {
   function blowBomb(g, b, e) {
     b.active = false;
     b.cd = randBetween(4, 7);
-    g.shake = Math.max(g.shake || 0, 16);
+    // v8.1: a mine no longer shakes the screen — it was giving the player a
+    // headache. The blast, the sound and the 5 s mark below are untouched.
     g.reveals.push({ ent: e, slot: e.slot, id: e.id, side: sideOfEnt(g, e), t: CFG_P.bombReveal, max: CFG_P.bombReveal });
     g.events.push({ type: 'boom', x: b.x, y: b.y, side: sideOfEnt(g, e), slot: e.slot, id: e.id, nm: e.name || '' });
   }
@@ -4587,7 +4588,7 @@ var GameCore = (function () {
         floats.push({ x: e.x, y: e.y - 26, text: '💥 BOOM', color: '#ffb86b', life: 1.3 });
         toast('💣 ' + (e.nm ? e.nm + ' hit a mine' : 'A mine went off') + ' — the whole map sees where', 2400);
         boomSound();
-        if (game && game.player) game.shake = Math.max(game.shake || 0, 12);
+        // v8.1: no screen shake on a mine going off (it made the view ache)
       } else if (e.type === 'hide') {
         beep(520, 0.05, 0.04);
       } else if (e.type === 'unhide') {
@@ -4942,7 +4943,7 @@ var GameCore = (function () {
       '<p class="sub">' + meta.emoji + ' ' + meta.name + ' heist · 5 ' + meta.loot.many + ' · solo or up to 10 players</p>' +
       '<div class="mapLabel">🗺 Pick a map</div>' +
       mapChipsHTML('mapChipsStart') +
-      '<p class="note newv">⚡ Speed bolts · 📡 Radar · 💣 Mines — scattered on both maps</p>' +
+      '<p class="note newv">⚡ Speed bolts · 📡 Radar · 💣 Mines — scattered on both maps<br>🔥 v8.1 — a mine no longer shakes the screen</p>' +
       nameBoxHTML() +
       '<div class="modeBox">' +
         '<div class="modeTitle">👤 Solo vs AI</div>' +
