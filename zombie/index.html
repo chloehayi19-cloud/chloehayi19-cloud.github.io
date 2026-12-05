@@ -24,7 +24,7 @@
     background:rgba(255,255,255,.88);color:#33513c;font-size:19px;line-height:1;display:flex;
     align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(70,110,80,.12);cursor:pointer}
   .iconbtn:active{transform:scale(.94)}
-  #hpwrap{position:absolute;left:12px;top:calc(104px + env(safe-area-inset-top));width:min(210px,46vw)}
+  #hpwrap{width:min(210px,46vw);margin-top:2px}
   #hpbar{height:16px;border-radius:9px;background:rgba(255,255,255,.8);border:2px solid rgba(120,170,130,.3);
     overflow:hidden;box-shadow:0 3px 10px rgba(70,110,80,.12)}
   #hpfill{height:100%;width:100%;border-radius:7px;background:linear-gradient(180deg,#ff9dbb,#ff6f9c);
@@ -71,8 +71,7 @@
     color:#fff;border-radius:14px;padding:8px 15px;font-size:12.5px;font-weight:800;opacity:0;
     transition:opacity .2s;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis}
   #toast.show{opacity:1}
-  #ver{position:absolute;left:12px;top:calc(148px + env(safe-area-inset-top));font-size:9.5px;
-    font-weight:800;color:rgba(70,110,80,.4);pointer-events:none}
+  #ver{font-size:9.5px;font-weight:800;color:rgba(70,110,80,.4);pointer-events:none;margin-left:5px}
   body.inmenu #hud{display:none}
   #roomchip{display:none;background:rgba(255,255,255,.9);border:2px solid #a9d9ff;color:#2f6e8f}
   #roomchip.show{display:inline-flex}
@@ -176,14 +175,14 @@
       <div class="chip" id="wavechip">🌊 웨이브 1</div>
       <div class="chip" id="scorechip">⭐ 0</div>
       <div class="chip" id="roomchip">🔗 방</div>
+      <div id="hpwrap"><div id="hpbar"><div id="hpfill"></div></div><div id="hpnum">100 / 100</div></div>
+      <div id="ver">좀비 서바이벌 v1</div>
     </div>
     <div id="topright">
       <button class="iconbtn" id="muteBtn" aria-label="소리">🔊</button>
       <button class="iconbtn" id="pauseBtn" aria-label="일시정지">⏸</button>
     </div>
   </div>
-  <div id="ver">좀비 서바이벌 v1</div>
-  <div id="hpwrap"><div id="hpbar"><div id="hpfill"></div></div><div id="hpnum">100 / 100</div></div>
   <div id="board"></div>
   <div id="bottomleft">
     <div class="chip" id="weaponchip">🔫 권총 ∞</div>
