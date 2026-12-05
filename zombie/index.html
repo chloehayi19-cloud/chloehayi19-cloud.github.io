@@ -866,7 +866,7 @@ function updatePlayerLocal(dt){
 
   if(player.hp<player.maxHp) player.hp=Math.min(player.maxHp,player.hp+player.regen*dt);
 
-  const target=nearestZombie(720);
+  const target=nearestZombie(640);
   if(target && player.fireCd<=0){
     if(!(mouse.active&&window.matchMedia('(pointer:fine)').matches&&stick.aim.mag<=0.2)){
       player.aim=Math.atan2(target.y-player.y,target.x-player.x);
@@ -1449,7 +1449,7 @@ function updateClient(dt){
 }
 
 function updateCamera(dt){
-  const ts=clamp(Math.min(W/1000,H/760),0.8,1.5);
+  const ts=clamp(Math.min(W/1000,H/760),0.9,1.5);
   cam.scale=lerp(cam.scale,ts,Math.min(1,dt*8));
   cam.x=lerp(cam.x,player.x,Math.min(1,dt*9));
   cam.y=lerp(cam.y,player.y,Math.min(1,dt*9));
@@ -1952,20 +1952,21 @@ $('exitBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropa
 /* ================= ground ================= */
 let groundPat=null;
 function makeGround(){
-  const c=document.createElement('canvas'); c.width=c.height=256;
+  const S=384;
+  const c=document.createElement('canvas'); c.width=c.height=S;
   const g=c.getContext('2d');
-  g.fillStyle='#d2e7c4'; g.fillRect(0,0,256,256);
-  for(let i=0;i<20;i++){
-    g.fillStyle=i%2?'rgba(178,214,160,.55)':'rgba(228,242,214,.6)';
-    g.beginPath(); g.arc(Math.random()*256,Math.random()*256,rnd(36,14),0,TAU); g.fill();
+  g.fillStyle='#d2e7c4'; g.fillRect(0,0,S,S);
+  for(let i=0;i<34;i++){
+    g.fillStyle=i%2?'rgba(178,214,160,.5)':'rgba(228,242,214,.55)';
+    g.beginPath(); g.arc(Math.random()*S,Math.random()*S,rnd(44,14),0,TAU); g.fill();
   }
-  for(let i=0;i<95;i++){
-    const x=Math.random()*256,y=Math.random()*256;
-    g.strokeStyle='rgba(112,166,102,.5)'; g.lineWidth=2.2; g.lineCap='round';
+  for(let i=0;i<210;i++){
+    const x=Math.random()*S,y=Math.random()*S;
+    g.strokeStyle='rgba(112,166,102,.48)'; g.lineWidth=2.2; g.lineCap='round';
     g.beginPath(); g.moveTo(x,y); g.lineTo(x-2,y-7); g.moveTo(x+1,y); g.lineTo(x+5,y-6); g.stroke();
   }
-  for(let i=0;i<16;i++){
-    const x=Math.random()*256,y=Math.random()*256;
+  for(let i=0;i<34;i++){
+    const x=Math.random()*S,y=Math.random()*S;
     g.fillStyle=i%3===0?'#ffb9d0':(i%3===1?'#fdefa8':'#ffffff');
     g.beginPath(); g.arc(x,y,2.6,0,TAU); g.fill();
   }
@@ -2377,7 +2378,7 @@ function frame(now){
       if(m.x>WORLD/2+900){ m.x=WORLD/2-900; m.y=WORLD/2-620+Math.random()*1240; }
     }
     updateParticles(dt);
-    cam.scale=clamp(Math.min(W/1000,H/760),0.8,1.5);
+    cam.scale=clamp(Math.min(W/1000,H/760),0.9,1.5);
     cam.x=WORLD/2; cam.y=WORLD/2; cam.shake=0;
     if(Math.random()<dt*0.25) player.aim+=0.02;
   } else if(game.state==='paused'||game.state==='upgrade'||game.state==='dead'){
