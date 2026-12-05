@@ -2199,7 +2199,7 @@ function drawPlayerLocal(t){
   if(p.hidden) return;
   const bob=Math.sin(p.walkPhase*2)*1.8;
   const alpha=(p.invuln>0&&Math.floor(t*24)%2===0)?0.55:1;
-  drawSurvivor(p.x,p.y+bob,p.aim,p.r,PLAYER_COLORS[0],t,alpha,null,false);
+  drawSurvivor(p.x,p.y+bob,p.aim,p.r,PLAYER_COLORS[(net.mode==='solo'?0:net.myIdx)%PLAYER_COLORS.length],t,alpha,null,false);
 }
 
 function drawRemotes(t){
