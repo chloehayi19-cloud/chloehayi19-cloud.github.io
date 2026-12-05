@@ -1466,6 +1466,13 @@ function netMsg(txt,err){
   net.err=txt||'';
 }
 function peerAvailable(){ return typeof window.Peer!=='undefined'; }
+const ICE={
+  iceServers:[
+    {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
+    {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
+    {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}
+  ]
+};
 
 function hostRoom(){
   Snd.init(); Snd.resume();
@@ -1481,7 +1488,7 @@ function hostRoom(){
   }catch(e){}
   net.mode='host'; net.code=code; net.myIdx=0; net.conns=[];
   net.roster=[{idx:0,name,pet:pet.kind,petName:pet.name,score:0,hp:100,maxHp:100,alive:true,hidden:false,x:player.x,y:player.y,aim:0,iv:0}];
-  const peer=new Peer('zs4-'+code,{debug:0});
+  const peer=new Peer('zs4-'+code,{debug:0,config:ICE});
   net.peer=peer;
   let opened=false;
   peer.on('open',()=>{ opened=true; beginMultiplayerHost(); });
@@ -1530,7 +1537,7 @@ function joinRoom(){
   netMsg('방 '+code+' 에 접속하는 중…');
   net.mode='client'; net.code=code;
   try{ net.peer&&net.peer.destroy(); }catch(e){}
-  const peer=new Peer(undefined,{debug:0});
+  const peer=new Peer(undefined,{debug:0,config:ICE});
   net.peer=peer;
   let done=false;
   peer.on('open',()=>{
@@ -1560,11 +1567,15 @@ function joinRoom(){
   });
   setTimeout(()=>{
     if(!done&&net.mode==='client'){
-      netMsg('방을 찾지 못했어요. 코드를 확인하거나 혼자 하기로 플레이하세요.',true);
+      let signaled=false;
+      try{ signaled=!!(net.peer&&net.peer.open); }catch(e){}
+      netMsg(signaled
+        ? '방은 찾았는데 연결이 막혔어요. 같은 와이파이로 다시 해 보거나 잠시 뒤 시도해 주세요.'
+        : '방을 찾지 못했어요. 코드를 확인하거나 혼자 하기로 플레이하세요.',true);
       try{ net.peer&&net.peer.destroy(); }catch(e){}
       net.mode='solo';
     }
-  },9000);
+  },12000);
 }
 
 function fallbackSolo(){
