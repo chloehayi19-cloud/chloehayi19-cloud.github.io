@@ -1782,8 +1782,9 @@ function applySnapshot(msg){
 let hudCache={};
 function updateHud(force){
   const hpPct=Math.max(0,player.hp/player.maxHp*100);
-  if(force||hudCache.hp!==Math.round(hpPct)){
-    hudCache.hp=Math.round(hpPct);
+  const hpKey=Math.round(hpPct)+':'+Math.ceil(player.hp)+'/'+player.maxHp;
+  if(force||hudCache.hp!==hpKey){
+    hudCache.hp=hpKey;
     elHpFill.style.width=hpPct+'%';
     elHpNum.textContent=Math.ceil(player.hp)+' / '+player.maxHp;
     elHpWrap.classList.toggle('low',hpPct<=30);
