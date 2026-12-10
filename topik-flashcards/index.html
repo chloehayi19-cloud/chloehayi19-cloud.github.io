@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="vi" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Thẻ lật TOPIK 1 &amp; 2 — K-Talk</title>
+  <meta name="theme-color" content="#0F294A" />
+  <meta name="description" content="1.868 từ vựng TOPIK 1 &amp; 2 của K-Talk: nghĩa tiếng Việt, câu ví dụ và phát âm tiếng Hàn. Học miễn phí, lưu tiến độ trên máy." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://chloehayi19-cloud.github.io/topik-flashcards/" />
+  <meta property="og:site_name" content="K-Talk" />
+  <meta property="og:title" content="Thẻ lật TOPIK 1 &amp; 2 — 1.868 từ vựng có ví dụ &amp; phát âm" />
+  <meta property="og:description" content="1.868 từ vựng TOPIK 1 &amp; 2 của K-Talk: nghĩa tiếng Việt, câu ví dụ và phát âm tiếng Hàn. Học miễn phí." />
+  <meta name="twitter:card" content="summary" />
+  <style>
+    :root {
+      --bg: #FBF9F6;
+      --surface: #FFFFFF;
+      --surface-2: #F1F5F9;
+      --ink: #0F294A;
+      --muted: #5B6B82;
+      --border: rgba(15, 41, 74, 0.12);
+      --accent: #1D4ED8;
+      --accent-soft: #DBEAFE;
+      --green: #15803D;
+      --green-soft: #DCFCE7;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --shadow: 0 12px 30px rgba(15, 41, 74, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B1320;
+        --surface: #131F33;
+        --surface-2: #1B2A42;
+        --ink: #F1F5F9;
+        --muted: #94A3B8;
+        --border: rgba(241, 245, 249, 0.14);
+        --accent: #60A5FA;
+        --accent-soft: rgba(59, 130, 246, 0.22);
+        --green: #4ADE80;
+        --green-soft: rgba(34, 197, 94, 0.2);
+        --amber: #FBBF24;
+        --amber-soft: rgba(245, 158, 11, 0.2);
+        --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100dvh;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 16px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .stats-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.25s ease;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      min-width: 0;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 560px) {
+      .filters { grid-template-columns: 1.2fr 1fr 1fr auto; }
+    }
+    .input, .select, .icon-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 0 10px;
+      min-width: 0;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+    .icon-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Flashcard 3D */
+    .stage {
+      perspective: 1200px;
+      width: 100%;
+      min-height: 330px;
+      margin-top: 2px;
+    }
+    .card3d {
+      position: relative;
+      width: 100%;
+      min-height: 330px;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .card3d.flipped {
+      transform: rotateY(180deg);
+    }
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 20px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .face-back {
+      transform: rotateY(180deg);
+    }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .status-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .status-mastered { background: var(--green-soft); color: var(--green); }
+    .status-review { background: var(--amber-soft); color: var(--amber); }
+
+    .front-center {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin: auto 0;
+    }
+    .kr-word {
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: clamp(34px, 8vw, 48px);
+      line-height: 1.2;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .audio-btn:active { transform: scale(0.97); }
+    .audio-btn.playing {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .back-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: auto 0;
+    }
+    .vi-meaning {
+      font-size: clamp(22px, 5vw, 28px);
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.28;
+    }
+    .ex-box {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ex-kr {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .ex-vi {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .back-actions-inline {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-mark {
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-review { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+    .btn-master { background: var(--green-soft); color: var(--green); border-color: transparent; }
+    .btn-mark:active { transform: scale(0.98); }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .nav-btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn:disabled { opacity: 0.4; cursor: default; }
+    .counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 78px;
+      text-align: center;
+    }
+    .empty {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .voice-notice {
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+    .voice-notice.show { display: flex; }
+    .voice-notice button {
+      flex: 0 0 auto;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+
+    .site-foot {
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+    .foot-brand {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .foot-link {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .foot-link:active { opacity: 0.7; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <span>🗂️ Thẻ lật TOPIK 1 &amp; 2</span>
+        <span class="brand-badge">K-Talk</span>
+      </div>
+      <div class="stats-pill" id="statsPill">Đã thuộc 0 / 1.868</div>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="tabs" id="levelTabs">
+      <button class="tab-btn active" data-lv="all">Tất cả (1.868)</button>
+      <button class="tab-btn" data-lv="1">TOPIK 1 (800)</button>
+      <button class="tab-btn" data-lv="2">TOPIK 2 (1.068)</button>
+    </div>
+
+    <div class="filters">
+      <input class="input" id="searchInput" type="search" placeholder="Tìm từ Hàn hoặc nghĩa Việt..." />
+      <select class="select" id="catSelect"><option value="all">Tất cả chủ đề</option></select>
+      <select class="select" id="statusSelect">
+        <option value="all">Mọi trạng thái</option>
+        <option value="new">Chưa học</option>
+        <option value="review">Cần ôn lại</option>
+        <option value="mastered">Đã thuộc</option>
+      </select>
+      <button class="icon-btn" id="shuffleBtn" type="button">🔀 Trộn</button>
+    </div>
+
+    <div class="voice-notice" id="voiceNotice" role="status">
+      <span id="voiceNoticeText"></span>
+      <button type="button" id="voiceNoticeClose" aria-label="Đóng">×</button>
+    </div>
+
+    <div id="stageHost"></div>
+
+    <div class="controls" id="markRow">
+      <button class="btn-mark btn-review" id="btnReview" type="button">🔄 Chưa nhớ</button>
+      <button class="btn-mark btn-master" id="btnMaster" type="button">✅ Đã thuộc</button>
+    </div>
+
+    <div class="nav-row" id="navRow">
+      <button class="nav-btn" id="btnPrev" type="button">← Trước</button>
+      <div class="counter" id="counter">0 / 0</div>
+      <button class="nav-btn" id="btnNext" type="button">Tiếp →</button>
+    </div>
+
+    <footer class="site-foot">
+      <div class="foot-brand">K-Talk · 1.868 từ vựng TOPIK 1 &amp; 2 (có ví dụ &amp; phát âm)</div>
+      <a class="foot-link" href="https://www.facebook.com/profile.php?id=61596885463978" target="_blank" rel="noopener">Theo dõi K-Talk trên Facebook →</a>
+    </footer>
+  </div>
+
+  <script src="vocab.js"></script>
+  <script>
+    (function () {
+      const ALL = Array.isArray(window.TOPIK_VOCAB) ? window.TOPIK_VOCAB : [];
+
+      // ---------- Phát âm bằng giọng Hàn của trình duyệt (không cần máy chủ) ----------
+      const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
+      const IN_APP_BROWSER = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Zalo/i.test(navigator.userAgent || "");
+      const OFFER_HINT =
+        "Mở bằng Safari hoặc Chrome để nghe phát âm (trình duyệt trong app Facebook chặn âm thanh khá thường xuyên).";
+
+      let koVoice = null;
+      const MALE_VOICE = /(male|\bnam\b|injoon|jinho|minsu|gildong|bora\b)/i;
+
+      function pickKoVoice() {
+        if (!synth) return null;
+        let voices = [];
+        try { voices = synth.getVoices() || []; } catch (_) { voices = []; }
+        const ko = voices.filter((v) => /^ko([-_]|$)/i.test(v.lang || ""));
+        if (!ko.length) return null;
+        const preferred = ko.filter((v) => !MALE_VOICE.test(v.name || ""));
+        return preferred[0] || ko[0];
+      }
+
+      if (synth) {
+        koVoice = pickKoVoice();
+        const refresh = () => { koVoice = pickKoVoice(); };
+        if (typeof synth.addEventListener === "function") {
+          synth.addEventListener("voiceschanged", refresh);
+        } else {
+          synth.onvoiceschanged = refresh;
+        }
+      }
+
+      let noticeShown = false;
+      function showVoiceNotice(msg) {
+        const box = document.getElementById("voiceNotice");
+        const txt = document.getElementById("voiceNoticeText");
+        if (!box || !txt) return;
+        txt.textContent = msg || OFFER_HINT;
+        box.classList.add("show");
+        noticeShown = true;
+      }
+      document.getElementById("voiceNoticeClose").addEventListener("click", () => {
+        document.getElementById("voiceNotice").classList.remove("show");
+      });
+
+      let state = {
+        lv: "all",
+        cat: "all",
+        status: "all",
+        q: "",
+        shuffle: false,
+        idx: 0,
+        flipped: false,
+      };
+      let deck = [];
+
+      function getStatus(id) {
+        return localStorage.getItem("k_" + id) || "new";
+      }
+      function setStatus(id, val) {
+        if (val === "new") localStorage.removeItem("k_" + id);
+        else localStorage.setItem("k_" + id, val);
+      }
+
+      function updateStats() {
+        let mastered = 0;
+        for (let i = 0; i < ALL.length; i++) {
+          if (getStatus(ALL[i].id) === "mastered") mastered++;
+        }
+        document.getElementById("statsPill").textContent =
+          "Đã thuộc " + mastered.toLocaleString("vi-VN") + " / " + ALL.length.toLocaleString("vi-VN");
+        const pct = ALL.length ? Math.round((mastered / ALL.length) * 1000) / 10 : 0;
+        document.getElementById("progressFill").style.width = pct + "%";
+      }
+
+      function rebuildCategories() {
+        const sel = document.getElementById("catSelect");
+        const cats = new Set();
+        for (const item of ALL) {
+          if (state.lv === "all" || String(item.lv) === state.lv) {
+            if (item.cat) cats.add(item.cat);
+          }
+        }
+        const prev = state.cat;
+        sel.innerHTML = '<option value="all">Tất cả chủ đề</option>';
+        Array.from(cats).sort().forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          sel.appendChild(opt);
+        });
+        if (cats.has(prev)) sel.value = prev;
+        else { state.cat = "all"; sel.value = "all"; }
+      }
+
+      function rebuildDeck(keepId) {
+        const q = state.q.trim().toLowerCase();
+        let list = ALL.filter((item) => {
+          if (state.lv !== "all" && String(item.lv) !== state.lv) return false;
+          if (state.cat !== "all" && item.cat !== state.cat) return false;
+          if (state.status !== "all" && getStatus(item.id) !== state.status) return false;
+          if (q) {
+            const hay = (item.kr + " " + item.vi + " " + item.ex_kr + " " + item.ex_vi).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (state.shuffle) {
+          for (let i = list.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [list[i], list[j]] = [list[j], list[i]];
+          }
+        }
+        deck = list;
+        if (keepId) {
+          const pos = deck.findIndex((x) => x.id === keepId);
+          state.idx = pos >= 0 ? pos : 0;
+        } else {
+          state.idx = 0;
+        }
+        state.flipped = false;
+        renderCard();
+      }
+
+      let activeBtn = null;
+      let playToken = 0;
+      let lastPlayAt = 0;
+
+      function setPlaying(btn) {
+        if (activeBtn) activeBtn.classList.remove("playing");
+        activeBtn = btn || null;
+        if (activeBtn) activeBtn.classList.add("playing");
+      }
+
+      function speak(text, btn) {
+        if (!text) return;
+        const token = ++playToken;
+        setPlaying(btn);
+
+        if (!synth) {
+          setPlaying(null);
+          showVoiceNotice("Trình duyệt này không hỗ trợ đọc tiếng Hàn. Hãy mở bằng Safari hoặc Chrome để nghe phát âm.");
+          return;
+        }
+        if (!koVoice) koVoice = pickKoVoice();
+
+        try { synth.cancel(); } catch (_) {}
+
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ko-KR";
+        if (koVoice) u.voice = koVoice;
+        u.rate = 0.92;
+        u.pitch = 1;
+        u.volume = 1;
+
+        const done = () => { if (token === playToken) setPlaying(null); };
+        u.onend = done;
+        u.onerror = () => {
+          done();
+          if (token === playToken) showVoiceNotice();
+        };
+
+        try {
+          synth.speak(u);
+        } catch (_) {
+          done();
+          showVoiceNotice();
+          return;
+        }
+
+        // Nếu engine im lặng (bị chặn trong app), báo nhẹ cho người học
+        setTimeout(() => {
+          if (token !== playToken) return;
+          let busy = false;
+          try { busy = synth.speaking || synth.pending; } catch (_) { busy = false; }
+          if (!busy) {
+            setPlaying(null);
+            if (!noticeShown) showVoiceNotice();
+          }
+        }, 1100);
+      }
+
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderCard() {
+        const host = document.getElementById("stageHost");
+        const markRow = document.getElementById("markRow");
+        const counter = document.getElementById("counter");
+        const btnPrev = document.getElementById("btnPrev");
+        const btnNext = document.getElementById("btnNext");
+
+        // Đổi thẻ thì dừng câu đang đọc
+        playToken++;
+        setPlaying(null);
+        if (synth) { try { synth.cancel(); } catch (_) {} }
+
+        if (!deck.length) {
+          host.innerHTML = '<div class="empty">Không có từ nào khớp bộ lọc hiện tại.<br/>Hãy thử đổi chủ đề hoặc trạng thái nhé!</div>';
+          markRow.style.visibility = "hidden";
+          counter.textContent = "0 / 0";
+          btnPrev.disabled = true;
+          btnNext.disabled = true;
+          return;
+        }
+
+        markRow.style.visibility = "visible";
+        if (state.idx >= deck.length) state.idx = deck.length - 1;
+        if (state.idx < 0) state.idx = 0;
+
+        const item = deck[state.idx];
+        const st = getStatus(item.id);
+        const stBadge =
+          st === "mastered"
+            ? '<span class="status-tag status-mastered">✅ Đã thuộc</span>'
+            : st === "review"
+            ? '<span class="status-tag status-review">🔄 Cần ôn</span>'
+            : '<span class="status-tag">Mới</span>';
+
+        host.innerHTML = `
+          <div class="stage">
+            <div class="card3d ${state.flipped ? "flipped" : ""}" id="card3d">
+              <div class="face face-front">
+                <div class="card-meta">
+                  <span class="pill">TOPIK ${item.lv} · #${item.no}${item.cat ? " · " + esc(item.cat) : ""}</span>
+                  ${stBadge}
+                </div>
+                <div class="front-center">
+                  <div class="kr-word">${esc(item.kr)}</div>
+                  <button class="audio-btn" id="playWordFront" type="button">🔊 Nghe phát âm</button>
+                </div>
+                <div class="hint">Chạm vào thẻ để xem nghĩa &amp; câu ví dụ</div>
+              </div>
+              <div class="face face-back">
+                <div class="card-meta">
+                  <span class="pill">${esc(item.kr)}</span>
+                  ${stBadge}
+                </div>
+                <div class="back-body">
+                  <div class="vi-meaning">${esc(item.vi)}</div>
+                  <div class="ex-box">
+                    <div class="ex-kr">${esc(item.ex_kr || "—")}</div>
+                    <div class="ex-vi">${esc(item.ex_vi || "")}</div>
+                  </div>
+                  <div class="back-actions-inline">
+                    <button class="audio-btn" id="playWordBack" type="button">🔊 Nghe từ</button>
+                    ${item.ex_kr ? '<button class="audio-btn" id="playExBack" type="button">🔊 Nghe ví dụ</button>' : ""}
+                  </div>
+                </div>
+                <div class="hint">Chạm để lật lại · Vuốt trái/phải để đổi thẻ</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const cardEl = document.getElementById("card3d");
+        cardEl.addEventListener("click", () => {
+          state.flipped = !state.flipped;
+          cardEl.classList.toggle("flipped", state.flipped);
+        });
+
+        const fw = document.getElementById("playWordFront");
+        fw.addEventListener("click", (e) => { e.stopPropagation(); speak(item.kr, fw); });
+
+        const bw = document.getElementById("playWordBack");
+        bw.addEventListener("click", (e) => { e.stopPropagation(); speak(item.kr, bw); });
+
+        const be = document.getElementById("playExBack");
+        if (be) {
+          be.addEventListener("click", (e) => { e.stopPropagation(); speak(item.ex_kr, be); });
+        }
+
+        // Swipe support
+        let startX = 0;
+        cardEl.addEventListener("touchstart", (e) => {
+          startX = e.changedTouches[0].clientX;
+        }, { passive: true });
+        cardEl.addEventListener("touchend", (e) => {
+          const dx = e.changedTouches[0].clientX - startX;
+          if (Math.abs(dx) > 55) {
+            if (dx < 0 && state.idx < deck.length - 1) { state.idx++; state.flipped = false; renderCard(); }
+            else if (dx > 0 && state.idx > 0) { state.idx--; state.flipped = false; renderCard(); }
+          }
+        }, { passive: true });
+
+        counter.textContent = (state.idx + 1) + " / " + deck.length;
+        btnPrev.disabled = state.idx === 0;
+        btnNext.disabled = state.idx >= deck.length - 1;
+      }
+
+      document.getElementById("levelTabs").addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.lv = btn.dataset.lv;
+        rebuildCategories();
+        rebuildDeck();
+      });
+
+      document.getElementById("catSelect").addEventListener("change", (e) => {
+        state.cat = e.target.value;
+        rebuildDeck();
+      });
+
+      document.getElementById("statusSelect").addEventListener("change", (e) => {
+        state.status = e.target.value;
+        rebuildDeck();
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.q = e.target.value;
+        rebuildDeck();
+      });
+
+      document.getElementById("shuffleBtn").addEventListener("click", (e) => {
+        state.shuffle = !state.shuffle;
+        e.currentTarget.classList.toggle("active", state.shuffle);
+        rebuildDeck();
+      });
+
+      document.getElementById("btnPrev").addEventListener("click", () => {
+        if (state.idx > 0) { state.idx--; state.flipped = false; renderCard(); }
+      });
+
+      document.getElementById("btnNext").addEventListener("click", () => {
+        if (state.idx < deck.length - 1) { state.idx++; state.flipped = false; renderCard(); }
+      });
+
+      function markCurrent(status) {
+        if (!deck.length) return;
+        const item = deck[state.idx];
+        setStatus(item.id, status);
+        updateStats();
+        if (state.status !== "all" && state.status !== status) {
+          rebuildDeck();
+          return;
+        }
+        if (state.idx < deck.length - 1) state.idx++;
+        state.flipped = false;
+        renderCard();
+      }
+
+      document.getElementById("btnReview").addEventListener("click", () => markCurrent("review"));
+      document.getElementById("btnMaster").addEventListener("click", () => markCurrent("mastered"));
+
+      updateStats();
+      rebuildCategories();
+      rebuildDeck();
+    })();
+  </script>
+</body>
+</html>
