@@ -761,7 +761,8 @@
           }
         }, { passive: true });
 
-        counter.textContent = (state.idx + 1) + " / " + deck.length;
+        counter.textContent =
+          (state.idx + 1).toLocaleString("vi-VN") + " / " + deck.length.toLocaleString("vi-VN");
         btnPrev.disabled = state.idx === 0;
         btnNext.disabled = state.idx >= deck.length - 1;
       }
