@@ -23,6 +23,18 @@ Mỗi thẻ có: từ tiếng Hàn, nghĩa tiếng Việt, câu ví dụ Hàn–
 - Nghe phát âm từ và câu ví dụ (Web Speech API, không cần máy chủ)
 - Lưu tiến độ học trong trình duyệt (localStorage)
 
+## Triển khai (deploy)
+
+Trang là tệp tĩnh, không cần build. Bản đang chạy nằm trong repo
+`chloehayi19-cloud/chloehayi19-cloud.github.io`, thư mục `topik-flashcards/`
+(GitHub Pages của repo đó phục vụ nhánh `main`, thư mục gốc `/`).
+
+Để cập nhật: sửa `index.html` hoặc `vocab.js` rồi commit & push vào nhánh `main`
+của repo đó; sau khoảng 1 phút trang mới sẽ lên.
+
+- Nguồn dữ liệu: `work/topik-flashcards/vocab.js` (TOPIK 1: 800 từ, TOPIK 2: 1.068 từ)
+- Ảnh chia sẻ mạng xã hội: `og.png` (1200×630), tạo bằng `work/make_og_topik.py`
+
 ## Ghi chú kỹ thuật
 
 - Trang tĩnh, chạy trên GitHub Pages, không cần backend.
