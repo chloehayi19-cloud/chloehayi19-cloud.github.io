@@ -638,7 +638,10 @@
         }
         if (!koVoice) koVoice = pickKoVoice();
 
-        try { synth.cancel(); } catch (_) {}
+        // chỉ huỷ khi đang đọc dở: huỷ vô điều kiện trước speak() có thể làm Safari bỏ qua câu mới
+        try {
+          if (synth.speaking || synth.pending) synth.cancel();
+        } catch (_) {}
 
         const u = new SpeechSynthesisUtterance(text);
         u.lang = "ko-KR";
