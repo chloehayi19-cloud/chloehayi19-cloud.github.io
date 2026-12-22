@@ -202,6 +202,9 @@
       gap: 10px;
     }
     .voice-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 13px;
       font-weight: 700;
       color: var(--muted);
@@ -570,6 +573,24 @@
       background: var(--accent);
       color: #FFFFFF;
     }
+    /* Cute rounded speaker icon (inline SVG, currentColor) */
+    .spk {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      display: block;
+      overflow: visible;
+    }
+    .voice-label .spk {
+      width: 16px;
+      height: 16px;
+    }
+    @keyframes spkWaveBlink {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+    .audio-btn.playing .spk-wave-1 { animation: spkWaveBlink 0.85s ease-in-out infinite; }
+    .audio-btn.playing .spk-wave-2 { animation: spkWaveBlink 0.85s ease-in-out 0.2s infinite; }
     .hint {
       text-align: center;
       font-size: 12px;
@@ -795,6 +816,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .card3d, .progress-fill, .lp-fill, .toast { transition: none; }
+      .audio-btn.playing .spk-wave-1, .audio-btn.playing .spk-wave-2 { animation: none; }
     }
   </style>
 </head>
@@ -818,7 +840,7 @@
     </nav>
 
     <div class="voice-bar">
-      <span class="voice-label" id="voiceLabel">🔊 Giọng đọc</span>
+      <span class="voice-label" id="voiceLabel"><svg class="spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="spk-body" fill="currentColor" d="M3.4 9.1h3.7c.5 0 1-.17 1.4-.5l3.7-3c.9-.72 2.2-.08 2.2 1.07v10.66c0 1.15-1.3 1.79-2.2 1.07l-3.7-3c-.4-.33-.9-.5-1.4-.5H3.4a1.8 1.8 0 0 1-1.8-1.8v-2.2a1.8 1.8 0 0 1 1.8-1.8Z"/><path class="spk-wave spk-wave-1" d="M17 9.4a3.8 3.8 0 0 1 0 5.2"/><path class="spk-wave spk-wave-2" d="M19.9 6.9a7.6 7.6 0 0 1 0 10.2"/></svg> Giọng đọc</span>
       <div class="voice-toggle" id="voiceToggle" role="group" aria-labelledby="voiceLabel">
         <button class="voice-btn active" type="button" data-voice="kyuri" aria-pressed="true">👩 Nữ</button>
         <button class="voice-btn" type="button" data-voice="jinho" aria-pressed="false">👨 Nam</button>
@@ -900,6 +922,7 @@
       const UNLOCK_KEY_PREFIX = "ktalk_unlock_"; // per-level unlock state (ktalk_unlock_3 ... ktalk_unlock_6)
       const VOICE_KEY = "ktalk_tts_voice";       // saved reading voice: "kyuri" (female) or "jinho" (male)
       const VOICES = ["kyuri", "jinho"];
+      const SPK_SVG = '<svg class="spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="spk-body" fill="currentColor" d="M3.4 9.1h3.7c.5 0 1-.17 1.4-.5l3.7-3c.9-.72 2.2-.08 2.2 1.07v10.66c0 1.15-1.3 1.79-2.2 1.07l-3.7-3c-.4-.33-.9-.5-1.4-.5H3.4a1.8 1.8 0 0 1-1.8-1.8v-2.2a1.8 1.8 0 0 1 1.8-1.8Z"/><path class="spk-wave spk-wave-1" d="M17 9.4a3.8 3.8 0 0 1 0 5.2"/><path class="spk-wave spk-wave-2" d="M19.9 6.9a7.6 7.6 0 0 1 0 10.2"/></svg>';
       const RAW = Array.isArray(window.TOPIK_VOCAB) ? window.TOPIK_VOCAB : [];
       const FREE = RAW.filter(function (it) { return it.lv === 1 || it.lv === 2; });
       const LOCKED = (window.TOPIK_LOCKED && window.TOPIK_LOCKED.levels) ? window.TOPIK_LOCKED : null;
@@ -1643,7 +1666,7 @@
                 </div>
                 <div class="front-center">
                   <div class="kr-phrase${sizeCls}">${esc(item.kr)}</div>
-                  <button class="audio-btn" id="play30Front" type="button">🔊 Nghe phát âm</button>
+                  <button class="audio-btn" id="play30Front" type="button">${SPK_SVG} Nghe phát âm</button>
                 </div>
                 <div class="hint">Chạm vào thẻ để xem nghĩa tiếng Việt</div>
               </div>
@@ -1656,7 +1679,7 @@
                   <div class="kr-small">${esc(item.kr)}</div>
                   <div class="vi-meaning">${esc(item.vi)}</div>
                   <div class="back-actions-inline">
-                    <button class="audio-btn" id="play30Back" type="button">🔊 Nghe lại</button>
+                    <button class="audio-btn" id="play30Back" type="button">${SPK_SVG} Nghe lại</button>
                   </div>
                 </div>
                 <div class="hint">Chạm để lật lại · Vuốt trái/phải để đổi thẻ</div>
@@ -2343,7 +2366,7 @@
                 </div>
                 <div class="front-center">
                   <div class="kr-word">${esc(item.kr)}</div>
-                  <button class="audio-btn" id="playWordFront" type="button">🔊 Nghe phát âm</button>
+                  <button class="audio-btn" id="playWordFront" type="button">${SPK_SVG} Nghe phát âm</button>
                 </div>
                 <div class="hint">Chạm vào thẻ để xem nghĩa &amp; câu ví dụ</div>
               </div>
@@ -2361,8 +2384,8 @@
                     ${item.ex_en ? '<div class="ex-en">' + esc(item.ex_en) + '</div>' : ""}
                   </div>
                   <div class="back-actions-inline">
-                    <button class="audio-btn" id="playWordBack" type="button">🔊 Nghe từ</button>
-                    ${item.ex_kr ? '<button class="audio-btn" id="playExBack" type="button">🔊 Nghe ví dụ</button>' : ""}
+                    <button class="audio-btn" id="playWordBack" type="button">${SPK_SVG} Nghe từ</button>
+                    ${item.ex_kr ? '<button class="audio-btn" id="playExBack" type="button">' + SPK_SVG + ' Nghe ví dụ</button>' : ""}
                   </div>
                 </div>
                 <div class="hint">Chạm để lật lại · Vuốt trái/phải để đổi thẻ</div>
