@@ -1,26 +1,35 @@
-# K-Talk · Thẻ lật TOPIK 1 & 2
+# K-Talk · Thẻ lật TOPIK 1–6 + 30 ngày giao tiếp
 
-Web thẻ lật (flashcard) 1.868 từ vựng TOPIK 1 & 2: nghĩa tiếng Việt, câu ví dụ và phát âm tiếng Hàn.
+Web thẻ lật (flashcard) của K-Talk: 10.162 từ vựng TOPIK 1–6 và 30 ngày giao tiếp (3.000 câu).
 
 - **Học trực tiếp:** https://chloehayi19-cloud.github.io/topik-flashcards/
 - **Facebook:** https://www.facebook.com/profile.php?id=61596885463978
 
 ## Nội dung
 
-| Cấp | Số từ |
-| --- | --- |
-| TOPIK 1 | 800 |
-| TOPIK 2 | 1.068 |
-| **Tổng** | **1.868** |
+| Phần | Số lượng | Mở khóa |
+| --- | --- | --- |
+| TOPIK 1 | 800 từ | Miễn phí |
+| TOPIK 2 | 1.068 từ | Miễn phí |
+| TOPIK 3 | 1.555 từ | Mật mã TOPIK 3 (hoặc mã VIP) |
+| TOPIK 4 | 2.089 từ | Mật mã TOPIK 4 (hoặc mã VIP) |
+| TOPIK 5 | 2.171 từ | Mật mã TOPIK 5 (hoặc mã VIP) |
+| TOPIK 6 | 2.479 từ | Mật mã TOPIK 6 (hoặc mã VIP) |
+| 30 ngày giao tiếp · Ngày 01 | 100 câu | Miễn phí |
+| 30 ngày giao tiếp · Ngày 02–30 | 2.900 câu | Mật mã 30 ngày (hoặc mã VIP) |
 
-Mỗi thẻ có: từ tiếng Hàn, nghĩa tiếng Việt, câu ví dụ Hàn–Việt, phát âm bằng giọng Hàn của trình duyệt.
+- TOPIK 1–2 nằm trong `vocab.js` (miễn phí); TOPIK 3–6 được mã hóa trong `vocab-locked.js`.
+- Ngày 01 nằm trong `vocab-30d.js` (miễn phí); Ngày 02–30 được mã hóa trong `vocab-30d-locked.js`.
+- Dữ liệu khóa chỉ được giải mã trong trình duyệt sau khi nhập đúng mật mã; mã nguồn công khai không chứa dữ liệu gốc của phần khóa.
+- Mật mã không ghi trong kho mã công khai này (gửi riêng cho người mua).
 
 ## Tính năng
 
-- Lọc theo cấp (TOPIK 1 / TOPIK 2), chủ đề, trạng thái (chưa học / cần ôn / đã thuộc)
-- Tìm kiếm theo từ Hàn hoặc nghĩa Việt
+- Hai phần học chuyển qua lại: 🗂️ TOPIK 1–6 và 🗣️ 30 ngày giao tiếp
+- Lọc theo cấp / ngày, chủ đề, trạng thái (chưa học / cần ôn / đã thuộc)
+- Tìm kiếm theo từ Hàn, nghĩa Việt, English
 - Trộn thẻ, lật thẻ, vuốt trái/phải để chuyển thẻ
-- Nghe phát âm từ và câu ví dụ (Web Speech API, không cần máy chủ)
+- Nghe phát âm: trên GitHub Pages dùng giọng Hàn của trình duyệt (Web Speech API, `ko-KR`, không cần máy chủ); trong mini-app Pickle ưu tiên `/api/tts` (giọng Papago nữ/nam)
 - Lưu tiến độ học trong trình duyệt (localStorage)
 
 ## Triển khai (deploy)
@@ -29,16 +38,16 @@ Trang là tệp tĩnh, không cần build. Bản đang chạy nằm trong repo
 `chloehayi19-cloud/chloehayi19-cloud.github.io`, thư mục `topik-flashcards/`
 (GitHub Pages của repo đó phục vụ nhánh `main`, thư mục gốc `/`).
 
-Để cập nhật: sửa `index.html` hoặc `vocab.js` rồi commit & push vào nhánh `main`
+Để cập nhật: sửa `index.html` hoặc các tệp `vocab*.js` rồi commit & push vào nhánh `main`
 của repo đó; sau khoảng 1 phút trang mới sẽ lên.
 
-- Nguồn dữ liệu: `work/topik-flashcards/vocab.js` (TOPIK 1: 800 từ, TOPIK 2: 1.068 từ)
+- Nguồn: `work/topik-flashcards/` (bản gộp mini-app Pickle: `index.html`, `vocab.js`, `vocab-locked.js`, `vocab-30d.js`, `vocab-30d-locked.js`)
 - Ảnh chia sẻ mạng xã hội: `og.png` (1200×630), tạo bằng `work/make_og_topik.py`
 
 ## Ghi chú kỹ thuật
 
-- Trang tĩnh, chạy trên GitHub Pages, không cần backend.
-- `vocab.js` chứa toàn bộ dữ liệu dưới dạng `window.TOPIK_VOCAB`.
-- Phát âm dùng giọng Hàn có sẵn trên máy người học. Trình duyệt trong app Facebook thường chặn âm thanh — trang sẽ nhắc mở bằng Safari/Chrome.
+- Trang tĩnh, chạy trên GitHub Pages, không cần backend (`app.py` của mini-app không nằm trong thư mục này).
+- Phát âm trên web tĩnh dùng giọng Hàn có sẵn trên máy người học (`speechSynthesis`, `ko-KR`, tốc độ 0.82 gần với giọng chậm của mini-app). Trang tự nhận biết không có `/api/tts` trên `*.github.io` nên không gửi yêu cầu lỗi; nút chọn 👩 Nữ / 👨 Nam vẫn hoạt động khi máy có giọng nam/nữ tiếng Hàn. Trình duyệt trong app Facebook thường chặn âm thanh — trang sẽ nhắc mở bằng Safari/Chrome.
+- Trong mini-app Pickle (có backend Flask `/api/tts`), trang tự kiểm tra `/api/load` và tiếp tục ưu tiên giọng Papago qua `/api/tts`; chỉ khi `/api/tts` lỗi mới chuyển sang giọng trình duyệt.
 
 © K-Talk

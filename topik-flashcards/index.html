@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Thẻ lật TOPIK 1 &amp; 2 — K-Talk</title>
+  <title>Thẻ lật TOPIK 1–6</title>
   <meta name="theme-color" content="#0F294A" />
-  <meta name="description" content="1.868 từ vựng TOPIK 1 &amp; 2 của K-Talk: nghĩa tiếng Việt, câu ví dụ và phát âm tiếng Hàn. Học miễn phí, lưu tiến độ trên máy." />
+  <meta name="description" content="Thẻ lật K-Talk: 10.162 từ vựng TOPIK 1–6 (TOPIK 1–2 miễn phí) và 30 ngày giao tiếp (Ngày 01 miễn phí): nghĩa tiếng Việt, câu ví dụ và phát âm tiếng Hàn." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://chloehayi19-cloud.github.io/topik-flashcards/" />
   <meta property="og:site_name" content="K-Talk" />
-  <meta property="og:title" content="Thẻ lật TOPIK 1 &amp; 2 — 1.868 từ vựng có ví dụ &amp; phát âm" />
-  <meta property="og:description" content="1.868 từ vựng TOPIK 1 &amp; 2 của K-Talk: nghĩa tiếng Việt, câu ví dụ và phát âm tiếng Hàn. Học miễn phí." />
+  <meta property="og:title" content="Thẻ lật TOPIK 1–6 + 30 ngày giao tiếp — K-Talk" />
+  <meta property="og:description" content="10.162 từ vựng TOPIK 1–6 và 30 ngày giao tiếp của K-Talk: nghĩa tiếng Việt, câu ví dụ và phát âm tiếng Hàn." />
   <meta property="og:image" content="https://chloehayi19-cloud.github.io/topik-flashcards/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Thẻ lật TOPIK 1 &amp; 2 — K-Talk" />
+  <meta property="og:image:alt" content="Thẻ lật TOPIK 1–6 + 30 ngày giao tiếp — K-Talk" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://chloehayi19-cloud.github.io/topik-flashcards/og.png" />
   <link rel="apple-touch-icon" href="og.png" />
@@ -53,16 +53,18 @@
       }
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
     html, body {
       margin: 0; padding: 0;
       background: var(--bg); color: var(--ink);
       font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-variant-numeric: tabular-nums;
       min-height: 100dvh;
     }
     .wrap {
       max-width: 720px;
       margin: 0 auto;
-      padding: 14px 16px calc(28px + env(safe-area-inset-bottom));
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -71,8 +73,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px 10px;
+      gap: 10px;
     }
     .brand {
       display: flex;
@@ -82,8 +83,8 @@
       font-size: 18px;
       letter-spacing: -0.02em;
       min-width: 0;
+      white-space: nowrap;
     }
-    .brand > span:first-child { white-space: nowrap; }
     .brand-badge {
       background: var(--ink);
       color: var(--bg);
@@ -100,6 +101,7 @@
       padding: 5px 10px;
       border-radius: 999px;
       white-space: nowrap;
+      flex: 0 0 auto;
     }
     .progress-track {
       width: 100%;
@@ -125,15 +127,19 @@
     .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
       flex: 0 0 auto;
+      min-height: 44px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
+      font-family: inherit;
       font-weight: 700;
       font-size: 13px;
-      padding: 7px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
       cursor: pointer;
+      transition: transform 0.12s ease-out;
     }
+    .tab-btn:active { transform: scale(0.97); }
     .tab-btn.active {
       background: var(--ink);
       color: var(--bg);
@@ -148,8 +154,8 @@
       .filters { grid-template-columns: 1.2fr 1fr 1fr auto; }
     }
     .input, .select, .icon-btn {
-      height: 38px;
-      border-radius: 10px;
+      height: 44px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--ink);
@@ -157,6 +163,18 @@
       font-size: 13px;
       padding: 0 10px;
       min-width: 0;
+      width: 100%;
+    }
+    .input::placeholder { color: var(--muted); opacity: 1; }
+    .select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 28px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 15px) 19px, calc(100% - 10px) 19px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      text-overflow: ellipsis;
     }
     .icon-btn {
       display: inline-flex;
@@ -167,24 +185,288 @@
       cursor: pointer;
       padding: 0 12px;
       white-space: nowrap;
+      transition: transform 0.12s ease-out;
     }
+    .icon-btn:active { transform: scale(0.97); }
     .icon-btn.active {
       background: var(--accent-soft);
       color: var(--accent);
       border-color: var(--accent);
     }
 
+    /* Voice toggle (female / male) */
+    .voice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .voice-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .voice-toggle {
+      display: inline-flex;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .voice-btn {
+      min-height: 44px;
+      min-width: 92px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 0.12s ease-out;
+    }
+    .voice-btn:active { transform: scale(0.97); }
+    .voice-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    /* Section switch: TOPIK 1–6 / 30 ngày giao tiếp */
+    .view {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .app-switch {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      min-width: 0;
+    }
+    .switch-btn {
+      min-height: 44px;
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 0.12s ease-out;
+    }
+    .switch-btn:active { transform: scale(0.97); }
+    .switch-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    /* 30 ngày giao tiếp: day strip + day header + lock banner */
+    .day-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      min-width: 0;
+      padding: 2px 1px 4px;
+      margin: 0 -1px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+    }
+    .day-strip::-webkit-scrollbar { display: none; }
+    .day-chip {
+      position: relative;
+      flex: 0 0 auto;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 12px 7px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.12s ease-out;
+    }
+    .day-chip:active { transform: scale(0.97); }
+    .day-chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .day-chip-bar {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 6px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .day-chip.active .day-chip-bar { background: rgba(127, 127, 127, 0.38); }
+    .day-chip-bar i { display: block; height: 100%; width: 0%; border-radius: 999px; background: var(--green); transition: width 0.25s ease-out; }
+    .day-chip.active .day-chip-bar i { background: var(--bg); }
+    .day-chip.done .day-chip-label::after { content: " ✓"; }
+
+    .day-head { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .day-ko { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
+    .day-sub { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+
+    .lock-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-radius: 14px;
+      padding: 8px 8px 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      min-width: 0;
+    }
+    .lock-banner span { min-width: 0; flex: 1 1 150px; }
+    .link-btn {
+      min-height: 44px;
+      border: none;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 0 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      transition: transform 0.12s ease-out;
+    }
+    .link-btn:active { transform: scale(0.97); }
+
+    /* 30 ngày giao tiếp: sentence type on the flashcard */
+    .kr-phrase {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(28px, 7.2vw, 42px);
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
+    .kr-phrase.long { font-size: clamp(22px, 5.6vw, 32px); }
+    .kr-phrase.xlong { font-size: clamp(18px, 4.7vw, 27px); line-height: 1.36; }
+    .kr-small {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.45;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    @media (min-width: 640px) {
+      .day-strip {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 7px;
+        overflow: visible;
+        padding: 0;
+        margin: 0;
+      }
+      .day-chip { width: 100%; padding: 0 4px 7px; font-size: 12.5px; }
+      .day-chip-bar { left: 8px; right: 8px; }
+    }
+
+    /* Per-level progress */
+    .level-progress {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0 12px;
+    }
+    .level-progress summary {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+    }
+    .level-progress summary::-webkit-details-marker { display: none; }
+    .level-progress summary::after {
+      content: "▸";
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+      transition: transform 0.15s ease-out;
+    }
+    .level-progress[open] summary::after { transform: rotate(90deg); }
+    .lp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 0 12px;
+    }
+    .lp-row {
+      display: grid;
+      grid-template-columns: 76px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .lp-name { font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .lp-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .lp-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.25s ease;
+    }
+    .lp-num { color: var(--muted); font-weight: 600; white-space: nowrap; }
+
     /* Flashcard 3D */
     .stage {
       perspective: 1200px;
       width: 100%;
-      min-height: 330px;
       margin-top: 2px;
     }
     .card3d {
       position: relative;
+      display: grid;
       width: 100%;
-      min-height: 330px;
+      min-height: 300px;
       transform-style: preserve-3d;
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       cursor: pointer;
@@ -193,8 +475,8 @@
       transform: rotateY(180deg);
     }
     .face {
-      position: absolute;
-      inset: 0;
+      grid-area: 1 / 1;
+      min-width: 0;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       background: var(--surface);
@@ -205,10 +487,14 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 12px;
     }
     .face-back {
       transform: rotateY(180deg);
+      background: var(--surface);
     }
+    .card3d:not(.flipped) .face-back { pointer-events: none; }
+    .card3d.flipped .face-front { pointer-events: none; }
     .card-meta {
       display: flex;
       align-items: center;
@@ -228,12 +514,20 @@
       color: var(--ink);
       font-size: 11px;
       font-weight: 700;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .status-tag {
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      background: var(--surface-2);
+      color: var(--muted);
     }
     .status-mastered { background: var(--green-soft); color: var(--green); }
     .status-review { background: var(--amber-soft); color: var(--amber); }
@@ -252,11 +546,14 @@
       line-height: 1.2;
       color: var(--ink);
       word-break: keep-all;
+      overflow-wrap: anywhere;
     }
     .audio-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 7px;
+      min-height: 44px;
       border: none;
       background: var(--accent-soft);
       color: var(--accent);
@@ -266,6 +563,7 @@
       padding: 9px 16px;
       border-radius: 999px;
       cursor: pointer;
+      transition: transform 0.12s ease-out;
     }
     .audio-btn:active { transform: scale(0.97); }
     .audio-btn.playing {
@@ -276,6 +574,7 @@
       text-align: center;
       font-size: 12px;
       color: var(--muted);
+      line-height: 1.4;
     }
 
     .back-body {
@@ -283,12 +582,21 @@
       flex-direction: column;
       gap: 12px;
       margin: auto 0;
+      min-width: 0;
     }
     .vi-meaning {
-      font-size: clamp(22px, 5vw, 28px);
+      font-size: clamp(20px, 5vw, 26px);
       font-weight: 800;
       color: var(--ink);
       line-height: 1.28;
+      overflow-wrap: anywhere;
+    }
+    .en-meaning {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
     }
     .ex-box {
       background: var(--surface-2);
@@ -297,17 +605,27 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      min-width: 0;
     }
     .ex-kr {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
-      line-height: 1.45;
+      line-height: 1.5;
       color: var(--ink);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
     }
     .ex-vi {
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .ex-en {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
     }
     .back-actions-inline {
       display: flex;
@@ -315,13 +633,113 @@
       flex-wrap: wrap;
     }
 
+    /* Passcode gate for TOPIK 3-6 */
+    .gate {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 26px 20px 22px;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+    .gate-icon { font-size: 40px; line-height: 1; }
+    .gate-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+    .gate-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.5;
+      max-width: 320px;
+    }
+    .gate-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 320px;
+      margin-top: 6px;
+    }
+    .gate-input {
+      height: 48px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 16px;
+      padding: 0 14px;
+      width: 100%;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+    .gate-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .gate-btn {
+      height: 48px;
+      border-radius: 14px;
+      border: none;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease-out;
+    }
+    .gate-btn:active:not(:disabled) { transform: scale(0.98); }
+    .gate-btn:disabled { opacity: 0.6; cursor: default; }
+    .gate-msg {
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--amber);
+      margin: 0;
+      line-height: 1.4;
+    }
+    .gate-msg.ok { color: var(--green); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 20px);
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 10;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
     .controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
     .btn-mark {
-      height: 46px;
+      min-height: 48px;
       border-radius: 14px;
       border: 1px solid var(--border);
       font-family: inherit;
@@ -332,6 +750,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      transition: transform 0.12s ease-out;
     }
     .btn-review { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
     .btn-master { background: var(--green-soft); color: var(--green); border-color: transparent; }
@@ -345,7 +764,7 @@
     }
     .nav-btn {
       flex: 1;
-      height: 42px;
+      min-height: 44px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -354,7 +773,9 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.12s ease-out;
     }
+    .nav-btn:active:not(:disabled) { transform: scale(0.98); }
     .nav-btn:disabled { opacity: 0.4; cursor: default; }
     .counter {
       font-size: 13px;
@@ -370,105 +791,86 @@
       border-radius: 20px;
       border: 1px solid var(--border);
       color: var(--muted);
+      line-height: 1.6;
     }
-
-    @media (max-width: 430px) {
-      .wrap { padding: 12px 12px calc(24px + env(safe-area-inset-bottom)); }
-      .brand { font-size: 15px; gap: 6px; }
-      .brand-badge { font-size: 10px; padding: 2px 6px; }
-      .stats-pill { font-size: 11px; padding: 4px 8px; }
-      .face { padding: 16px 16px 14px; border-radius: 18px; }
-      .tabs { gap: 5px; }
-      .tab-btn { font-size: 12px; padding: 6px 10px; }
-      .hint { font-size: 11px; }
+    @media (prefers-reduced-motion: reduce) {
+      .card3d, .progress-fill, .lp-fill, .toast { transition: none; }
     }
-
-    .voice-notice {
-      display: none;
-      align-items: flex-start;
-      gap: 8px;
-      background: var(--amber-soft);
-      color: var(--amber);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      line-height: 1.45;
-      font-weight: 600;
-    }
-    .voice-notice.show { display: flex; }
-    .voice-notice button {
-      flex: 0 0 auto;
-      border: none;
-      background: transparent;
-      color: inherit;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 800;
-      line-height: 1;
-      padding: 0 2px;
-      cursor: pointer;
-    }
-
-    .site-foot {
-      margin-top: 6px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      text-align: center;
-    }
-    .foot-brand {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .foot-link {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--accent);
-      text-decoration: none;
-    }
-    .foot-link:active { opacity: 0.7; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
       <div class="brand">
-        <span>🗂️ Thẻ lật TOPIK 1 &amp; 2</span>
+        <span id="brandText">🗂️ Thẻ lật TOPIK 1–6</span>
         <span class="brand-badge">K-Talk</span>
       </div>
-      <div class="stats-pill" id="statsPill">Đã thuộc 0 / 1.868</div>
+      <div class="stats-pill" id="statsPill">Đã thuộc 0 / 0</div>
     </div>
 
     <div class="progress-track">
       <div class="progress-fill" id="progressFill"></div>
     </div>
 
-    <div class="tabs" id="levelTabs">
-      <button class="tab-btn active" data-lv="all">Tất cả (1.868)</button>
-      <button class="tab-btn" data-lv="1">TOPIK 1 (800)</button>
-      <button class="tab-btn" data-lv="2">TOPIK 2 (1.068)</button>
+    <nav class="app-switch" id="appSwitch" role="tablist" aria-label="Phần học">
+      <button class="switch-btn active" type="button" data-section="topik" role="tab" aria-selected="true">🗂️ TOPIK 1–6</button>
+      <button class="switch-btn" type="button" data-section="30d" role="tab" aria-selected="false">🗣️ 30 ngày giao tiếp</button>
+    </nav>
+
+    <div class="voice-bar">
+      <span class="voice-label" id="voiceLabel">🔊 Giọng đọc</span>
+      <div class="voice-toggle" id="voiceToggle" role="group" aria-labelledby="voiceLabel">
+        <button class="voice-btn active" type="button" data-voice="kyuri" aria-pressed="true">👩 Nữ</button>
+        <button class="voice-btn" type="button" data-voice="jinho" aria-pressed="false">👨 Nam</button>
+      </div>
     </div>
 
-    <div class="filters">
-      <input class="input" id="searchInput" type="search" placeholder="Tìm từ Hàn hoặc nghĩa Việt..." />
-      <select class="select" id="catSelect"><option value="all">Tất cả chủ đề</option></select>
-      <select class="select" id="statusSelect">
-        <option value="all">Mọi trạng thái</option>
-        <option value="new">Chưa học</option>
-        <option value="review">Cần ôn lại</option>
-        <option value="mastered">Đã thuộc</option>
-      </select>
-      <button class="icon-btn" id="shuffleBtn" type="button">🔀 Trộn</button>
-    </div>
+    <section class="view" id="topikView">
+      <div class="tabs" id="levelTabs" role="tablist" aria-label="Cấp độ TOPIK"></div>
 
-    <div class="voice-notice" id="voiceNotice" role="status">
-      <span id="voiceNoticeText"></span>
-      <button type="button" id="voiceNoticeClose" aria-label="Đóng">×</button>
-    </div>
+      <div class="filters">
+        <input class="input" id="searchInput" type="search" placeholder="Tìm từ Hàn, nghĩa Việt, English..." aria-label="Tìm từ" />
+        <select class="select" id="catSelect" aria-label="Chủ đề"><option value="all">Tất cả chủ đề</option></select>
+        <select class="select" id="statusSelect" aria-label="Trạng thái học">
+          <option value="all">Mọi trạng thái</option>
+          <option value="new">Chưa học</option>
+          <option value="review">Cần ôn lại</option>
+          <option value="mastered">Đã thuộc</option>
+        </select>
+        <button class="icon-btn" id="shuffleBtn" type="button" aria-pressed="false">🔀 Trộn</button>
+      </div>
+
+      <details class="level-progress" id="levelProgress">
+        <summary>📊 Tiến độ theo cấp độ</summary>
+        <div class="lp-list" id="lpList"></div>
+      </details>
+    </section>
+
+    <section class="view" id="view30d" hidden>
+      <div class="day-strip" id="dayStrip" role="tablist" aria-label="Chọn ngày"></div>
+
+      <div class="day-head">
+        <h2 class="day-ko" id="dayKo">—</h2>
+        <p class="day-sub" id="daySub"></p>
+      </div>
+
+      <div class="lock-banner" id="lockBanner" hidden>
+        <span>🔒 Ngày 02–30 đang khóa · Ngày 01 học thử miễn phí</span>
+        <button class="link-btn" id="btnOpen30" type="button">Nhập mật mã</button>
+      </div>
+
+      <div class="filters">
+        <input class="input" id="searchInput30" type="search" placeholder="Tìm câu Hàn, nghĩa Việt..." aria-label="Tìm câu" />
+        <select class="select" id="catSelect30" aria-label="Chủ đề con"><option value="all">Tất cả chủ đề</option></select>
+        <select class="select" id="statusSelect30" aria-label="Trạng thái học">
+          <option value="all">Mọi trạng thái</option>
+          <option value="new">Chưa học</option>
+          <option value="review">Cần ôn</option>
+          <option value="mastered">Đã thuộc</option>
+        </select>
+        <button class="icon-btn" id="shuffleBtn30" type="button" aria-pressed="false">🔀 Trộn</button>
+      </div>
+    </section>
 
     <div id="stageHost"></div>
 
@@ -482,59 +884,131 @@
       <div class="counter" id="counter">0 / 0</div>
       <button class="nav-btn" id="btnNext" type="button">Tiếp →</button>
     </div>
-
-    <footer class="site-foot">
-      <div class="foot-brand">K-Talk · 1.868 từ vựng TOPIK 1 &amp; 2 (có ví dụ &amp; phát âm)</div>
-      <a class="foot-link" href="https://www.facebook.com/profile.php?id=61596885463978" target="_blank" rel="noopener">Theo dõi K-Talk trên Facebook →</a>
-    </footer>
   </div>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <audio id="ttsAudio" preload="none"></audio>
   <script src="vocab.js"></script>
+  <script src="vocab-locked.js"></script>
+  <script src="vocab-30d.js"></script>
+  <script src="vocab-30d-locked.js"></script>
   <script>
     (function () {
-      const ALL = Array.isArray(window.TOPIK_VOCAB) ? window.TOPIK_VOCAB : [];
+      const FREE_LEVELS = [1, 2];
+      const LOCK_LEVELS = [3, 4, 5, 6];
+      const LEVELS = [1, 2, 3, 4, 5, 6];
+      const UNLOCK_KEY_PREFIX = "ktalk_unlock_"; // per-level unlock state (ktalk_unlock_3 ... ktalk_unlock_6)
+      const VOICE_KEY = "ktalk_tts_voice";       // saved reading voice: "kyuri" (female) or "jinho" (male)
+      const VOICES = ["kyuri", "jinho"];
+      const RAW = Array.isArray(window.TOPIK_VOCAB) ? window.TOPIK_VOCAB : [];
+      const FREE = RAW.filter(function (it) { return it.lv === 1 || it.lv === 2; });
+      const LOCKED = (window.TOPIK_LOCKED && window.TOPIK_LOCKED.levels) ? window.TOPIK_LOCKED : null;
+      const audio = document.getElementById("ttsAudio");
 
-      // ---------- Phát âm bằng giọng Hàn của trình duyệt (không cần máy chủ) ----------
-      const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
-      const IN_APP_BROWSER = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Zalo/i.test(navigator.userAgent || "");
-      const OFFER_HINT =
-        "Mở bằng Safari hoặc Chrome để nghe phát âm (trình duyệt trong app Facebook chặn âm thanh khá thường xuyên).";
+      // ---- 30 ngày giao tiếp (merged into this mini-app) ----
+      const SECTION_KEY = "ktalk_section";            // session only: "topik" | "30d"
+      const SECTION_30D = "30d";
+      const F30_FREE = (window.FLUENCY30_FREE && window.FLUENCY30_FREE.day) ? window.FLUENCY30_FREE : null;
+      const F30_LOCKED = (window.FLUENCY30_LOCKED && window.FLUENCY30_LOCKED.levels) ? window.FLUENCY30_LOCKED : null;
+      const F30_PACK = "30";                       // key inside FLUENCY30_LOCKED.levels
+      const F30_UNLOCK_KEY = "ktalk_unlock_30d";    // own unlock key (separate from ktalk_unlock_3..6)
+      const F30_STATUS_PREFIX = "f30_";             // per-item keys: f30_d01-1 -> "mastered" | "review"
+      const F30_DAY_KEY = "f30_day";                // last opened day (sessionStorage only)
+      const F30_DAY_COUNT = F30_FREE ? Number(F30_FREE.days || 30) : 30;
+      let section = "topik";
+      try {
+        if (sessionStorage.getItem(SECTION_KEY) === SECTION_30D) section = SECTION_30D;
+      } catch (_) {}
 
-      let koVoice = null;
-      const MALE_VOICE = /(male|\bnam\b|injoon|jinho|minsu|gildong|bora\b)/i;
+      let ALL = [];
+      let LEVEL_TOTAL = {};
+      const unlockedSet = new Set();   // levels 3-6 unlocked (and decrypted) in this session
+      const decrypted = {};            // lv -> array of items
 
-      function pickKoVoice() {
-        if (!synth) return null;
-        let voices = [];
-        try { voices = synth.getVoices() || []; } catch (_) { voices = []; }
-        const ko = voices.filter((v) => /^ko([-_]|$)/i.test(v.lang || ""));
-        if (!ko.length) return null;
-        const preferred = ko.filter((v) => !MALE_VOICE.test(v.name || ""));
-        return preferred[0] || ko[0];
+      function fmt(n) { return Number(n).toLocaleString("vi-VN"); }
+      function norm(s) {
+        return String(s || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/Đ/g, "D")
+          .toLowerCase();
+      }
+      function addSearchIndex(items) {
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          it._q = norm([it.kr, it.vi, it.en, it.ex_kr, it.ex_vi, it.ex_en, it.cat].join(" "));
+        }
+      }
+      function isLocked(lv) { return lv >= 3 && !unlockedSet.has(lv); }
+      function lockedTotal(lv) {
+        if (unlockedSet.has(lv)) return (LEVEL_TOTAL[lv] || 0);
+        if (LOCKED && LOCKED.totals && LOCKED.totals[String(lv)] !== undefined) return Number(LOCKED.totals[String(lv)]);
+        return 0;
       }
 
-      if (synth) {
-        koVoice = pickKoVoice();
-        const refresh = () => { koVoice = pickKoVoice(); };
-        if (typeof synth.addEventListener === "function") {
-          synth.addEventListener("voiceschanged", refresh);
-        } else {
-          synth.onvoiceschanged = refresh;
+      function rebuildAll() {
+        let arr = FREE.slice();
+        for (let i = 0; i < LOCK_LEVELS.length; i++) {
+          const l = LOCK_LEVELS[i];
+          if (unlockedSet.has(l) && decrypted[l]) arr = arr.concat(decrypted[l]);
+        }
+        ALL = arr;
+        LEVEL_TOTAL = {};
+        for (let i = 0; i < LEVELS.length; i++) LEVEL_TOTAL[LEVELS[i]] = 0;
+        for (let i = 0; i < ALL.length; i++) {
+          if (LEVEL_TOTAL[ALL[i].lv] !== undefined) LEVEL_TOTAL[ALL[i].lv]++;
+        }
+        for (let i = 0; i < LOCK_LEVELS.length; i++) {
+          const l = LOCK_LEVELS[i];
+          if (isLocked(l)) LEVEL_TOTAL[l] = lockedTotal(l);
         }
       }
 
-      let noticeShown = false;
-      function showVoiceNotice(msg) {
-        const box = document.getElementById("voiceNotice");
-        const txt = document.getElementById("voiceNoticeText");
-        if (!box || !txt) return;
-        txt.textContent = msg || OFFER_HINT;
-        box.classList.add("show");
-        noticeShown = true;
+      // ---- Saved progress: same localStorage key format "k_<id>" as TOPIK 1 & 2 ----
+      const statusCache = new Map();
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.indexOf("k_") === 0) {
+            const v = localStorage.getItem(k);
+            if (v === "mastered" || v === "review") statusCache.set(k.slice(2), v);
+          }
+        }
+      } catch (_) {}
+
+      function getStatus(id) { return statusCache.get(id) || "new"; }
+      function setStatus(id, val) {
+        if (val === "new") {
+          try { localStorage.removeItem("k_" + id); } catch (_) {}
+          statusCache.delete(id);
+        } else {
+          try { localStorage.setItem("k_" + id, val); } catch (_) {}
+          statusCache.set(id, val);
+        }
       }
-      document.getElementById("voiceNoticeClose").addEventListener("click", () => {
-        document.getElementById("voiceNotice").classList.remove("show");
-      });
+
+      // ---- Saved progress for 30 ngày giao tiếp: "f30_<id>" (f30_d01-1), separate from TOPIK keys ----
+      const statusCache30 = new Map();
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.indexOf(F30_STATUS_PREFIX) === 0 && k !== "f30_voice") {
+            const v = localStorage.getItem(k);
+            if (v === "mastered" || v === "review") statusCache30.set(k.slice(F30_STATUS_PREFIX.length), v);
+          }
+        }
+      } catch (_) {}
+      function getStatus30(id) { return statusCache30.get(id) || "new"; }
+      function setStatus30(id, val) {
+        if (val === "new") {
+          try { localStorage.removeItem(F30_STATUS_PREFIX + id); } catch (_) {}
+          statusCache30.delete(id);
+        } else {
+          try { localStorage.setItem(F30_STATUS_PREFIX + id, val); } catch (_) {}
+          statusCache30.set(id, val);
+        }
+      }
 
       let state = {
         lv: "all",
@@ -544,39 +1018,965 @@
         shuffle: false,
         idx: 0,
         flipped: false,
+        gateFor: null,
       };
       let deck = [];
 
-      function getStatus(id) {
-        return localStorage.getItem("k_" + id) || "new";
+      // ---- Voice choice (shared by every pronunciation button, saved across visits) ----
+      let currentVoice = "kyuri";
+      try {
+        const savedVoice = localStorage.getItem(VOICE_KEY);
+        if (VOICES.indexOf(savedVoice) !== -1) currentVoice = savedVoice;
+      } catch (_) {}
+      const voiceToggle = document.getElementById("voiceToggle");
+      function updateVoiceUI() {
+        if (!voiceToggle) return;
+        Array.prototype.forEach.call(voiceToggle.querySelectorAll(".voice-btn"), function (b) {
+          const on = b.dataset.voice === currentVoice;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
       }
-      function setStatus(id, val) {
-        if (val === "new") localStorage.removeItem("k_" + id);
-        else localStorage.setItem("k_" + id, val);
+      if (voiceToggle) {
+        voiceToggle.addEventListener("click", function (e) {
+          const btn = e.target.closest(".voice-btn");
+          if (!btn) return;
+          const v = btn.dataset.voice;
+          if (VOICES.indexOf(v) === -1 || v === currentVoice) return;
+          currentVoice = v;
+          try { localStorage.setItem(VOICE_KEY, currentVoice); } catch (_) {}
+          stopAudio();
+          updateVoiceUI();
+          showToast(v === "jinho" ? "👨 Đã chọn giọng Nam" : "👩 Đã chọn giọng Nữ");
+        });
+      }
+
+      // ---- Passcode crypto (mirrors build_vocab.py) ----
+      const SHA_K = new Uint32Array([
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ]);
+
+      function sha256(bytes) {
+        const l = bytes.length;
+        const total = ((l + 9 + 63) >> 6) << 6;
+        const padded = new Uint8Array(total);
+        padded.set(bytes);
+        padded[l] = 0x80;
+        const view = new DataView(padded.buffer);
+        const bitLen = l * 8;
+        view.setUint32(total - 8, Math.floor(bitLen / 4294967296), false);
+        view.setUint32(total - 4, bitLen >>> 0, false);
+        let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+        let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+        const w = new Uint32Array(64);
+        for (let off = 0; off < total; off += 64) {
+          for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4, false);
+          for (let i = 16; i < 64; i++) {
+            const x = w[i - 15], y = w[i - 2];
+            const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+            const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+          }
+          let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+          for (let i = 0; i < 64; i++) {
+            const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + SHA_K[i] + w[i]) >>> 0;
+            const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+          h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+        }
+        const out = new Uint8Array(32);
+        const ov = new DataView(out.buffer);
+        ov.setUint32(0, h0, false); ov.setUint32(4, h1, false); ov.setUint32(8, h2, false); ov.setUint32(12, h3, false);
+        ov.setUint32(16, h4, false); ov.setUint32(20, h5, false); ov.setUint32(24, h6, false); ov.setUint32(28, h7, false);
+        return out;
+      }
+
+      function hexToBytes(hex) {
+        const out = new Uint8Array(hex.length >> 1);
+        for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+        return out;
+      }
+      function bytesToHex(b) {
+        let s = "";
+        for (let i = 0; i < b.length; i++) s += (b[i] < 16 ? "0" : "") + b[i].toString(16);
+        return s;
+      }
+
+      function deriveKey(code, saltHex, iters) {
+        const salt = hexToBytes(saltHex);
+        const codeBytes = new TextEncoder().encode(String(code).trim().toUpperCase());
+        const msg = new Uint8Array(salt.length + codeBytes.length);
+        msg.set(salt);
+        msg.set(codeBytes, salt.length);
+        let d = sha256(msg);
+        for (let i = 1; i < iters; i++) d = sha256(d);
+        return d;
+      }
+
+      function rc4Drop512(key, data) {
+        const S = new Uint8Array(256);
+        for (let i = 0; i < 256; i++) S[i] = i;
+        let j = 0;
+        for (let i = 0; i < 256; i++) {
+          j = (j + S[i] + key[i % key.length]) & 255;
+          const t = S[i]; S[i] = S[j]; S[j] = t;
+        }
+        let i = 0; j = 0;
+        for (let k = 0; k < 512; k++) {
+          i = (i + 1) & 255; j = (j + S[i]) & 255;
+          const t = S[i]; S[i] = S[j]; S[j] = t;
+        }
+        const out = new Uint8Array(data.length);
+        for (let n = 0; n < data.length; n++) {
+          i = (i + 1) & 255; j = (j + S[i]) & 255;
+          const t = S[i]; S[i] = S[j]; S[j] = t;
+          out[n] = data[n] ^ S[(S[i] + S[j]) & 255];
+        }
+        return out;
+      }
+
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function decryptWithContentKey(lv, contentKey) {
+        if (!LOCKED) return null;
+        const rec = LOCKED.levels[String(lv)];
+        if (!rec || !rec.data) return null;
+        let ct;
+        try { ct = b64ToBytes(rec.data); } catch (_) { return null; }
+        const pt = rc4Drop512(contentKey, ct);
+        const magic = new TextEncoder().encode(LOCKED.magic || "");
+        if (pt.length < magic.length) return null;
+        for (let i = 0; i < magic.length; i++) if (pt[i] !== magic[i]) return null;
+        try {
+          const text = new TextDecoder("utf-8").decode(pt.subarray(magic.length));
+          const items = JSON.parse(text);
+          return Array.isArray(items) ? items : null;
+        } catch (_) { return null; }
+      }
+
+      function saveUnlockKey(lv, keyBytes) {
+        try { localStorage.setItem(UNLOCK_KEY_PREFIX + lv, bytesToHex(keyBytes)); } catch (_) {}
+      }
+
+      // Try the entered passcode against every still-locked level (level code or VIP combo code).
+      function openLevelsWithCode(code) {
+        const opened = [];
+        let kek;
+        try { kek = deriveKey(code, LOCKED.salt, LOCKED.iter || 10000); }
+        catch (_) { return opened; }
+        for (let i = 0; i < LOCK_LEVELS.length; i++) {
+          const l = LOCK_LEVELS[i];
+          if (unlockedSet.has(l)) continue;
+          const rec = LOCKED.levels[String(l)];
+          if (!rec || !rec.wraps) continue;
+          let contentKey = null;
+          for (let w = 0; w < rec.wraps.length; w++) {
+            let wrapBytes;
+            try { wrapBytes = b64ToBytes(rec.wraps[w]); } catch (_) { continue; }
+            const pt = rc4Drop512(kek, wrapBytes);
+            if (pt.length !== 48) continue;
+            const ck = pt.subarray(0, 32);
+            const ver = pt.subarray(32, 48);
+            const hv = sha256(ck).subarray(0, 16);
+            let ok = true;
+            for (let j = 0; j < 16; j++) if (ver[j] !== hv[j]) { ok = false; break; }
+            if (!ok) continue;
+            contentKey = ck;
+            break;
+          }
+          if (!contentKey) continue;
+          const items = decryptWithContentKey(l, contentKey);
+          if (items) {
+            decrypted[l] = items;
+            addSearchIndex(items);
+            unlockedSet.add(l);
+            saveUnlockKey(l, contentKey);
+            opened.push(l);
+          }
+        }
+        return opened;
+      }
+
+      // Restore previously unlocked levels from per-level localStorage keys (ktalk_unlock_3 ... 6).
+      function restoreSession() {
+        if (!LOCKED) return;
+        for (let i = 0; i < LOCK_LEVELS.length; i++) {
+          const l = LOCK_LEVELS[i];
+          if (unlockedSet.has(l)) continue;
+          let hex = null;
+          try { hex = localStorage.getItem(UNLOCK_KEY_PREFIX + l); } catch (_) {}
+          if (!hex || !/^[0-9a-f]{64}$/i.test(hex)) continue;
+          const items = decryptWithContentKey(l, hexToBytes(hex.toLowerCase()));
+          if (items) {
+            decrypted[l] = items;
+            addSearchIndex(items);
+            unlockedSet.add(l);
+          }
+        }
+      }
+
+      // =====================================================================
+      // 30 ngày giao tiếp (Ngày 01 miễn phí · Ngày 02–30 khóa bằng mật mã 30 ngày / mã VIP)
+      // =====================================================================
+      let f30Unlocked = false;
+      let f30LockedDays = null;
+      let f30Days = [];
+      let deck30 = [];
+      let state30 = { day: 1, cat: "all", status: "all", q: "", shuffle: false, idx: 0, flipped: false, gateFor: null };
+
+      function pad2(n) { return (n < 10 ? "0" : "") + n; }
+      function f30DayStats(d) {
+        let m = 0, r = 0;
+        if (!d || d.locked) return { mastered: 0, review: 0, total: 0 };
+        for (let i = 0; i < d.items.length; i++) {
+          const st = getStatus30(d.items[i].id);
+          if (st === "mastered") m++;
+          else if (st === "review") r++;
+        }
+        return { mastered: m, review: r, total: d.items.length };
+      }
+      function indexF30Day(d) {
+        if (!d || !Array.isArray(d.items)) return d;
+        d._cats = [];
+        for (let i = 0; i < d.items.length; i++) {
+          const it = d.items[i];
+          it._day = d.day;
+          it._q = norm([it.kr, it.vi, it.cat].join(" "));
+          if (it.cat && d._cats.indexOf(it.cat) === -1) d._cats.push(it.cat);
+        }
+        return d;
+      }
+      function rebuildF30() {
+        f30Days = [];
+        const lockedMap = {};
+        if (f30Unlocked && f30LockedDays) {
+          for (let i = 0; i < f30LockedDays.length; i++) lockedMap[f30LockedDays[i].day] = f30LockedDays[i];
+        }
+        for (let dn = 1; dn <= F30_DAY_COUNT; dn++) {
+          if (dn === 1 && F30_FREE && F30_FREE.day) f30Days.push(indexF30Day(F30_FREE.day));
+          else if (lockedMap[dn]) f30Days.push(indexF30Day(lockedMap[dn]));
+          else f30Days.push({ day: dn, locked: true, items: [], _cats: [] });
+        }
+      }
+
+      // ---- 30-day passcode crypto (same scheme as TOPIK 3–6, own salt + own unlock key) ----
+      function decrypt30dWithContentKey(contentKey) {
+        if (!F30_LOCKED) return null;
+        const rec = F30_LOCKED.levels[F30_PACK];
+        if (!rec || !rec.data) return null;
+        let ct;
+        try { ct = b64ToBytes(rec.data); } catch (_) { return null; }
+        const pt = rc4Drop512(contentKey, ct);
+        const magic = new TextEncoder().encode(F30_LOCKED.magic || "");
+        if (pt.length < magic.length) return null;
+        for (let i = 0; i < magic.length; i++) if (pt[i] !== magic[i]) return null;
+        try {
+          const text = new TextDecoder("utf-8").decode(pt.subarray(magic.length));
+          const obj = JSON.parse(text);
+          const days = obj && Array.isArray(obj.days) ? obj.days : null;
+          if (!days || days.length !== F30_DAY_COUNT - 1) return null;
+          return days;
+        } catch (_) { return null; }
+      }
+
+      function open30dWithCode(code) {
+        if (!F30_LOCKED) return false;
+        if (f30Unlocked) return true;
+        let kek;
+        try { kek = deriveKey(code, F30_LOCKED.salt, F30_LOCKED.iter || 10000); } catch (_) { return false; }
+        const rec = F30_LOCKED.levels[F30_PACK];
+        if (!rec || !rec.wraps) return false;
+        let contentKey = null;
+        for (let w = 0; w < rec.wraps.length; w++) {
+          let wrapBytes;
+          try { wrapBytes = b64ToBytes(rec.wraps[w]); } catch (_) { continue; }
+          const pt = rc4Drop512(kek, wrapBytes);
+          if (pt.length !== 48) continue;
+          const ck = pt.subarray(0, 32);
+          const ver = pt.subarray(32, 48);
+          const hv = sha256(ck).subarray(0, 16);
+          let ok = true;
+          for (let j = 0; j < 16; j++) if (ver[j] !== hv[j]) { ok = false; break; }
+          if (!ok) continue;
+          contentKey = ck;
+          break;
+        }
+        if (!contentKey) return false;
+        const days = decrypt30dWithContentKey(contentKey);
+        if (!days) return false;
+        f30LockedDays = days;
+        f30Unlocked = true;
+        try { localStorage.setItem(F30_UNLOCK_KEY, bytesToHex(contentKey)); } catch (_) {}
+        return true;
+      }
+
+      function restore30dSession() {
+        if (!F30_LOCKED || f30Unlocked) return;
+        let hex = null;
+        try { hex = localStorage.getItem(F30_UNLOCK_KEY); } catch (_) {}
+        if (!hex || !/^[0-9a-f]{64}$/i.test(hex)) return;
+        const days = decrypt30dWithContentKey(hexToBytes(hex.toLowerCase()));
+        if (days) { f30LockedDays = days; f30Unlocked = true; }
+      }
+
+      // ---- day strip / header / filters ----
+      const dayStrip = document.getElementById("dayStrip");
+
+      function buildDayStrip() {
+        if (!dayStrip) return;
+        dayStrip.innerHTML = "";
+        for (let dn = 1; dn <= F30_DAY_COUNT; dn++) {
+          const d = f30Days[dn - 1] || {};
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "day-chip" + (state30.day === dn ? " active" : "");
+          b.dataset.day = String(dn);
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-selected", state30.day === dn ? "true" : "false");
+          const locked = !!d.locked;
+          b.setAttribute("aria-label", "Ngày " + pad2(dn) + (locked ? " (đã khóa)" : ": " + (d.ko || "")));
+          b.innerHTML = '<span class="day-chip-label">Ngày ' + pad2(dn) + (locked ? " 🔒" : "") + '</span><span class="day-chip-bar" aria-hidden="true"><i></i></span>';
+          dayStrip.appendChild(b);
+        }
+        updateDayStrip();
+      }
+
+      function updateDayStrip() {
+        if (!dayStrip) return;
+        const chips = dayStrip.querySelectorAll(".day-chip");
+        for (let i = 0; i < chips.length; i++) {
+          const chip = chips[i];
+          const dn = Number(chip.dataset.day);
+          const on = dn === state30.day;
+          chip.classList.toggle("active", on);
+          chip.setAttribute("aria-selected", on ? "true" : "false");
+          const d = f30Days[dn - 1];
+          if (!d) continue;
+          const st = f30DayStats(d);
+          const pct = st.total ? (st.mastered / st.total) * 100 : 0;
+          chip.classList.toggle("done", st.total > 0 && st.mastered === st.total);
+          const fill = chip.querySelector(".day-chip-bar i");
+          if (fill) fill.style.width = pct.toFixed(1) + "%";
+        }
+      }
+
+      function scrollDayChipIntoView() {
+        if (!dayStrip) return;
+        const activeChip = dayStrip.querySelector(".day-chip.active");
+        if (!activeChip) return;
+        try {
+          const rect = activeChip.getBoundingClientRect();
+          const stripRect = dayStrip.getBoundingClientRect();
+          if (rect.left < stripRect.left + 4 || rect.right > stripRect.right - 4) {
+            const delta = rect.left - stripRect.left - (stripRect.width - rect.width) / 2;
+            dayStrip.scrollBy({ left: delta, behavior: "smooth" });
+          }
+        } catch (_) {}
+      }
+
+      function updateLockBanner() {
+        const el = document.getElementById("lockBanner");
+        if (el) el.hidden = f30Unlocked;
+      }
+
+      function renderF30Head() {
+        const d = f30Days[state30.day - 1];
+        const dayKo = document.getElementById("dayKo");
+        const daySub = document.getElementById("daySub");
+        if (!dayKo || !daySub) return;
+        if (!d) { dayKo.textContent = "—"; daySub.textContent = ""; return; }
+        if (d.locked) {
+          dayKo.textContent = "🔒 Ngày " + pad2(d.day) + " · Chưa mở khóa";
+          daySub.textContent = "Ngày 01 học thử miễn phí · Nhập mật mã để mở Ngày 02–30";
+          return;
+        }
+        dayKo.textContent = d.ko;
+        daySub.textContent = "Ngày " + pad2(d.day) + (d.vi ? " · " + d.vi : "") + (d.date ? " · " + d.date : "");
+      }
+
+      function rebuildF30Categories() {
+        const sel = document.getElementById("catSelect30");
+        if (!sel) return;
+        const d = f30Days[state30.day - 1];
+        const cats = (d && !d.locked && d._cats) ? d._cats : [];
+        const prev = state30.cat;
+        sel.innerHTML = '<option value="all">Tất cả chủ đề</option>';
+        for (let i = 0; i < cats.length; i++) {
+          const opt = document.createElement("option");
+          opt.value = cats[i];
+          opt.textContent = cats[i];
+          sel.appendChild(opt);
+        }
+        if (cats.indexOf(prev) !== -1) sel.value = prev;
+        else { state30.cat = "all"; sel.value = "all"; }
+      }
+
+      function updateF30Stats() {
+        updateDayStrip();
+        updateLockBanner();
+        if (section !== SECTION_30D) return;
+        const pill = document.getElementById("statsPill");
+        const fill = document.getElementById("progressFill");
+        const d = f30Days[state30.day - 1];
+        if (!pill || !fill) return;
+        if (!d) { pill.textContent = "30 ngày · 3.000 câu"; fill.style.width = "0%"; return; }
+        if (d.locked) {
+          pill.textContent = "🔒 Ngày " + pad2(d.day) + " · Đã khóa";
+          fill.style.width = "0%";
+          return;
+        }
+        const st = f30DayStats(d);
+        const pct = st.total ? (st.mastered / st.total) * 100 : 0;
+        pill.textContent = "Đã thuộc " + fmt(st.mastered) + " / " + fmt(st.total) + " · " + pct.toFixed(1) + "%";
+        fill.style.width = pct + "%";
+      }
+
+      // ---- 30-day deck & card ----
+      function rebuildF30Deck(keepId) {
+        if (section !== SECTION_30D) return;
+        const d = f30Days[state30.day - 1];
+        if (state30.gateFor === null && d && d.locked) { showF30Gate(state30.day); return; }
+        if (state30.gateFor !== null) { renderF30Stage(); return; }
+        const q = norm(String(state30.q || "").trim());
+        let list = [];
+        if (d && !d.locked) {
+          for (let i = 0; i < d.items.length; i++) {
+            const item = d.items[i];
+            if (state30.cat !== "all" && item.cat !== state30.cat) continue;
+            if (state30.status !== "all" && getStatus30(item.id) !== state30.status) continue;
+            if (q && item._q.indexOf(q) === -1) continue;
+            list.push(item);
+          }
+        }
+        if (state30.shuffle) {
+          for (let i = list.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+          }
+        }
+        deck30 = list;
+        if (keepId) {
+          const pos = deck30.findIndex(function (x) { return x.id === keepId; });
+          state30.idx = pos >= 0 ? pos : 0;
+        } else {
+          state30.idx = 0;
+        }
+        state30.flipped = false;
+        renderF30Stage();
+      }
+
+      function renderF30Gate() {
+        stopAudio();
+        const dn = state30.gateFor;
+        const host = document.getElementById("stageHost");
+        document.getElementById("markRow").style.display = "none";
+        document.getElementById("navRow").style.display = "none";
+        host.innerHTML = `
+          <div class="gate" id="gateBox30">
+            <div class="gate-icon" aria-hidden="true">🔒</div>
+            <h2 class="gate-title">30 ngày giao tiếp · Ngày ${pad2(dn)}</h2>
+            <p class="gate-sub">Ngày 01 mở miễn phí để học thử. Nhập mật mã bộ 30 ngày để mở khóa Ngày 02–30 nhé!<br/>Có mã VIP? Nhập vào đây để mở cả TOPIK 3–6 và 30 ngày.</p>
+            <form class="gate-form" id="gateForm30" autocomplete="off">
+              <input class="gate-input" id="gateInput30" type="password" placeholder="Nhập mật mã..." autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Mật mã 30 ngày" />
+              <button class="gate-btn" id="gateBtn30" type="submit">Mở khóa</button>
+            </form>
+            <p class="gate-msg" id="gateMsg30" role="status" aria-live="polite"></p>
+          </div>
+        `;
+        const form = document.getElementById("gateForm30");
+        const input = document.getElementById("gateInput30");
+        const msg = document.getElementById("gateMsg30");
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          tryUnlock30(input.value);
+        });
+        input.addEventListener("input", function () {
+          if (msg.textContent) { msg.textContent = ""; msg.classList.remove("ok"); }
+        });
+        setTimeout(function () { try { input.focus(); } catch (_) {} }, 60);
+      }
+
+      function gateMsg30(text, ok) {
+        const el = document.getElementById("gateMsg30");
+        if (!el) return;
+        el.textContent = text;
+        el.classList.toggle("ok", !!ok);
+      }
+
+      function tryUnlock30(raw) {
+        const code = String(raw || "").trim();
+        if (!code) { gateMsg30("Hãy nhập mật mã trước nhé!"); return; }
+        if (!F30_LOCKED) { gateMsg30("Chưa có dữ liệu khóa cho 30 ngày giao tiếp."); return; }
+        const btn = document.getElementById("gateBtn30");
+        if (btn) { btn.disabled = true; btn.textContent = "Đang mở khóa..."; }
+        gateMsg30("");
+        setTimeout(function () {
+          let opened30 = false;
+          try { opened30 = open30dWithCode(code); } catch (_) { opened30 = false; }
+          if (!opened30) {
+            gateMsg30("Mật mã chưa đúng cho 30 ngày giao tiếp. Bạn kiểm tra lại giúp mình nhé!");
+            if (btn) { btn.disabled = false; btn.textContent = "Mở khóa"; }
+            return;
+          }
+          // Mã VIP mở luôn TOPIK 3–6; mật mã 30 ngày thì không.
+          let openedTopik = [];
+          try { openedTopik = openLevelsWithCode(code); } catch (_) { openedTopik = []; }
+          finishF30Unlock(openedTopik);
+        }, 40);
+      }
+
+      function finishF30Unlock(openedTopik) {
+        if (openedTopik && openedTopik.length) {
+          rebuildAll();
+          if (state.gateFor !== null) {
+            const want = state.gateFor;
+            state.gateFor = null;
+            if (unlockedSet.has(want)) state.lv = String(want);
+            else if (state.lv !== "all" && isLocked(Number(state.lv))) state.lv = "all";
+          }
+          buildTabs();
+          updateTopikStats();
+          rebuildCategories();
+        }
+        rebuildF30();
+        const wantDay = state30.gateFor;
+        state30.gateFor = null;
+        if (wantDay !== null && wantDay >= 1 && wantDay <= F30_DAY_COUNT) state30.day = wantDay;
+        try { sessionStorage.setItem(F30_DAY_KEY, String(state30.day)); } catch (_) {}
+        buildDayStrip();
+        renderF30Head();
+        rebuildF30Categories();
+        updateF30Stats();
+        rebuildF30Deck();
+        scrollDayChipIntoView();
+        showToast(openedTopik && openedTopik.length
+          ? "✅ Đã mở khóa 30 ngày + TOPIK " + openedTopik.join(", ")
+          : "✅ Đã mở khóa 30 ngày giao tiếp");
+      }
+
+      // After VIP unlocked 30-day data from the TOPIK gate (view stays on TOPIK)
+      function refreshF30AfterUnlock() {
+        if (state30.gateFor !== null) state30.gateFor = null;
+        rebuildF30();
+        buildDayStrip();
+        if (section === SECTION_30D) {
+          renderF30Head();
+          rebuildF30Categories();
+          updateF30Stats();
+          rebuildF30Deck();
+          scrollDayChipIntoView();
+        }
+      }
+
+      function showF30Gate(dayNum) {
+        state30.gateFor = dayNum;
+        deck30 = [];
+        state30.idx = 0;
+        state30.flipped = false;
+        renderF30Stage();
+      }
+
+      function renderF30Stage() {
+        if (section !== SECTION_30D) return;
+        stopAudio();
+        if (state30.gateFor !== null) { renderF30Gate(); return; }
+
+        const host = document.getElementById("stageHost");
+        const markRow = document.getElementById("markRow");
+        const navRow = document.getElementById("navRow");
+        const counter = document.getElementById("counter");
+        const btnPrev = document.getElementById("btnPrev");
+        const btnNext = document.getElementById("btnNext");
+        markRow.style.display = "";
+        navRow.style.display = "";
+        markRow.style.visibility = "visible";
+        navRow.style.visibility = "visible";
+
+        if (!deck30.length) {
+          host.innerHTML = '<div class="empty">Không có câu nào khớp bộ lọc hiện tại.<br/>Hãy thử đổi chủ đề, trạng thái hoặc từ khóa tìm kiếm nhé!</div>';
+          markRow.style.visibility = "hidden";
+          counter.textContent = "0 / 0";
+          btnPrev.disabled = true;
+          btnNext.disabled = true;
+          return;
+        }
+        if (state30.idx >= deck30.length) state30.idx = deck30.length - 1;
+        if (state30.idx < 0) state30.idx = 0;
+
+        const item = deck30[state30.idx];
+        const st = getStatus30(item.id);
+        const stBadge =
+          st === "mastered"
+            ? '<span class="status-tag status-mastered">✅ Đã thuộc</span>'
+            : st === "review"
+            ? '<span class="status-tag status-review">🔄 Cần ôn</span>'
+            : '<span class="status-tag">Mới</span>';
+        const krLen = String(item.kr || "").length;
+        const sizeCls = krLen > 22 ? " xlong" : krLen > 14 ? " long" : "";
+        const meta = "Ngày " + pad2(item._day) + " · #" + item.no + (item.cat ? " · " + esc(item.cat) : "");
+
+        host.innerHTML = `
+          <div class="stage">
+            <div class="card3d ${state30.flipped ? "flipped" : ""}" id="card30d">
+              <div class="face face-front">
+                <div class="card-meta">
+                  <span class="pill">${meta}</span>
+                  ${stBadge}
+                </div>
+                <div class="front-center">
+                  <div class="kr-phrase${sizeCls}">${esc(item.kr)}</div>
+                  <button class="audio-btn" id="play30Front" type="button">🔊 Nghe phát âm</button>
+                </div>
+                <div class="hint">Chạm vào thẻ để xem nghĩa tiếng Việt</div>
+              </div>
+              <div class="face face-back">
+                <div class="card-meta">
+                  <span class="pill">${meta}</span>
+                  ${stBadge}
+                </div>
+                <div class="back-body">
+                  <div class="kr-small">${esc(item.kr)}</div>
+                  <div class="vi-meaning">${esc(item.vi)}</div>
+                  <div class="back-actions-inline">
+                    <button class="audio-btn" id="play30Back" type="button">🔊 Nghe lại</button>
+                  </div>
+                </div>
+                <div class="hint">Chạm để lật lại · Vuốt trái/phải để đổi thẻ</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const cardEl = document.getElementById("card30d");
+        cardEl.addEventListener("click", function (e) {
+          if (e.target.closest("button")) return;
+          state30.flipped = !state30.flipped;
+          cardEl.classList.toggle("flipped", state30.flipped);
+        });
+
+        const fw = document.getElementById("play30Front");
+        fw.addEventListener("click", function (e) { e.stopPropagation(); playTTS(item.kr, fw); });
+        const bw = document.getElementById("play30Back");
+        bw.addEventListener("click", function (e) { e.stopPropagation(); playTTS(item.kr, bw); });
+
+        let startX = 0, startY = 0;
+        cardEl.addEventListener("touchstart", function (e) {
+          startX = e.changedTouches[0].clientX;
+          startY = e.changedTouches[0].clientY;
+        }, { passive: true });
+        cardEl.addEventListener("touchend", function (e) {
+          const dx = e.changedTouches[0].clientX - startX;
+          const dy = e.changedTouches[0].clientY - startY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) f30Next(); else f30Prev();
+          }
+        }, { passive: true });
+
+        counter.textContent = (state30.idx + 1) + " / " + deck30.length;
+        btnPrev.disabled = state30.idx === 0;
+        btnNext.disabled = state30.idx >= deck30.length - 1;
+      }
+
+      function selectF30Day(n) {
+        if (n < 1 || n > F30_DAY_COUNT) return;
+        const d = f30Days[n - 1];
+        if (!d) return;
+        state30.day = n;
+        try { sessionStorage.setItem(F30_DAY_KEY, String(n)); } catch (_) {}
+        state30.cat = "all";
+        state30.status = "all";
+        state30.q = "";
+        state30.idx = 0;
+        state30.flipped = false;
+        state30.gateFor = null;
+        const qi = document.getElementById("searchInput30");
+        if (qi) qi.value = "";
+        const si = document.getElementById("statusSelect30");
+        if (si) si.value = "all";
+        renderF30Head();
+        rebuildF30Categories();
+        updateF30Stats();
+        scrollDayChipIntoView();
+        if (d.locked) { showF30Gate(n); return; }
+        rebuildF30Deck();
+      }
+
+      function f30Next() {
+        if (state30.gateFor !== null || !deck30.length || state30.idx >= deck30.length - 1) return;
+        state30.idx++;
+        state30.flipped = false;
+        renderF30Stage();
+      }
+      function f30Prev() {
+        if (state30.gateFor !== null || !deck30.length || state30.idx <= 0) return;
+        state30.idx--;
+        state30.flipped = false;
+        renderF30Stage();
+      }
+
+      function markCurrent30(status) {
+        if (state30.gateFor !== null || !deck30.length) return;
+        const item = deck30[state30.idx];
+        const cur = getStatus30(item.id);
+        if (cur === status) {
+          setStatus30(item.id, "new");
+          showToast(status === "mastered" ? "↩️ Đã bỏ đánh dấu «Đã thuộc»" : "↩️ Đã bỏ khỏi danh sách ôn");
+          updateF30Stats();
+          if (state30.status !== "all") { rebuildF30Deck(); return; }
+          renderF30Stage();
+          return;
+        }
+        setStatus30(item.id, status);
+        updateF30Stats();
+        if (state30.status !== "all" && state30.status !== status) { rebuildF30Deck(); return; }
+        if (state30.idx < deck30.length - 1) state30.idx++;
+        state30.flipped = false;
+        renderF30Stage();
+      }
+
+      // ---- Section switch (TOPIK 1–6 <-> 30 ngày giao tiếp) ----
+      const appSwitch = document.getElementById("appSwitch");
+      function updateSectionUI() {
+        const is30 = section === SECTION_30D;
+        const tv = document.getElementById("topikView");
+        const v30 = document.getElementById("view30d");
+        if (tv) tv.hidden = is30;
+        if (v30) v30.hidden = !is30;
+        const brandText = document.getElementById("brandText");
+        if (brandText) brandText.textContent = is30 ? "🗣️ 30 ngày giao tiếp" : "🗂️ Thẻ lật TOPIK 1–6";
+        if (appSwitch) {
+          Array.prototype.forEach.call(appSwitch.querySelectorAll(".switch-btn"), function (b) {
+            const on = b.dataset.section === section;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+        }
+      }
+
+      function setSection(sec) {
+        if (sec !== "topik" && sec !== SECTION_30D) return;
+        if (sec === section) return;
+        section = sec;
+        try { sessionStorage.setItem(SECTION_KEY, section); } catch (_) {}
+        stopAudio();
+        updateSectionUI();
+        if (section === "topik") {
+          updateStats();
+          rebuildCategories();
+          rebuildDeck();
+        } else {
+          rebuildF30();
+          buildDayStrip();
+          renderF30Head();
+          rebuildF30Categories();
+          updateStats();
+          rebuildF30Deck();
+          scrollDayChipIntoView();
+        }
+      }
+
+      if (appSwitch) {
+        appSwitch.addEventListener("click", function (e) {
+          const btn = e.target.closest(".switch-btn");
+          if (!btn) return;
+          setSection(btn.dataset.section);
+        });
+      }
+      if (dayStrip) {
+        dayStrip.addEventListener("click", function (e) {
+          const btn = e.target.closest(".day-chip");
+          if (!btn) return;
+          selectF30Day(Number(btn.dataset.day));
+        });
+      }
+      const btnOpen30 = document.getElementById("btnOpen30");
+      if (btnOpen30) {
+        btnOpen30.addEventListener("click", function () {
+          if (f30Unlocked) return;
+          selectF30Day(state30.day >= 2 ? state30.day : 2);
+        });
+      }
+      const searchInput30 = document.getElementById("searchInput30");
+      if (searchInput30) {
+        searchInput30.addEventListener("input", function (e) {
+          state30.q = e.target.value;
+          rebuildF30Deck();
+        });
+      }
+      const catSelect30 = document.getElementById("catSelect30");
+      if (catSelect30) {
+        catSelect30.addEventListener("change", function (e) {
+          state30.cat = e.target.value;
+          rebuildF30Deck();
+        });
+      }
+      const statusSelect30 = document.getElementById("statusSelect30");
+      if (statusSelect30) {
+        statusSelect30.addEventListener("change", function (e) {
+          state30.status = e.target.value;
+          rebuildF30Deck();
+        });
+      }
+      const shuffleBtn30 = document.getElementById("shuffleBtn30");
+      if (shuffleBtn30) {
+        shuffleBtn30.addEventListener("click", function (e) {
+          state30.shuffle = !state30.shuffle;
+          e.currentTarget.classList.toggle("active", state30.shuffle);
+          e.currentTarget.setAttribute("aria-pressed", state30.shuffle ? "true" : "false");
+          rebuildF30Deck(deck30.length && deck30[state30.idx] ? deck30[state30.idx].id : null);
+        });
+      }
+
+      let toastTimer = null;
+      function showToast(text) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = text;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+
+      // ---- Level tabs ----
+      const levelTabs = document.getElementById("levelTabs");
+      function buildTabs() {
+        levelTabs.innerHTML = "";
+        const items = [{ v: "all", label: "Tất cả · " + fmt(ALL.length) }];
+        for (let i = 0; i < LEVELS.length; i++) {
+          const l = LEVELS[i];
+          items.push({
+            v: String(l),
+            label: "TOPIK " + l + " · " + fmt(LEVEL_TOTAL[l] || 0) + (isLocked(l) ? " 🔒" : ""),
+          });
+        }
+        items.forEach(function (it) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "tab-btn" + (state.lv === it.v ? " active" : "");
+          b.dataset.lv = it.v;
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-selected", state.lv === it.v ? "true" : "false");
+          b.textContent = it.label;
+          levelTabs.appendChild(b);
+        });
+      }
+      function updateActiveTab() {
+        Array.prototype.forEach.call(levelTabs.querySelectorAll(".tab-btn"), function (b) {
+          const on = b.dataset.lv === state.lv;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+      }
+
+      // ---- Stats ----
+      function computeStats() {
+        const perMastered = {};
+        const perReview = {};
+        for (let i = 0; i < LEVELS.length; i++) { perMastered[LEVELS[i]] = 0; perReview[LEVELS[i]] = 0; }
+        let mastered = 0, review = 0;
+        for (let i = 0; i < ALL.length; i++) {
+          const it = ALL[i];
+          const st = getStatus(it.id);
+          if (st === "mastered") { mastered++; perMastered[it.lv]++; }
+          else if (st === "review") { review++; perReview[it.lv]++; }
+        }
+        return { mastered: mastered, review: review, perMastered: perMastered, perReview: perReview };
       }
 
       function updateStats() {
-        let mastered = 0;
-        for (let i = 0; i < ALL.length; i++) {
-          if (getStatus(ALL[i].id) === "mastered") mastered++;
+        if (section === SECTION_30D) { updateF30Stats(); return; }
+        updateTopikStats();
+      }
+
+      function updateTopikStats() {
+        const s = computeStats();
+        const pill = document.getElementById("statsPill");
+        const fill = document.getElementById("progressFill");
+        const curLv = state.lv === "all" ? null : Number(state.lv);
+
+        if (section !== SECTION_30D) {
+          if (curLv !== null && isLocked(curLv)) {
+            pill.textContent = "🔒 TOPIK " + curLv + " · " + fmt(LEVEL_TOTAL[curLv] || 0) + " từ";
+            fill.style.width = "0%";
+          } else {
+            const scopeTotal = curLv === null ? ALL.length : (LEVEL_TOTAL[curLv] || 0);
+            const scopeMastered = curLv === null ? s.mastered : (s.perMastered[curLv] || 0);
+            const pct = scopeTotal ? (scopeMastered / scopeTotal) * 100 : 0;
+            pill.textContent = "Đã thuộc " + fmt(scopeMastered) + " / " + fmt(scopeTotal) + " · " + pct.toFixed(1) + "%";
+            fill.style.width = pct + "%";
+          }
         }
-        document.getElementById("statsPill").textContent =
-          "Đã thuộc " + mastered.toLocaleString("vi-VN") + " / " + ALL.length.toLocaleString("vi-VN");
-        const pct = ALL.length ? Math.round((mastered / ALL.length) * 1000) / 10 : 0;
-        document.getElementById("progressFill").style.width = pct + "%";
+
+        const host = document.getElementById("lpList");
+        host.innerHTML = "";
+        for (let i = 0; i < LEVELS.length; i++) {
+          const l = LEVELS[i];
+          const locked = isLocked(l);
+          const t = LEVEL_TOTAL[l] || 0;
+          const m = s.perMastered[l] || 0;
+          const r = s.perReview[l] || 0;
+          const p = locked ? 0 : (t ? (m / t) * 100 : 0);
+
+          const row = document.createElement("div");
+          row.className = "lp-row";
+
+          const name = document.createElement("span");
+          name.className = "lp-name";
+          name.textContent = "TOPIK " + l + (locked ? " 🔒" : "");
+
+          const track = document.createElement("div");
+          track.className = "lp-track";
+          const lpFill = document.createElement("div");
+          lpFill.className = "lp-fill";
+          lpFill.style.width = p + "%";
+          track.appendChild(lpFill);
+
+          const num = document.createElement("span");
+          num.className = "lp-num";
+          num.textContent = locked
+            ? "Đã khóa · " + fmt(t) + " từ"
+            : fmt(m) + " / " + fmt(t) + " · " + p.toFixed(1) + "%" + (r ? " · ôn " + fmt(r) : "");
+
+          row.appendChild(name);
+          row.appendChild(track);
+          row.appendChild(num);
+          host.appendChild(row);
+        }
       }
 
       function rebuildCategories() {
         const sel = document.getElementById("catSelect");
         const cats = new Set();
-        for (const item of ALL) {
-          if (state.lv === "all" || String(item.lv) === state.lv) {
-            if (item.cat) cats.add(item.cat);
+        const lvNum = state.lv === "all" ? null : Number(state.lv);
+        if (lvNum === null || !isLocked(lvNum)) {
+          for (let i = 0; i < ALL.length; i++) {
+            const item = ALL[i];
+            if (state.lv === "all" || String(item.lv) === state.lv) {
+              if (item.cat) cats.add(item.cat);
+            }
           }
         }
         const prev = state.cat;
         sel.innerHTML = '<option value="all">Tất cả chủ đề</option>';
-        Array.from(cats).sort().forEach((c) => {
+        Array.from(cats).sort(function (a, b) { return a.localeCompare(b, "vi"); }).forEach(function (c) {
           const opt = document.createElement("option");
           opt.value = c;
           opt.textContent = c;
@@ -587,27 +1987,31 @@
       }
 
       function rebuildDeck(keepId) {
-        const q = state.q.trim().toLowerCase();
-        let list = ALL.filter((item) => {
-          if (state.lv !== "all" && String(item.lv) !== state.lv) return false;
-          if (state.cat !== "all" && item.cat !== state.cat) return false;
-          if (state.status !== "all" && getStatus(item.id) !== state.status) return false;
-          if (q) {
-            const hay = (item.kr + " " + item.vi + " " + item.ex_kr + " " + item.ex_vi).toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        });
+        if (section !== "topik") return;
+        if (state.gateFor !== null) { renderCard(); return; }
+        const q = norm(state.q.trim());
+        const lv = state.lv;
+        const cat = state.cat;
+        const st = state.status;
+        let list = [];
+        for (let i = 0; i < ALL.length; i++) {
+          const item = ALL[i];
+          if (lv !== "all" && String(item.lv) !== lv) continue;
+          if (cat !== "all" && item.cat !== cat) continue;
+          if (st !== "all" && getStatus(item.id) !== st) continue;
+          if (q && item._q.indexOf(q) === -1) continue;
+          list.push(item);
+        }
 
         if (state.shuffle) {
           for (let i = list.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            [list[i], list[j]] = [list[j], list[i]];
+            const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
           }
         }
         deck = list;
         if (keepId) {
-          const pos = deck.findIndex((x) => x.id === keepId);
+          const pos = deck.findIndex(function (x) { return x.id === keepId; });
           state.idx = pos >= 0 ? pos : 0;
         } else {
           state.idx = 0;
@@ -616,65 +2020,167 @@
         renderCard();
       }
 
+      // ---- Audio (TTS) ----
+      // In the Pickle mini-app there is a Flask backend at /api/tts (Papago Korean voice,
+      // nữ kyuri / nam jinho). On a static host such as GitHub Pages there is no /api/tts,
+      // so we speak with the browser's Korean Web Speech voice (ko-KR) right away, with no failed request.
       let activeBtn = null;
-      let playToken = 0;
-      let lastPlayAt = 0;
+      let playSeq = 0;
+      let apiTtsMode = "unknown"; // "unknown" | "on" | "off"
 
-      function setPlaying(btn) {
-        if (activeBtn) activeBtn.classList.remove("playing");
-        activeBtn = btn || null;
-        if (activeBtn) activeBtn.classList.add("playing");
+      // --- Browser Korean voice (static web fallback) ---
+      const speechSynth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      const IN_APP_BROWSER = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Zalo|KAKAOTALK/i.test(navigator.userAgent || "");
+      const KO_MALE_VOICE = /(injoon|jinho|minsu|gildong|male|\bnam\b)/i;
+      const KO_FEMALE_VOICE = /(yuna|sora|heami|kyuri|sun-?hi|female)/i;
+      let koVoices = [];
+      let voiceNoticeShown = false;
+
+      function refreshKoVoices() {
+        if (!speechSynth) return;
+        let voices = [];
+        try { voices = speechSynth.getVoices() || []; } catch (_) { voices = []; }
+        koVoices = voices.filter(function (v) { return /^ko([-_]|$)/i.test(v.lang || ""); });
       }
-
-      function speak(text, btn) {
-        if (!text) return;
-        const token = ++playToken;
-        setPlaying(btn);
-
-        if (!synth) {
-          setPlaying(null);
+      if (speechSynth) {
+        refreshKoVoices();
+        try {
+          if (typeof speechSynth.addEventListener === "function") {
+            speechSynth.addEventListener("voiceschanged", refreshKoVoices);
+          } else {
+            speechSynth.onvoiceschanged = refreshKoVoices;
+          }
+        } catch (_) {}
+      }
+      function pickKoVoice(pref) {
+        if (!speechSynth) return null;
+        if (!koVoices.length) refreshKoVoices();
+        if (!koVoices.length) return null;
+        const wantMale = pref === "jinho";
+        const byGender = koVoices.filter(function (v) {
+          const name = v.name || "";
+          return wantMale ? KO_MALE_VOICE.test(name) : KO_FEMALE_VOICE.test(name);
+        });
+        if (byGender.length) return byGender[0];
+        if (!wantMale) {
+          const notMale = koVoices.filter(function (v) { return !KO_MALE_VOICE.test(v.name || ""); });
+          if (notMale.length) return notMale[0];
+        }
+        return koVoices[0];
+      }
+      function showVoiceNotice(msg) {
+        if (voiceNoticeShown) return;
+        voiceNoticeShown = true;
+        showToast(msg || (IN_APP_BROWSER
+          ? "Mở bằng Safari hoặc Chrome để nghe phát âm (trình duyệt trong app Facebook chặn âm thanh khá thường xuyên)."
+          : "Không phát được âm thanh. Hãy mở bằng Safari hoặc Chrome để nghe phát âm."));
+      }
+      function speakInBrowser(text, seq, done) {
+        if (!speechSynth) {
+          done();
           showVoiceNotice("Trình duyệt này không hỗ trợ đọc tiếng Hàn. Hãy mở bằng Safari hoặc Chrome để nghe phát âm.");
           return;
         }
-        if (!koVoice) koVoice = pickKoVoice();
-
-        // chỉ huỷ khi đang đọc dở: huỷ vô điều kiện trước speak() có thể làm Safari bỏ qua câu mới
-        try {
-          if (synth.speaking || synth.pending) synth.cancel();
-        } catch (_) {}
-
+        const voice = pickKoVoice(currentVoice);
+        // Only cancel when something is playing: an unconditional cancel() before speak()
+        // can make Safari drop the new utterance.
+        try { if (speechSynth.speaking || speechSynth.pending) speechSynth.cancel(); } catch (_) {}
         const u = new SpeechSynthesisUtterance(text);
         u.lang = "ko-KR";
-        if (koVoice) u.voice = koVoice;
-        u.rate = 0.92;
+        if (voice) u.voice = voice;
+        u.rate = 0.82; // slightly slower for learners, like the slowed server voice
         u.pitch = 1;
         u.volume = 1;
-
-        const done = () => { if (token === playToken) setPlaying(null); };
-        u.onend = done;
-        u.onerror = () => {
+        let finished = false;
+        const finish = function () {
+          if (finished) return;
+          finished = true;
           done();
-          if (token === playToken) showVoiceNotice();
         };
-
+        u.onend = finish;
+        u.onerror = function () {
+          finish();
+          if (seq === playSeq) showVoiceNotice();
+        };
         try {
-          synth.speak(u);
+          speechSynth.speak(u);
         } catch (_) {
-          done();
+          finish();
           showVoiceNotice();
           return;
         }
-
-        // Nếu engine im lặng (bị chặn trong app), báo nhẹ cho người học
-        setTimeout(() => {
-          if (token !== playToken) return;
+        // Some in-app browsers accept speak() but stay silent — tell the learner once instead of failing silently.
+        setTimeout(function () {
+          if (seq !== playSeq || finished) return;
           let busy = false;
-          try { busy = synth.speaking || synth.pending; } catch (_) { busy = false; }
+          try { busy = speechSynth.speaking || speechSynth.pending; } catch (_) { busy = false; }
           if (!busy) {
-            setPlaying(null);
-            if (!noticeShown) showVoiceNotice();
+            finish();
+            showVoiceNotice();
           }
         }, 1100);
+      }
+      // Detect whether the server endpoint exists: static hosts (e.g. *.github.io) never have it.
+      (function detectTtsBackend() {
+        let host = "";
+        try { host = String(location.hostname || "").toLowerCase(); } catch (_) {}
+        if (location.protocol === "file:" || /(^|\.)github\.io$/.test(host)) {
+          apiTtsMode = "off";
+          return;
+        }
+        if (typeof fetch !== "function") return;
+        fetch("api/load", { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { apiTtsMode = (j && j.ok && j.tts) ? "on" : "off"; })
+          .catch(function () { /* network hiccup: keep "unknown" so playTTS still tries /api/tts first */ });
+      })();
+
+      function stopAudio() {
+        playSeq++;
+        try { audio.pause(); } catch (_) {}
+        if (speechSynth) {
+          try {
+            if (speechSynth.speaking || speechSynth.pending) speechSynth.cancel();
+          } catch (_) {}
+        }
+        if (activeBtn) { activeBtn.classList.remove("playing"); activeBtn = null; }
+      }
+      function playTTS(text, btn) {
+        if (!text) return;
+        stopAudio();
+        const seq = playSeq;
+        activeBtn = btn || null;
+        if (activeBtn) activeBtn.classList.add("playing");
+
+        const done = function () {
+          if (seq === playSeq && activeBtn) activeBtn.classList.remove("playing");
+        };
+
+        // Static web (GitHub Pages): speak immediately with the browser's Korean voice.
+        if (apiTtsMode === "off") {
+          speakInBrowser(text, seq, done);
+          return;
+        }
+
+        let fellBack = false;
+        const fallback = function () {
+          if (fellBack || seq !== playSeq) return;
+          fellBack = true;
+          try { audio.pause(); } catch (_) {}
+          if (apiTtsMode === "unknown") apiTtsMode = "off";
+          speakInBrowser(text, seq, done);
+        };
+        audio.onended = done;
+        audio.onerror = fallback;
+        // Slower pace (Papago speed=2, about 15% slower) is generated on the server (v=3).
+        audio.playbackRate = 1;
+        audio.src = "api/tts?q=" + encodeURIComponent(text) + "&voice=" + encodeURIComponent(currentVoice) + "&v=3";
+        try {
+          const p = audio.play();
+          if (p && p.catch) p.catch(fallback);
+        } catch (_) {
+          fallback();
+        }
       }
 
       function esc(s) {
@@ -685,20 +2191,128 @@
           .replace(/"/g, "&quot;");
       }
 
+      // ---- Passcode gate ----
+      function showGate(lv) {
+        state.gateFor = lv;
+        deck = [];
+        state.idx = 0;
+        state.flipped = false;
+        renderCard();
+      }
+
+      function renderGate() {
+        stopAudio();
+        const lv = state.gateFor;
+        const host = document.getElementById("stageHost");
+        document.getElementById("markRow").style.display = "none";
+        document.getElementById("navRow").style.display = "none";
+
+        host.innerHTML = `
+          <div class="gate" id="gateBox">
+            <div class="gate-icon" aria-hidden="true">🔒</div>
+            <h2 class="gate-title">TOPIK ${lv} · Nhập mật mã</h2>
+            <p class="gate-sub">TOPIK 1–2 mở tự do. Nhập mật mã của TOPIK ${lv} để xem bộ từ vựng này nhé!<br/>Có mã VIP? Nhập vào đây để mở khóa cả TOPIK 3–6.</p>
+            <form class="gate-form" id="gateForm" autocomplete="off">
+              <input class="gate-input" id="gateInput" type="password" placeholder="Nhập mật mã..." autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Mật mã" />
+              <button class="gate-btn" id="gateBtn" type="submit">Mở khóa</button>
+            </form>
+            <p class="gate-msg" id="gateMsg" role="status" aria-live="polite"></p>
+          </div>
+        `;
+
+        const form = document.getElementById("gateForm");
+        const input = document.getElementById("gateInput");
+        const msg = document.getElementById("gateMsg");
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          tryUnlock(input.value);
+        });
+        input.addEventListener("input", function () {
+          if (msg.textContent) { msg.textContent = ""; msg.classList.remove("ok"); }
+        });
+        setTimeout(function () { try { input.focus(); } catch (_) {} }, 60);
+      }
+
+      function gateMsg(text, ok) {
+        const el = document.getElementById("gateMsg");
+        if (!el) return;
+        el.textContent = text;
+        el.classList.toggle("ok", !!ok);
+      }
+
+      function tryUnlock(raw) {
+        const code = String(raw || "").trim();
+        if (!code) { gateMsg("Hãy nhập mật mã trước nhé!"); return; }
+        if (!LOCKED) { gateMsg("Chưa có dữ liệu khóa cho TOPIK 3–6."); return; }
+        const btn = document.getElementById("gateBtn");
+        const wantLv = state.gateFor;
+        if (btn) { btn.disabled = true; btn.textContent = "Đang mở khóa..."; }
+        gateMsg("");
+
+        setTimeout(function () {
+          let opened = [];
+          try { opened = openLevelsWithCode(code); } catch (_) { opened = []; }
+          if (!opened.length) {
+            gateMsg("Mật mã chưa đúng cho TOPIK " + wantLv + ". Bạn kiểm tra lại giúp mình nhé!");
+            if (btn) { btn.disabled = false; btn.textContent = "Mở khóa"; }
+            return;
+          }
+          // Mã VIP mở luôn bộ 30 ngày giao tiếp; mã TOPIK thì không.
+          let opened30 = false;
+          try { opened30 = open30dWithCode(code); } catch (_) { opened30 = false; }
+          finishUnlock(opened, opened30);
+        }, 40);
+      }
+
+      function finishUnlock(opened, opened30) {
+        rebuildAll();
+        const want = state.gateFor;
+        state.gateFor = null;
+        if (want !== null && unlockedSet.has(want)) state.lv = String(want);
+        else if (opened.length) state.lv = String(opened[0]);
+        else if (state.lv !== "all" && isLocked(Number(state.lv))) state.lv = "all";
+
+        buildTabs();
+        updateStats();
+        rebuildCategories();
+        rebuildDeck();
+        if (opened30) refreshF30AfterUnlock();
+        showToast("✅ Đã mở khóa TOPIK " + opened.join(", ") + (opened30 ? " + 30 ngày" : ""));
+      }
+
+      function selectLevel(val) {
+        state.lv = val;
+        updateActiveTab();
+        updateStats();
+        rebuildCategories();
+        const lvNum = Number(val);
+        if (val !== "all" && isLocked(lvNum)) {
+          showGate(lvNum);
+          return;
+        }
+        state.gateFor = null;
+        rebuildDeck();
+      }
+
       function renderCard() {
+        if (section !== "topik") return;
+        stopAudio();
+        if (state.gateFor !== null) { renderGate(); return; }
+
         const host = document.getElementById("stageHost");
         const markRow = document.getElementById("markRow");
+        const navRow = document.getElementById("navRow");
         const counter = document.getElementById("counter");
         const btnPrev = document.getElementById("btnPrev");
         const btnNext = document.getElementById("btnNext");
-
-        // Đổi thẻ thì dừng câu đang đọc
-        playToken++;
-        setPlaying(null);
-        if (synth) { try { synth.cancel(); } catch (_) {} }
+        markRow.style.display = "";
+        navRow.style.display = "";
 
         if (!deck.length) {
-          host.innerHTML = '<div class="empty">Không có từ nào khớp bộ lọc hiện tại.<br/>Hãy thử đổi chủ đề hoặc trạng thái nhé!</div>';
+          const lockedNote = LOCK_LEVELS.some(isLocked)
+            ? "<br/>TOPIK 3–6 đang khóa — chạm tab 🔒 để nhập mật mã nhé!"
+            : "";
+          host.innerHTML = '<div class="empty">Không có từ nào khớp bộ lọc hiện tại.<br/>Hãy thử đổi cấp độ, chủ đề hoặc trạng thái nhé!' + lockedNote + "</div>";
           markRow.style.visibility = "hidden";
           counter.textContent = "0 / 0";
           btnPrev.disabled = true;
@@ -740,9 +2354,11 @@
                 </div>
                 <div class="back-body">
                   <div class="vi-meaning">${esc(item.vi)}</div>
+                  ${item.en ? '<div class="en-meaning">' + esc(item.en) + '</div>' : ""}
                   <div class="ex-box">
                     <div class="ex-kr">${esc(item.ex_kr || "—")}</div>
                     <div class="ex-vi">${esc(item.ex_vi || "")}</div>
+                    ${item.ex_en ? '<div class="ex-en">' + esc(item.ex_en) + '</div>' : ""}
                   </div>
                   <div class="back-actions-inline">
                     <button class="audio-btn" id="playWordBack" type="button">🔊 Nghe từ</button>
@@ -756,28 +2372,28 @@
         `;
 
         const cardEl = document.getElementById("card3d");
-        cardEl.addEventListener("click", () => {
+        cardEl.addEventListener("click", function () {
           state.flipped = !state.flipped;
           cardEl.classList.toggle("flipped", state.flipped);
         });
 
         const fw = document.getElementById("playWordFront");
-        fw.addEventListener("click", (e) => { e.stopPropagation(); speak(item.kr, fw); });
+        fw.addEventListener("click", function (e) { e.stopPropagation(); playTTS(item.kr, fw); });
 
         const bw = document.getElementById("playWordBack");
-        bw.addEventListener("click", (e) => { e.stopPropagation(); speak(item.kr, bw); });
+        bw.addEventListener("click", function (e) { e.stopPropagation(); playTTS(item.kr, bw); });
 
         const be = document.getElementById("playExBack");
         if (be) {
-          be.addEventListener("click", (e) => { e.stopPropagation(); speak(item.ex_kr, be); });
+          be.addEventListener("click", function (e) { e.stopPropagation(); playTTS(item.ex_kr, be); });
         }
 
         // Swipe support
         let startX = 0;
-        cardEl.addEventListener("touchstart", (e) => {
+        cardEl.addEventListener("touchstart", function (e) {
           startX = e.changedTouches[0].clientX;
         }, { passive: true });
-        cardEl.addEventListener("touchend", (e) => {
+        cardEl.addEventListener("touchend", function (e) {
           const dx = e.changedTouches[0].clientX - startX;
           if (Math.abs(dx) > 55) {
             if (dx < 0 && state.idx < deck.length - 1) { state.idx++; state.flipped = false; renderCard(); }
@@ -785,53 +2401,53 @@
           }
         }, { passive: true });
 
-        counter.textContent =
-          (state.idx + 1).toLocaleString("vi-VN") + " / " + deck.length.toLocaleString("vi-VN");
+        counter.textContent = (state.idx + 1) + " / " + deck.length;
         btnPrev.disabled = state.idx === 0;
         btnNext.disabled = state.idx >= deck.length - 1;
       }
 
-      document.getElementById("levelTabs").addEventListener("click", (e) => {
+      levelTabs.addEventListener("click", function (e) {
         const btn = e.target.closest(".tab-btn");
         if (!btn) return;
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.lv = btn.dataset.lv;
-        rebuildCategories();
-        rebuildDeck();
+        selectLevel(btn.dataset.lv);
       });
 
-      document.getElementById("catSelect").addEventListener("change", (e) => {
+      document.getElementById("catSelect").addEventListener("change", function (e) {
         state.cat = e.target.value;
         rebuildDeck();
       });
 
-      document.getElementById("statusSelect").addEventListener("change", (e) => {
+      document.getElementById("statusSelect").addEventListener("change", function (e) {
         state.status = e.target.value;
         rebuildDeck();
       });
 
-      document.getElementById("searchInput").addEventListener("input", (e) => {
+      document.getElementById("searchInput").addEventListener("input", function (e) {
         state.q = e.target.value;
         rebuildDeck();
       });
 
-      document.getElementById("shuffleBtn").addEventListener("click", (e) => {
+      document.getElementById("shuffleBtn").addEventListener("click", function (e) {
         state.shuffle = !state.shuffle;
         e.currentTarget.classList.toggle("active", state.shuffle);
-        rebuildDeck();
+        e.currentTarget.setAttribute("aria-pressed", state.shuffle ? "true" : "false");
+        rebuildDeck(deck.length && deck[state.idx] ? deck[state.idx].id : null);
       });
 
-      document.getElementById("btnPrev").addEventListener("click", () => {
+      document.getElementById("btnPrev").addEventListener("click", function () {
+        if (section === SECTION_30D) { f30Prev(); return; }
+        if (state.gateFor !== null) return;
         if (state.idx > 0) { state.idx--; state.flipped = false; renderCard(); }
       });
 
-      document.getElementById("btnNext").addEventListener("click", () => {
+      document.getElementById("btnNext").addEventListener("click", function () {
+        if (section === SECTION_30D) { f30Next(); return; }
+        if (state.gateFor !== null) return;
         if (state.idx < deck.length - 1) { state.idx++; state.flipped = false; renderCard(); }
       });
 
       function markCurrent(status) {
-        if (!deck.length) return;
+        if (state.gateFor !== null || !deck.length) return;
         const item = deck[state.idx];
         setStatus(item.id, status);
         updateStats();
@@ -844,12 +2460,72 @@
         renderCard();
       }
 
-      document.getElementById("btnReview").addEventListener("click", () => markCurrent("review"));
-      document.getElementById("btnMaster").addEventListener("click", () => markCurrent("mastered"));
+      document.getElementById("btnReview").addEventListener("click", function () {
+        if (section === SECTION_30D) { markCurrent30("review"); return; }
+        markCurrent("review");
+      });
+      document.getElementById("btnMaster").addEventListener("click", function () {
+        if (section === SECTION_30D) { markCurrent30("mastered"); return; }
+        markCurrent("mastered");
+      });
 
-      updateStats();
-      rebuildCategories();
-      rebuildDeck();
+      document.addEventListener("keydown", function (e) {
+        const t = e.target;
+        if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+        if (section === SECTION_30D) {
+          if (state30.gateFor !== null) return;
+          if (e.key === "ArrowRight") { f30Next(); }
+          else if (e.key === "ArrowLeft") { f30Prev(); }
+          else if (e.key === " " || e.key === "Enter") {
+            if (document.activeElement && document.activeElement.tagName === "BUTTON") return;
+            if (!deck30.length) return;
+            e.preventDefault();
+            state30.flipped = !state30.flipped;
+            const c30 = document.getElementById("card30d");
+            if (c30) c30.classList.toggle("flipped", state30.flipped);
+          }
+          return;
+        }
+        if (state.gateFor !== null) return;
+        if (e.key === "ArrowRight") {
+          if (state.idx < deck.length - 1) { state.idx++; state.flipped = false; renderCard(); }
+        } else if (e.key === "ArrowLeft") {
+          if (state.idx > 0) { state.idx--; state.flipped = false; renderCard(); }
+        } else if (e.key === " " || e.key === "Enter") {
+          if (document.activeElement && document.activeElement.tagName === "BUTTON") return;
+          if (!deck.length) return;
+          e.preventDefault();
+          state.flipped = !state.flipped;
+          const cardEl = document.getElementById("card3d");
+          if (cardEl) cardEl.classList.toggle("flipped", state.flipped);
+        }
+      });
+
+      try {
+        const savedDay = parseInt(sessionStorage.getItem(F30_DAY_KEY), 10);
+        if (savedDay >= 1 && savedDay <= F30_DAY_COUNT) state30.day = savedDay;
+      } catch (_) {}
+      restore30dSession();
+
+      addSearchIndex(FREE);
+      restoreSession();
+      rebuildAll();
+      rebuildF30();
+      buildTabs();
+      buildDayStrip();
+      updateVoiceUI();
+      updateSectionUI();
+      if (section === SECTION_30D) {
+        renderF30Head();
+        rebuildF30Categories();
+        updateStats();
+        rebuildF30Deck();
+        scrollDayChipIntoView();
+      } else {
+        updateStats();
+        rebuildCategories();
+        rebuildDeck();
+      }
     })();
   </script>
 </body>
