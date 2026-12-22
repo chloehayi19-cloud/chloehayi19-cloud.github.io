@@ -25,7 +25,8 @@ Web thẻ lật (flashcard) của K-Talk: 10.162 từ vựng TOPIK 1–6 và 30 
 
 ## Tính năng
 
-- Hai phần học chuyển qua lại: 🗂️ TOPIK 1–6 và 🗣️ 30 ngày giao tiếp
+- Ba phần chuyển qua lại: 🗂️ TOPIK 1–6, 🗣️ 30 ngày giao tiếp và 🤖 Khảo bài
+- 🤖 Khảo bài (chatbot cô giáo K-Talk): mỗi lượt 10 câu ngẫu nhiên trong Ngày 01–30 (Ngày 01 miễn phí; Ngày 02–30 dùng chung mật mã với Thẻ lật 30 ngày), chọn kiểu 🎯 Trắc nghiệm (4 đáp án) / ⌨️ Gõ câu tiếng Hàn (bỏ qua dấu câu, khoảng trắng dư) / 🎧 Nghe & chọn đáp án; bot phản hồi ngay kèm giải thích, tự động đọc phát âm (bật/tắt), tổng kết điểm x/10 với 🔁 Ôn lại câu sai và ▶️ Khảo lượt mới
 - Lọc theo cấp / ngày, chủ đề, trạng thái (chưa học / cần ôn / đã thuộc)
 - Tìm kiếm theo từ Hàn, nghĩa Việt, English
 - Trộn thẻ, lật thẻ, vuốt trái/phải để chuyển thẻ
