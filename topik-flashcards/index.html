@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Thẻ lật TOPIK 1–6</title>
   <meta name="theme-color" content="#0F294A" />
-  <meta name="description" content="Thẻ lật K-Talk: 10.162 từ vựng TOPIK 1–6 (TOPIK 1–2 miễn phí) và 30 ngày giao tiếp (Ngày 01 miễn phí): nghĩa tiếng Việt, câu ví dụ và phát âm tiếng Hàn." />
+  <meta name="description" content="Thẻ lật K-Talk: 10.162 từ vựng TOPIK 1–6 (file Excel TOPIK 1–2 miễn phí; thẻ lật TOPIK 1–2 tặng kèm miễn phí khi mua bộ TOPIK 3 trở lên) và 30 ngày giao tiếp (Ngày 01 miễn phí): nghĩa tiếng Việt, câu ví dụ và phát âm tiếng Hàn." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://chloehayi19-cloud.github.io/topik-flashcards/" />
   <meta property="og:site_name" content="K-Talk" />
@@ -657,7 +657,7 @@
       flex-wrap: wrap;
     }
 
-    /* Passcode gate for TOPIK 3-6 */
+    /* Passcode gate for TOPIK 1-6 */
     .gate, .q-gate {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1210,10 +1210,11 @@
   <script src="vocab-30d-locked.js"></script>
   <script>
     (function () {
-      const FREE_LEVELS = [1, 2];
-      const LOCK_LEVELS = [3, 4, 5, 6];
+      const FREE_LEVELS = [];
+      const LOCK_LEVELS = [1, 2, 3, 4, 5, 6];
+      const GIFT_LEVELS = [1, 2];            // tặng kèm miễn phí khi mua bộ TOPIK 3 trở lên (hoặc mã VIP)
       const LEVELS = [1, 2, 3, 4, 5, 6];
-      const UNLOCK_KEY_PREFIX = "ktalk_unlock_"; // per-level unlock state (ktalk_unlock_3 ... ktalk_unlock_6)
+      const UNLOCK_KEY_PREFIX = "ktalk_unlock_"; // per-level unlock state (ktalk_unlock_1 ... ktalk_unlock_6)
       const VOICE_KEY = "ktalk_tts_voice";       // saved reading voice: "kyuri" (female) or "jinho" (male)
       const VOICES = ["kyuri", "jinho"];
       const KTALK_COPY = "© Bản quyền thuộc về K-Talk. Tài liệu là công sức của đội ngũ K-Talk biên soạn dành riêng cho bạn. Mong bạn chỉ dùng để học cá nhân và không chia sẻ công khai nhé — sự tôn trọng của bạn là động lực để K-Talk làm thêm nhiều tài liệu hay nữa!";
@@ -1242,8 +1243,9 @@
 
       let ALL = [];
       let LEVEL_TOTAL = {};
-      const unlockedSet = new Set();   // levels 3-6 unlocked (and decrypted) in this session
+      const unlockedSet = new Set();   // levels 1-6 unlocked (and decrypted) in this session
       const decrypted = {};            // lv -> array of items
+      const levelKeys = {};            // lv -> Uint8Array content key (used for the TOPIK 1-2 gift from TOPIK 3-6)
 
       function fmt(n) { return Number(n).toLocaleString("vi-VN"); }
       function norm(s) {
@@ -1260,7 +1262,7 @@
           it._q = norm([it.kr, it.vi, it.en, it.ex_kr, it.ex_vi, it.ex_en, it.cat].join(" "));
         }
       }
-      function isLocked(lv) { return lv >= 3 && !unlockedSet.has(lv); }
+      function isLocked(lv) { return !unlockedSet.has(lv); }
       function lockedTotal(lv) {
         if (unlockedSet.has(lv)) return (LEVEL_TOTAL[lv] || 0);
         if (LOCKED && LOCKED.totals && LOCKED.totals[String(lv)] !== undefined) return Number(LOCKED.totals[String(lv)]);
@@ -1496,9 +1498,46 @@
         try { localStorage.setItem(UNLOCK_KEY_PREFIX + lv, bytesToHex(keyBytes)); } catch (_) {}
       }
 
+      function unlockLevelWithKey(lv, contentKey) {
+        if (unlockedSet.has(lv)) return false;
+        const items = decryptWithContentKey(lv, contentKey);
+        if (!items) return false;
+        decrypted[lv] = items;
+        addSearchIndex(items);
+        unlockedSet.add(lv);
+        levelKeys[lv] = contentKey;
+        saveUnlockKey(lv, contentKey);
+        return true;
+      }
+
+      // TOPIK 1-2 quà tặng kèm: máy đã nhập mã TOPIK 3-6 từ trước (localStorage chỉ lưu content key
+      // của cấp 3-6) vẫn mở được TOPIK 1-2 nhờ "bonus" trong bản ghi cấp 3-6.
+      function applyGiftFromLevel(lv) {
+        if (!LOCKED || lv < 3 || !levelKeys[lv]) return;
+        const rec = LOCKED.levels[String(lv)];
+        if (!rec || !rec.bonus) return;
+        for (let i = 0; i < rec.bonus.length; i++) {
+          const g = GIFT_LEVELS[i];
+          if (g === undefined || unlockedSet.has(g)) continue;
+          let wb;
+          try { wb = b64ToBytes(rec.bonus[i]); } catch (_) { continue; }
+          const pt = rc4Drop512(levelKeys[lv], wb);
+          if (pt.length !== 48) continue;
+          const ck = pt.subarray(0, 32);
+          const ver = pt.subarray(32, 48);
+          const hv = sha256(ck).subarray(0, 16);
+          let ok = true;
+          for (let j = 0; j < 16; j++) if (ver[j] !== hv[j]) { ok = false; break; }
+          if (!ok) continue;
+          unlockLevelWithKey(g, ck);
+        }
+      }
+
       // Try the entered passcode against every still-locked level (level code or VIP combo code).
+      // A TOPIK 3-6 code or the VIP code also opens the gift levels TOPIK 1-2.
       function openLevelsWithCode(code) {
         const opened = [];
+        const before = new Set(unlockedSet);
         let kek;
         try { kek = deriveKey(code, LOCKED.salt, LOCKED.iter || 10000); }
         catch (_) { return opened; }
@@ -1523,19 +1562,20 @@
             break;
           }
           if (!contentKey) continue;
-          const items = decryptWithContentKey(l, contentKey);
-          if (items) {
-            decrypted[l] = items;
-            addSearchIndex(items);
-            unlockedSet.add(l);
-            saveUnlockKey(l, contentKey);
+          if (unlockLevelWithKey(l, contentKey)) {
             opened.push(l);
+            applyGiftFromLevel(l);
           }
         }
+        for (let i = 0; i < GIFT_LEVELS.length; i++) {
+          const g = GIFT_LEVELS[i];
+          if (unlockedSet.has(g) && !before.has(g) && opened.indexOf(g) === -1) opened.push(g);
+        }
+        opened.sort(function (a, b) { return a - b; });
         return opened;
       }
 
-      // Restore previously unlocked levels from per-level localStorage keys (ktalk_unlock_3 ... 6).
+      // Restore previously unlocked levels from per-level localStorage keys (ktalk_unlock_1 ... 6).
       function restoreSession() {
         if (!LOCKED) return;
         for (let i = 0; i < LOCK_LEVELS.length; i++) {
@@ -1544,13 +1584,10 @@
           let hex = null;
           try { hex = localStorage.getItem(UNLOCK_KEY_PREFIX + l); } catch (_) {}
           if (!hex || !/^[0-9a-f]{64}$/i.test(hex)) continue;
-          const items = decryptWithContentKey(l, hexToBytes(hex.toLowerCase()));
-          if (items) {
-            decrypted[l] = items;
-            addSearchIndex(items);
-            unlockedSet.add(l);
-          }
+          unlockLevelWithKey(l, hexToBytes(hex.toLowerCase()));
         }
+        // Máy đã mở TOPIK 3-6 từ trước khi TOPIK 1-2 bị khóa: tặng kèm luôn TOPIK 1-2.
+        for (let i = 0; i < LOCK_LEVELS.length; i++) applyGiftFromLevel(LOCK_LEVELS[i]);
       }
 
       // =====================================================================
@@ -1813,7 +1850,7 @@
           <div class="gate" id="gateBox30">
             <div class="gate-icon" aria-hidden="true">🔒</div>
             <h2 class="gate-title">30 ngày giao tiếp · Ngày ${pad2(dn)}</h2>
-            <p class="gate-sub">Ngày 01 mở miễn phí để học thử. Nhập mật mã bộ 30 ngày để mở khóa Ngày 02–30 nhé!<br/>Có mã VIP? Nhập vào đây để mở cả TOPIK 3–6 và 30 ngày.</p>
+            <p class="gate-sub">Ngày 01 mở miễn phí để học thử. Nhập mật mã bộ 30 ngày để mở khóa Ngày 02–30 nhé!<br/>Có mã VIP? Nhập vào đây để mở cả TOPIK 1–6 và 30 ngày.</p>
             <form class="gate-form" id="gateForm30" autocomplete="off">
               <input class="gate-input" id="gateInput30" type="password" placeholder="Nhập mật mã..." autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Mật mã 30 ngày" />
               <button class="gate-btn" id="gateBtn30" type="submit">Mở khóa</button>
@@ -1857,7 +1894,7 @@
             if (btn) { btn.disabled = false; btn.textContent = "Mở khóa"; }
             return;
           }
-          // Mã VIP mở luôn TOPIK 3–6; mật mã 30 ngày thì không.
+          // Mã VIP mở luôn TOPIK 1–6; mật mã 30 ngày thì không.
           let openedTopik = [];
           try { openedTopik = openLevelsWithCode(code); } catch (_) { openedTopik = []; }
           finishF30Unlock(openedTopik);
@@ -1870,7 +1907,8 @@
           if (state.gateFor !== null) {
             const want = state.gateFor;
             state.gateFor = null;
-            if (unlockedSet.has(want)) state.lv = String(want);
+            if (want === "all") state.lv = "all";
+            else if (unlockedSet.has(want)) state.lv = String(want);
             else if (state.lv !== "all" && isLocked(Number(state.lv))) state.lv = "all";
           }
           buildTabs();
@@ -1889,7 +1927,7 @@
         rebuildF30Deck();
         scrollDayChipIntoView();
         showToast(openedTopik && openedTopik.length
-          ? "✅ Đã mở khóa 30 ngày + TOPIK " + openedTopik.join(", ")
+          ? "✅ Đã mở khóa 30 ngày + TOPIK " + fmtLevels(openedTopik)
           : "✅ Đã mở khóa 30 ngày giao tiếp");
       }
 
@@ -2317,7 +2355,7 @@
           <div class="q-gate" id="qGateBox">
             <div class="q-gate-icon" aria-hidden="true">🔒</div>
             <h2 class="q-gate-title">Khảo bài · Ngày ${pad2(dn)}</h2>
-            <p class="q-gate-sub">Ngày 01 khảo bài miễn phí để thử. Nhập mật mã bộ 30 ngày để mở khóa Ngày 02–30 nhé!<br/>Mật mã dùng chung với Thẻ lật 30 ngày. Có mã VIP? Nhập vào đây để mở cả TOPIK 3–6 và 30 ngày.</p>
+            <p class="q-gate-sub">Ngày 01 khảo bài miễn phí để thử. Nhập mật mã bộ 30 ngày để mở khóa Ngày 02–30 nhé!<br/>Mật mã dùng chung với Thẻ lật 30 ngày. Có mã VIP? Nhập vào đây để mở cả TOPIK 1–6 và 30 ngày.</p>
             <form class="q-gate-form" id="qGateForm" autocomplete="off">
               <input class="q-gate-input" id="qGateInput" type="password" placeholder="Nhập mật mã..." autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Mật mã 30 ngày" />
               <button class="q-gate-btn" id="qGateBtn" type="submit">Mở khóa</button>
@@ -2365,7 +2403,7 @@
             if (btn) { btn.disabled = false; btn.textContent = "Mở khóa"; }
             return;
           }
-          // Mã VIP mở luôn TOPIK 3–6; mật mã 30 ngày thì không.
+          // Mã VIP mở luôn TOPIK 1–6; mật mã 30 ngày thì không.
           let openedTopik = [];
           try { openedTopik = openLevelsWithCode(code); } catch (_) { openedTopik = []; }
           if (openedTopik && openedTopik.length) {
@@ -2373,7 +2411,8 @@
             if (state.gateFor !== null) {
               const want = state.gateFor;
               state.gateFor = null;
-              if (unlockedSet.has(want)) state.lv = String(want);
+              if (want === "all") state.lv = "all";
+              else if (unlockedSet.has(want)) state.lv = String(want);
               else if (state.lv !== "all" && isLocked(Number(state.lv))) state.lv = "all";
             }
             buildTabs();
@@ -2393,7 +2432,7 @@
           renderQuizStage();
           scrollQuizChipIntoView();
           showToast(openedTopik && openedTopik.length
-            ? "✅ Đã mở khóa 30 ngày + TOPIK " + openedTopik.join(", ")
+            ? "✅ Đã mở khóa 30 ngày + TOPIK " + fmtLevels(openedTopik)
             : "✅ Đã mở khóa 30 ngày giao tiếp");
         }, 40);
       }
@@ -2864,9 +2903,27 @@
 
       // ---- Level tabs ----
       const levelTabs = document.getElementById("levelTabs");
+      function grandTotal() {
+        let t = 0;
+        for (let i = 0; i < LEVELS.length; i++) t += (LEVEL_TOTAL[LEVELS[i]] || 0);
+        return t;
+      }
+      function fmtLevels(arr) {
+        const a = arr.slice().sort(function (x, y) { return x - y; });
+        const parts = [];
+        let i = 0;
+        while (i < a.length) {
+          let j = i;
+          while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++;
+          parts.push(i === j ? String(a[i]) : a[i] + "–" + a[j]);
+          i = j + 1;
+        }
+        return parts.join(", ");
+      }
       function buildTabs() {
         levelTabs.innerHTML = "";
-        const items = [{ v: "all", label: "Tất cả · " + fmt(ALL.length) }];
+        const noneOpen = !ALL.length;
+        const items = [{ v: "all", label: "Tất cả · " + fmt(noneOpen ? grandTotal() : ALL.length) + (noneOpen ? " 🔒" : "") }];
         for (let i = 0; i < LEVELS.length; i++) {
           const l = LEVELS[i];
           items.push({
@@ -2923,6 +2980,9 @@
         if (section === "topik") {
           if (curLv !== null && isLocked(curLv)) {
             pill.textContent = "🔒 TOPIK " + curLv + " · " + fmt(LEVEL_TOTAL[curLv] || 0) + " từ";
+            fill.style.width = "0%";
+          } else if (curLv === null && !ALL.length && LOCK_LEVELS.some(isLocked)) {
+            pill.textContent = "🔒 TOPIK 1–6 · " + fmt(grandTotal()) + " từ";
             fill.style.width = "0%";
           } else {
             const scopeTotal = curLv === null ? ALL.length : (LEVEL_TOTAL[curLv] || 0);
@@ -2997,6 +3057,7 @@
       function rebuildDeck(keepId) {
         if (section !== "topik") return;
         if (state.gateFor !== null) { renderCard(); return; }
+        if (state.lv === "all" && !ALL.length && LOCK_LEVELS.some(isLocked)) { showGate("all"); return; }
         const q = norm(state.q.trim());
         const lv = state.lv;
         const cat = state.cat;
@@ -3214,12 +3275,17 @@
         const host = document.getElementById("stageHost");
         document.getElementById("markRow").style.display = "none";
         document.getElementById("navRow").style.display = "none";
+        const isGiftGate = lv === "all" || lv === 1 || lv === 2;
+        const gateTitle = (lv === "all" ? "TOPIK 1–2" : "TOPIK " + lv) + " · Nhập mật mã";
+        const gateSub = isGiftGate
+          ? "File Excel TOPIK 1 &amp; 2 được tặng miễn phí. Thẻ lật TOPIK 1 &amp; 2 được tặng kèm miễn phí khi mua bộ TOPIK 3 trở lên — nhập mã mở khóa TOPIK 3+ (hoặc mã VIP) để học!<br/>Có mã VIP? Nhập vào đây để mở khóa cả TOPIK 1–6."
+          : "Nhập mật mã của TOPIK " + lv + " để xem bộ từ vựng này nhé!<br/>Mua bộ TOPIK 3 trở lên được tặng kèm miễn phí thẻ lật TOPIK 1–2. Có mã VIP? Nhập vào đây để mở khóa cả TOPIK 1–6.";
 
         host.innerHTML = `
           <div class="gate" id="gateBox">
             <div class="gate-icon" aria-hidden="true">🔒</div>
-            <h2 class="gate-title">TOPIK ${lv} · Nhập mật mã</h2>
-            <p class="gate-sub">TOPIK 1–2 mở tự do. Nhập mật mã của TOPIK ${lv} để xem bộ từ vựng này nhé!<br/>Có mã VIP? Nhập vào đây để mở khóa cả TOPIK 3–6.</p>
+            <h2 class="gate-title">${gateTitle}</h2>
+            <p class="gate-sub">${gateSub}</p>
             <form class="gate-form" id="gateForm" autocomplete="off">
               <input class="gate-input" id="gateInput" type="password" placeholder="Nhập mật mã..." autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Mật mã" />
               <button class="gate-btn" id="gateBtn" type="submit">Mở khóa</button>
@@ -3252,7 +3318,7 @@
       function tryUnlock(raw) {
         const code = String(raw || "").trim();
         if (!code) { gateMsg("Hãy nhập mật mã trước nhé!"); return; }
-        if (!LOCKED) { gateMsg("Chưa có dữ liệu khóa cho TOPIK 3–6."); return; }
+        if (!LOCKED) { gateMsg("Chưa có dữ liệu khóa cho TOPIK 1–6."); return; }
         const btn = document.getElementById("gateBtn");
         const wantLv = state.gateFor;
         if (btn) { btn.disabled = true; btn.textContent = "Đang mở khóa..."; }
@@ -3262,7 +3328,8 @@
           let opened = [];
           try { opened = openLevelsWithCode(code); } catch (_) { opened = []; }
           if (!opened.length) {
-            gateMsg("Mật mã chưa đúng cho TOPIK " + wantLv + ". Bạn kiểm tra lại giúp mình nhé!");
+            const what = (wantLv === "all" || wantLv === 1 || wantLv === 2) ? "TOPIK 1–2 (cần mã TOPIK 3+ hoặc mã VIP)" : ("TOPIK " + wantLv);
+            gateMsg("Mật mã chưa đúng cho " + what + ". Bạn kiểm tra lại giúp mình nhé!");
             if (btn) { btn.disabled = false; btn.textContent = "Mở khóa"; }
             return;
           }
@@ -3277,7 +3344,8 @@
         rebuildAll();
         const want = state.gateFor;
         state.gateFor = null;
-        if (want !== null && unlockedSet.has(want)) state.lv = String(want);
+        if (want === "all") state.lv = "all";
+        else if (want !== null && unlockedSet.has(want)) state.lv = String(want);
         else if (opened.length) state.lv = String(opened[0]);
         else if (state.lv !== "all" && isLocked(Number(state.lv))) state.lv = "all";
 
@@ -3286,7 +3354,7 @@
         rebuildCategories();
         rebuildDeck();
         if (opened30) refreshF30AfterUnlock();
-        showToast("✅ Đã mở khóa TOPIK " + opened.join(", ") + (opened30 ? " + 30 ngày" : ""));
+        showToast("✅ Đã mở khóa TOPIK " + fmtLevels(opened) + (opened30 ? " + 30 ngày" : ""));
       }
 
       function selectLevel(val) {
@@ -3295,7 +3363,9 @@
         updateStats();
         rebuildCategories();
         const lvNum = Number(val);
-        if (val !== "all" && isLocked(lvNum)) {
+        if (val === "all") {
+          if (!ALL.length) { showGate("all"); return; }
+        } else if (isLocked(lvNum)) {
           showGate(lvNum);
           return;
         }
@@ -3319,7 +3389,7 @@
 
         if (!deck.length) {
           const lockedNote = LOCK_LEVELS.some(isLocked)
-            ? "<br/>TOPIK 3–6 đang khóa — chạm tab 🔒 để nhập mật mã nhé!"
+            ? "<br/>Một số cấp TOPIK đang khóa — chạm tab 🔒 để nhập mật mã nhé!"
             : "";
           host.innerHTML = '<div class="empty">Không có từ nào khớp bộ lọc hiện tại.<br/>Hãy thử đổi cấp độ, chủ đề hoặc trạng thái nhé!' + lockedNote + "</div>";
           markRow.style.visibility = "hidden";

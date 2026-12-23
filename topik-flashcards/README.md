@@ -9,8 +9,8 @@ Web thẻ lật (flashcard) của K-Talk: 10.162 từ vựng TOPIK 1–6 và 30 
 
 | Phần | Số lượng | Mở khóa |
 | --- | --- | --- |
-| TOPIK 1 | 800 từ | Miễn phí |
-| TOPIK 2 | 1.068 từ | Miễn phí |
+| TOPIK 1 | 800 từ | Tặng kèm khi mua TOPIK 3 trở lên (mã KTALK3/4/5/6 hoặc mã VIP) |
+| TOPIK 2 | 1.068 từ | Tặng kèm khi mua TOPIK 3 trở lên (mã KTALK3/4/5/6 hoặc mã VIP) |
 | TOPIK 3 | 1.555 từ | Mật mã TOPIK 3 (hoặc mã VIP) |
 | TOPIK 4 | 2.089 từ | Mật mã TOPIK 4 (hoặc mã VIP) |
 | TOPIK 5 | 2.171 từ | Mật mã TOPIK 5 (hoặc mã VIP) |
@@ -18,7 +18,10 @@ Web thẻ lật (flashcard) của K-Talk: 10.162 từ vựng TOPIK 1–6 và 30 
 | 30 ngày giao tiếp · Ngày 01 | 100 câu | Miễn phí |
 | 30 ngày giao tiếp · Ngày 02–30 | 2.900 câu | Mật mã 30 ngày (hoặc mã VIP) |
 
-- TOPIK 1–2 nằm trong `vocab.js` (miễn phí); TOPIK 3–6 được mã hóa trong `vocab-locked.js`.
+- **File Excel TOPIK 1 & 2 được tặng miễn phí; Thẻ lật TOPIK 1 & 2 được tặng kèm miễn phí khi mua bộ TOPIK 3 trở lên** — nhập bất kỳ mã TOPIK 3/4/5/6 nào (hoặc mã VIP) là mở cả TOPIK 1–2 lẫn cấp đã mua.
+- Cả 6 cấp TOPIK (10.162 từ) đều được mã hóa trong `vocab-locked.js`; `vocab.js` để trống (`window.TOPIK_VOCAB = []`).
+- Mã `KTALK30` (bộ 30 ngày) chỉ mở Ngày 02–30, không mở TOPIK 1–2 hay TOPIK 3–6.
+- Bản ghi TOPIK 1–2 có wrap cho cả 5 mã (KTALK3, KTALK4, KTALK5, KTALK6, KTALKVIP); bản ghi TOPIK 3–6 có wrap cho mã cấp đó + VIP, kèm `bonus` (khóa nội dung của TOPIK 1–2) để máy đã mở TOPIK 3–6 từ trước vẫn tự mở được TOPIK 1–2.
 - Ngày 01 nằm trong `vocab-30d.js` (miễn phí); Ngày 02–30 được mã hóa trong `vocab-30d-locked.js`.
 - Dữ liệu khóa chỉ được giải mã trong trình duyệt sau khi nhập đúng mật mã; mã nguồn công khai không chứa dữ liệu gốc của phần khóa.
 - Mật mã không ghi trong kho mã công khai này (gửi riêng cho người mua).
