@@ -371,6 +371,81 @@
     }
     .link-btn:active { transform: scale(0.97); }
 
+    /* 30 ngày giao tiếp: whole-day MP3 player bar (audio-30d/Day-XX.mp3) */
+    .day-audio {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 10px 12px 12px;
+      min-width: 0;
+    }
+    .day-audio-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .day-audio-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .day-audio-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .day-audio-ctl {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .day-audio audio {
+      display: block;
+      width: 100%;
+      height: 40px;
+      min-width: 0;
+      border-radius: 10px;
+    }
+    .day-audio-dl {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.12s ease-out;
+    }
+    .day-audio-dl:active { transform: scale(0.97); }
+    @media (min-width: 640px) {
+      .day-audio-ctl { flex-direction: row; align-items: center; }
+      .day-audio audio { flex: 1 1 auto; }
+      .day-audio-dl { flex: 0 0 auto; }
+    }
+    @media (prefers-color-scheme: dark) {
+      .day-audio audio { color-scheme: dark; }
+    }
+
     /* 30 ngày giao tiếp: sentence type on the flashcard */
     .kr-phrase {
       font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -1155,6 +1230,17 @@
         <button class="link-btn" id="btnOpen30" type="button">Nhập mật mã</button>
       </div>
 
+      <div class="day-audio" id="dayAudioBar" hidden>
+        <div class="day-audio-head">
+          <span class="day-audio-title" id="dayAudioTitle">🎧 Nghe trọn Ngày 01</span>
+          <span class="day-audio-meta">MP3 · Cả ngày</span>
+        </div>
+        <div class="day-audio-ctl">
+          <audio id="dayAudio" controls preload="none" aria-label="Nghe trọn Ngày 01"></audio>
+          <a class="day-audio-dl" id="dayAudioDl">⬇️ Tải MP3</a>
+        </div>
+      </div>
+
       <div class="filters">
         <input class="input" id="searchInput30" type="search" placeholder="Tìm câu Hàn, nghĩa Việt..." aria-label="Tìm câu" />
         <select class="select" id="catSelect30" aria-label="Chủ đề con"><option value="all">Tất cả chủ đề</option></select>
@@ -1759,6 +1845,7 @@
         const dayKo = document.getElementById("dayKo");
         const daySub = document.getElementById("daySub");
         if (!dayKo || !daySub) return;
+        updateDayAudioBar();
         if (!d) { dayKo.textContent = "—"; daySub.textContent = ""; return; }
         if (d.locked) {
           dayKo.textContent = "🔒 Ngày " + pad2(d.day) + " · Chưa mở khóa";
@@ -1767,6 +1854,61 @@
         }
         dayKo.textContent = d.ko;
         daySub.textContent = "Ngày " + pad2(d.day) + (d.vi ? " · " + d.vi : "") + (d.date ? " · " + d.date : "");
+      }
+
+      // ---- Whole-day MP3 player bar (audio-30d/Day-XX.mp3) ----
+      // Only the currently selected, UNLOCKED day gets a player link. For a locked day
+      // (Ngày 02–30 before the passcode) the bar stays hidden with no src / href at all.
+      const dayAudio = document.getElementById("dayAudio");
+      const dayAudioBar = document.getElementById("dayAudioBar");
+      const dayAudioTitle = document.getElementById("dayAudioTitle");
+      const dayAudioDl = document.getElementById("dayAudioDl");
+      let dayAudioSrc = "";
+
+      function dayAudioPath(dn) { return "audio-30d/Day-" + pad2(dn) + ".mp3"; }
+
+      function stopDayAudio() {
+        if (!dayAudio) return;
+        try { dayAudio.pause(); } catch (_) {}
+      }
+
+      function updateDayAudioBar() {
+        if (!dayAudio || !dayAudioBar) return;
+        const d = f30Days[state30.day - 1];
+        const show = !!(d && !d.locked) && state30.gateFor === null;
+        if (!show) {
+          if (dayAudioSrc) {
+            try { dayAudio.pause(); } catch (_) {}
+            dayAudio.removeAttribute("src");
+            try { dayAudio.load(); } catch (_) {}
+            dayAudioSrc = "";
+          }
+          dayAudioBar.hidden = true;
+          if (dayAudioDl) {
+            dayAudioDl.removeAttribute("href");
+            dayAudioDl.removeAttribute("download");
+          }
+          return;
+        }
+        const dn = state30.day;
+        const src = dayAudioPath(dn);
+        if (src !== dayAudioSrc) {
+          try { dayAudio.pause(); } catch (_) {}
+          dayAudioSrc = src;
+          dayAudio.src = src;
+        }
+        dayAudioTitle.textContent = "🎧 Nghe trọn Ngày " + pad2(dn);
+        dayAudio.setAttribute("aria-label", "Nghe trọn Ngày " + pad2(dn));
+        if (dayAudioDl) {
+          dayAudioDl.href = src;
+          dayAudioDl.setAttribute("download", "K-Talk-30-Ngay-Day-" + pad2(dn) + ".mp3");
+        }
+        dayAudioBar.hidden = false;
+      }
+
+      // Starting the whole-day recording also stops the card's TTS so the two never overlap.
+      if (dayAudio) {
+        dayAudio.addEventListener("play", function () { stopAudio(); });
       }
 
       function rebuildF30Categories() {
@@ -1842,6 +1984,7 @@
 
       function renderF30Gate() {
         stopAudio();
+        stopDayAudio();
         const dn = state30.gateFor;
         const host = document.getElementById("stageHost");
         document.getElementById("markRow").style.display = "none";
@@ -2058,6 +2201,7 @@
         if (n < 1 || n > F30_DAY_COUNT) return;
         const d = f30Days[n - 1];
         if (!d) return;
+        if (n !== state30.day) stopDayAudio();
         state30.day = n;
         try { sessionStorage.setItem(F30_DAY_KEY, String(n)); } catch (_) {}
         state30.cat = "all";
@@ -2149,6 +2293,7 @@
         section = sec;
         try { sessionStorage.setItem(SECTION_KEY, section); } catch (_) {}
         stopAudio();
+        stopDayAudio();
         clearQuizTimer();
         updateSectionUI();
         if (section === "topik") {
@@ -3217,6 +3362,7 @@
       function playTTS(text, btn) {
         if (!text) return;
         stopAudio();
+        stopDayAudio();
         const seq = playSeq;
         activeBtn = btn || null;
         if (activeBtn) activeBtn.classList.add("playing");
@@ -3550,7 +3696,7 @@
 
       document.addEventListener("keydown", function (e) {
         const t = e.target;
-        if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+        if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.tagName === "AUDIO" || t.isContentEditable)) return;
         if (section === SECTION_QUIZ) return;
         if (section === SECTION_30D) {
           if (state30.gateFor !== null) return;
