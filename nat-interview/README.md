@@ -27,6 +27,10 @@ Giọng đọc chuẩn chậm rãi `ko-kr-storyteller-9` · tốc độ `0.90x` 
 | 05 | `audio/05-dia-ly.mp3` | Địa lý · Kinh tế · Văn hóa & Đời sống | 56 | 161–216 | 20:40 |
 | 06 | `audio/06-tinh-huong.mp3` | Tình huống thực tế & Quốc ca | 34 | 217–250 | 13:43 |
 
+- Thanh **🎧 Nghe trọn** nằm **ngay trên bộ thẻ ở màn hình chính** (tab Thẻ lật và Đọc nhanh, dưới hàng chip chủ đề) — vừa bấm phát vừa lật thẻ / đọc câu hỏi ngay trên cùng một màn hình:
+  - **Chưa mở khóa**: `🎧 Nghe trọn 20 câu đầu (Miễn phí)` · `MP3 · 5:25` (trình phát `<audio controls>` + nút **⬇️ Tải MP3** → `audio/sample-20.mp3`).
+  - **Đã mở khóa**: thanh tự đổi theo chip chủ đề đang chọn — Cá nhân → `01-ca-nhan.mp3` (7:23 · 26 câu), Quốc kỳ – Quốc ca → `02-quoc-ky.mp3` (10:24 · 34 câu), Hiến pháp – Chính trị → `03-hien-phap.mp3` (13:57 · 48 câu), Lịch sử → `04-lich-su.mp3` (17:00 · 52 câu), Địa lý – Văn hóa → `05-dia-ly.mp3` (20:40 · 56 câu), Tình huống & Quốc ca → `06-tinh-huong.mp3` (13:43 · 34 câu). Ở chip **Tất cả** có thêm dropdown **Chủ đề nghe** (01–06) để chọn nhanh chủ đề nghe trong lúc đọc 250 câu.
+  - Thanh ẩn ở tab Trắc nghiệm và tab 🎧 MP3; phát thanh thì tự dừng TTS; chuyển Thẻ lật ↔ Đọc nhanh vẫn nghe tiếp, sang Trắc nghiệm / 🎧 MP3 thì tự dừng. Không có `<audio>` nào của 6 chủ đề trong DOM trước khi mở khóa.
 - Tab **🎧 MP3** (cạnh Thẻ lật · Trắc nghiệm · Đọc nhanh):
   - **Nghe thử miễn phí — 20 câu đầu**: trình phát `<audio controls>` nghe được ngay, không cần nhập mã.
   - **Chưa mở khóa**: chỉ hiện khung `🔒 Nhập mã mở khóa để nghe & tải trọn bộ 83 phút` (không có thẻ `<audio>` hay link tải nào của 6 chủ đề trong DOM).
@@ -54,7 +58,7 @@ Giọng đọc chuẩn chậm rãi `ko-kr-storyteller-9` · tốc độ `0.90x` 
 - 3 chế độ: **Thẻ lật** (mặt trước câu hỏi tiếng Hàn → mặt sau đáp án mẫu + nghĩa + mẹo nhớ), **Trắc nghiệm** (4 đáp án đều là câu trả lời mẫu tiếng Hàn, có nút **Xem nghĩa** câu hỏi; chọn xong hiện giải thích), **Đọc nhanh** (xem toàn bộ danh sách).
 - Lọc theo 6 chủ đề (chủ đề khóa có 🔒 trước khi mở mã).
 - Nghe phát âm tiếng Hàn bằng giọng Hàn của trình duyệt (`speechSynthesis`, `ko-KR`, tốc độ 0.82 — gần với giọng chậm của bản mini-app).
-- Tab **🎧 MP3**: nghe thử miễn phí 20 câu đầu (`audio/sample-20.mp3`); mở khóa xong nghe trực tiếp + tải từng chủ đề trong 6 file MP3 (83 phút). Khi phát MP3 sẽ tự dừng giọng TTS (và ngược lại) để không chồng tiếng.
+- Tab **🎧 MP3** + thanh **🎧 Nghe trọn** ngay trên bộ thẻ ở màn hình chính: nghe thử miễn phí 20 câu đầu (`audio/sample-20.mp3`, 5:25); mở khóa xong thanh trên bộ thẻ theo chủ đề đang chọn, tab 🎧 MP3 tổng hợp đủ 6 chủ đề nghe trực tiếp + tải từng file MP3 (83 phút). Khi phát MP3 sẽ tự dừng giọng TTS (và ngược lại) để không chồng tiếng.
 - Đánh dấu **Đã thuộc / Cần ôn lại**, lưu tiến độ trong trình duyệt (localStorage); mở khóa được ghi nhớ cho lần sau.
 - Chạy hoàn toàn tĩnh trên GitHub Pages, không cần backend.
 
