@@ -1,5 +1,7 @@
 # 🇰🇷 귀화 면접 – Quốc tịch Hàn · K-Talk (học thử miễn phí)
 
+> **Đã gộp vào web Thẻ lật K-Talk:** bộ Quốc tịch nay nằm trong tab **🇰🇷 Quốc tịch** của https://chloehayi19-cloud.github.io/topik-flashcards/#quoc-tich (chung 1 link với TOPIK 1–6 · 30 ngày · Khảo bài; ô mật mã dùng chung, mã VIP mở tất cả, tiến độ & trạng thái mở khóa dùng chung vì cùng origin). Trang `/nat-interview/` này vẫn hoạt động bình thường cho link cũ (TikTok bio, video quảng cáo) và có banner nút **Mở bản gộp →** ở đầu trang.
+
 Web ôn phỏng vấn nhập quốc tịch Hàn Quốc (**귀화 면접 심사**): **250 câu hỏi – trả lời mẫu** theo 6 chủ đề, có nghĩa tiếng Việt + mẹo nhớ, nghe phát âm tiếng Hàn, thẻ lật, trắc nghiệm tiếng Hàn, đọc nhanh — kèm **🎧 file nghe MP3 (83 phút)**: nghe thử miễn phí 20 câu đầu ngay không cần mã, trọn bộ 6 chủ đề mở khóa bằng mã.
 
 - **Học thử ngay:** https://chloehayi19-cloud.github.io/nat-interview/
@@ -34,7 +36,7 @@ Giọng đọc chuẩn chậm rãi `ko-kr-storyteller-9` · tốc độ `0.90x` 
 - Tab **🎧 MP3** (cạnh Thẻ lật · Trắc nghiệm · Đọc nhanh):
   - **Nghe thử miễn phí — 20 câu đầu**: trình phát `<audio controls>` nghe được ngay, không cần nhập mã.
   - **Chưa mở khóa**: chỉ hiện khung `🔒 Nhập mã mở khóa để nghe & tải trọn bộ 83 phút` (không có thẻ `<audio>` hay link tải nào của 6 chủ đề trong DOM).
-  - **Đã mở khóa** (cùng mã với 230 câu: `QT-ZZ372Z` hoặc `VIP-V9S46X`): hiện 6 chủ đề, mỗi chủ đề có trình phát nghe trực tiếp + nút **⬇️ Tải MP3**.
+  - **Đã mở khóa** (cùng mã với 230 câu — mã Quốc tịch hoặc mã VIP, gửi riêng cho người mua): hiện 6 chủ đề, mỗi chủ đề có trình phát nghe trực tiếp + nút **⬇️ Tải MP3**.
 - File nghe thử 20 câu đầu được dựng bởi `work/nat-interview/build_sample_audio.py` (câu 1–13 dùng lại chunk `ca-nhan_01`, câu 14–20 gọi `speech` rồi `atempo=0.90`, ghép lại) từ dữ liệu đã ẩn thông tin cá nhân.
 - Không nhúng MP3 vào mini-app (mini-app chạy offline, gói 35 MB là quá nặng) — mini-app có link mở bản web này ở chân trang.
 

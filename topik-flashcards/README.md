@@ -1,6 +1,6 @@
-# K-Talk · Thẻ lật TOPIK 1–6 + 30 ngày giao tiếp
+# K-Talk · Thẻ lật TOPIK 1–6 + 30 ngày giao tiếp + 🇰🇷 Quốc tịch
 
-Web thẻ lật (flashcard) của K-Talk: 10.162 từ vựng TOPIK 1–6 và 30 ngày giao tiếp (3.000 câu).
+Web thẻ lật (flashcard) của K-Talk: 10.162 từ vựng TOPIK 1–6, 30 ngày giao tiếp (3.000 câu) và bộ **🇰🇷 Quốc tịch Hàn (귀화 면접 — 250 câu)** gộp từ `nat-interview/`. Một link duy nhất cho cả 4 phần.
 
 - **Học trực tiếp:** https://chloehayi19-cloud.github.io/topik-flashcards/
 - **Facebook:** https://www.facebook.com/profile.php?id=61596885463978
@@ -17,25 +17,34 @@ Web thẻ lật (flashcard) của K-Talk: 10.162 từ vựng TOPIK 1–6 và 30 
 | TOPIK 6 | 2.479 từ | Mật mã TOPIK 6 (hoặc mã VIP) |
 | 30 ngày giao tiếp · Ngày 01 | 100 câu | Miễn phí |
 | 30 ngày giao tiếp · Ngày 02–30 | 2.900 câu | Mật mã 30 ngày (hoặc mã VIP) |
+| 🇰🇷 Quốc tịch · Học thử | 20 câu đầu (STT 1–20), 6 chủ đề | Miễn phí — cả 3 chế độ Thẻ lật · Trắc nghiệm · Đọc nhanh + nghe thử MP3 `audio-quoctich/sample-20.mp3` (5:25) |
+| 🇰🇷 Quốc tịch · Trọn bộ | 230 câu còn lại (STT 21–250) + 6 file MP3 theo chủ đề (83 phút) | Mật mã Quốc tịch (hoặc mã VIP) |
 
 - **File Excel TOPIK 1 & 2 được tặng miễn phí; Thẻ lật TOPIK 1 & 2 được tặng kèm miễn phí khi mua bộ TOPIK 3 trở lên** — nhập bất kỳ mã TOPIK 3/4/5/6 nào (hoặc mã VIP) là mở cả TOPIK 1–2 lẫn cấp đã mua.
 - Cả 6 cấp TOPIK (10.162 từ) đều được mã hóa trong `vocab-locked.js`; `vocab.js` để trống (`window.TOPIK_VOCAB = []`).
 - Bộ 30 ngày có mật mã riêng, chỉ mở Ngày 02–30, không mở TOPIK 1–2 hay TOPIK 3–6.
 - Bản ghi TOPIK 1–2 có wrap cho cả 5 mã (TOPIK 3, 4, 5, 6 và VIP); bản ghi TOPIK 3–6 có wrap cho mã cấp đó + VIP, kèm `bonus` (khóa nội dung của TOPIK 1–2) để máy đã mở TOPIK 3–6 từ trước vẫn tự mở được TOPIK 1–2.
 - Ngày 01 nằm trong `vocab-30d.js` (miễn phí); Ngày 02–30 được mã hóa trong `vocab-30d-locked.js`.
+- Bộ 🇰🇷 Quốc tịch (230 câu khóa) được mã hóa trong `nat-locked.js` (cùng sơ đồ RC4-drop512 + SHA-256 nhưng salt riêng; bản gốc `nat-interview/nat-locked.js`). 20 câu đầu miễn phí nằm trong `index.html`.
+- 🎧 File nghe Quốc tịch nằm trong `audio-quoctich/` (`sample-20.mp3` + `01`–`06` theo 6 chủ đề, tổng ~40 MB, chép từ `nat-interview/audio/`).
+- **Một ô mật mã dùng chung:** mã nhập ở bất kỳ ô mật mã nào (TOPIK 1–6, 30 ngày hay 🇰🇷 Quốc tịch) sẽ tự mở đúng phần mà mã đó khớp — mã VIP mở cả TOPIK 1–6 + 30 ngày + Quốc tịch; mã TOPIK chỉ mở TOPIK (kèm quà TOPIK 1–2); mã 30 ngày chỉ mở 30 ngày; mã Quốc tịch chỉ mở Quốc tịch. Mã không khớp phần đang đứng sẽ báo xanh là đã mở khóa phần khác và chỉ sang tab tương ứng.
+- Mở thẳng một tab bằng URL: `#quoc-tich` (hoặc `?tab=quoc-tich`), `#30-ngay`, `#khao-bai`, `#topik`. Khi bấm đổi tab, hash URL được cập nhật theo.
+- Trạng thái mở khóa Quốc tịch (localStorage `nat_unlock_full_v1`) và tiến độ (localStorage `nat_status_<id>`) dùng chung với trang `/nat-interview/` cũ (cùng origin), nên đã mở khóa ở trang cũ thì sang đây cũng đã mở khóa.
+
 - File nghe MP3 trọn ngày: `audio-30d/Day-01.mp3` … `Day-30.mp3` (mỗi file ~2,7–3,4 MB, tổng ~90 MB; nguồn `downloads/korean-30-days-audio-by-day/`). Trang chỉ hiện thanh phát + link tải cho ngày đang xem khi ngày đó đã mở khóa.
 - Dữ liệu khóa chỉ được giải mã trong trình duyệt sau khi nhập đúng mật mã; mã nguồn công khai không chứa dữ liệu gốc của phần khóa.
 - Mật mã không ghi trong kho mã công khai này (gửi riêng cho người mua).
 
 ## Tính năng
 
-- Ba phần chuyển qua lại: 🗂️ TOPIK 1–6, 🗣️ 30 ngày giao tiếp và 🤖 Khảo bài
+- Bốn phần chuyển qua lại: 🗂️ TOPIK 1–6, 🗣️ 30 ngày giao tiếp, 🤖 Khảo bài và 🇰🇷 Quốc tịch (귀화 면접 — 250 câu hỏi–đáp mẫu theo 6 chủ đề: Thẻ lật · Trắc nghiệm · Đọc nhanh · 🎧 MP3)
 - 🤖 Khảo bài (chatbot cô giáo K-Talk): mỗi lượt 10 câu ngẫu nhiên trong Ngày 01–30 (Ngày 01 miễn phí; Ngày 02–30 dùng chung mật mã với Thẻ lật 30 ngày), chọn kiểu 🎯 Trắc nghiệm (4 đáp án) / ⌨️ Gõ câu tiếng Hàn (bỏ qua dấu câu, khoảng trắng dư) / 🎧 Nghe & chọn đáp án; bot phản hồi ngay kèm giải thích, tự động đọc phát âm (bật/tắt), tổng kết điểm x/10 với 🔁 Ôn lại câu sai và ▶️ Khảo lượt mới
 - Lọc theo cấp / ngày, chủ đề, trạng thái (chưa học / cần ôn / đã thuộc)
 - Tìm kiếm theo từ Hàn, nghĩa Việt, English
 - Trộn thẻ, lật thẻ, vuốt trái/phải để chuyển thẻ
 - Nghe phát âm: trên GitHub Pages dùng giọng Hàn của trình duyệt (Web Speech API, `ko-KR`, không cần máy chủ); trong mini-app Pickle ưu tiên `/api/tts` (giọng Papago nữ/nam)
 - 🎧 Tab 🗣️ 30 ngày: thanh phát trọn ngày **🎧 Nghe trọn Ngày XX** (`<audio controls preload="none">` → `audio-30d/Day-XX.mp3`) kèm nút **⬇️ Tải MP3** (`download="K-Talk-30-Ngay-Day-XX.mp3"`). Ngày 01 miễn phí; Ngày 02–30 chỉ hiện sau khi nhập mật mã 30 ngày / mã VIP (chưa mở khóa thì không có player hay link tải). Thanh tự dừng khi chuyển ngày, chuyển tab, hoặc bấm nút nghe phát âm trên thẻ.
+- 🇰🇷 Tab Quốc tịch: **Thẻ lật** (câu hỏi tiếng Hàn → đáp án mẫu + nghĩa + mẹo nhớ), **Trắc nghiệm**, **Đọc nhanh**, đánh dấu **Đã thuộc / Cần ôn lại**, lọc theo 6 chủ đề (Cá nhân · Quốc kỳ–Quốc ca · Hiến pháp–Chính trị · Lịch sử · Địa lý–Văn hóa · Tình huống & Quốc ca). Thanh **🎧 Nghe trọn** nằm ngay trên bộ thẻ: chưa mở khóa → `sample-20.mp3` (20 câu đầu, miễn phí); đã mở khóa → theo chủ đề đang chọn (ở chip Tất cả có dropdown chọn chủ đề nghe) + tab **🎧 MP3** tổng hợp 6 chủ đề nghe trực tiếp & tải từng file. Chưa mở khóa thì không có `<audio>` nào của 6 chủ đề trong DOM.
 - Lưu tiến độ học trong trình duyệt (localStorage)
 
 ## Triển khai (deploy)
@@ -47,6 +56,8 @@ Trang là tệp tĩnh, không cần build. Bản đang chạy nằm trong repo
 Để cập nhật: sửa `index.html` hoặc các tệp `vocab*.js` rồi commit & push vào nhánh `main`
 của repo đó; sau khoảng 1 phút trang mới sẽ lên.
 
+- Bản gộp được dựng bằng `work/nat-merge/build_merged.py web` (đọc `work/nat-merge/base_topik_index.html` + `work/nat-merge/base_nat_index.html`); bản mini-app Pickle dựng bằng `build_merged.py miniapp` ra `work/topik-flashcards/index.html` (không có MP3: `AUDIO = null`, thanh nghe 30 ngày ẩn, chân trang Quốc tịch có link mở bản web).
+
 - Nguồn: `work/topik-flashcards/` (bản gộp mini-app Pickle: `index.html`, `vocab.js`, `vocab-locked.js`, `vocab-30d.js`, `vocab-30d-locked.js`)
 - Ảnh chia sẻ mạng xã hội: `og.png` (1200×630), tạo bằng `work/make_og_topik.py`
 
@@ -56,5 +67,6 @@ của repo đó; sau khoảng 1 phút trang mới sẽ lên.
 - Phát âm trên web tĩnh dùng giọng Hàn có sẵn trên máy người học (`speechSynthesis`, `ko-KR`, tốc độ 0.82 gần với giọng chậm của mini-app). Trang tự nhận biết không có `/api/tts` trên `*.github.io` nên không gửi yêu cầu lỗi; nút chọn 👩 Nữ / 👨 Nam vẫn hoạt động khi máy có giọng nam/nữ tiếng Hàn. Trình duyệt trong app Facebook thường chặn âm thanh — trang sẽ nhắc mở bằng Safari/Chrome.
 - Trong mini-app Pickle (có backend Flask `/api/tts`), trang tự kiểm tra `/api/load` và tiếp tục ưu tiên giọng Papago qua `/api/tts`; chỉ khi `/api/tts` lỗi mới chuyển sang giọng trình duyệt.
 - Các tệp trong `audio-30d/` là tệp tĩnh công khai trên GitHub Pages (không mã hóa như `vocab-30d-locked.js`); giao diện chỉ hiển thị thanh phát / link tải cho ngày đã mở khóa. Bộ MP3 này không nằm trong gói mini-app Pickle (gói sẽ quá nặng ~90 MB).
+- `audio-quoctich/` và `nat-locked.js` là tệp tĩnh công khai, không nằm trong gói mini-app (MP3 ~40 MB); mini-app chỉ có `nat-locked.js` (192 KB) và ẩn phần MP3, chân trang Quốc tịch có link mở bản web `https://chloehayi19-cloud.github.io/topik-flashcards/#quoc-tich`.
 
 © K-Talk

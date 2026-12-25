@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Thẻ lật TOPIK 1–6</title>
+  <title>Thẻ lật TOPIK 1–6 + 30 ngày + Quốc tịch — K-Talk</title>
   <meta name="theme-color" content="#0F294A" />
-  <meta name="description" content="Thẻ lật K-Talk: 10.162 từ vựng TOPIK 1–6 (file Excel TOPIK 1–2 miễn phí; thẻ lật TOPIK 1–2 tặng kèm miễn phí khi mua bộ TOPIK 3 trở lên) và 30 ngày giao tiếp (Ngày 01 miễn phí): nghĩa tiếng Việt, câu ví dụ và phát âm tiếng Hàn." />
+  <meta name="description" content="Thẻ lật K-Talk: 10.162 từ vựng TOPIK 1–6, 30 ngày giao tiếp (Ngày 01 miễn phí) và 250 câu hỏi–đáp mẫu phỏng vấn nhập quốc tịch Hàn Quốc (귀화 면접 — 20 câu đầu miễn phí, kèm file nghe MP3 83 phút): nghĩa tiếng Việt, câu ví dụ và phát âm tiếng Hàn." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://chloehayi19-cloud.github.io/topik-flashcards/" />
   <meta property="og:site_name" content="K-Talk" />
-  <meta property="og:title" content="Thẻ lật TOPIK 1–6 + 30 ngày giao tiếp — K-Talk" />
-  <meta property="og:description" content="10.162 từ vựng TOPIK 1–6 và 30 ngày giao tiếp của K-Talk: nghĩa tiếng Việt, câu ví dụ và phát âm tiếng Hàn." />
+  <meta property="og:title" content="Thẻ lật TOPIK 1–6 + 30 ngày giao tiếp + Quốc tịch — K-Talk" />
+  <meta property="og:description" content="10.162 từ vựng TOPIK 1–6, 30 ngày giao tiếp và 250 câu phỏng vấn nhập quốc tịch Hàn Quốc (귀화 면접) của K-Talk: nghĩa tiếng Việt, câu ví dụ và phát âm tiếng Hàn." />
   <meta property="og:image" content="https://chloehayi19-cloud.github.io/topik-flashcards/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -250,9 +250,12 @@
     }
     .app-switch {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
       min-width: 0;
+    }
+    @media (min-width: 560px) {
+      .app-switch { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     .switch-btn {
       min-height: 44px;
@@ -1166,6 +1169,236 @@
       .audio-btn.playing .spk-wave-1, .audio-btn.playing .spk-wave-2 { animation: none; }
       .q-opt, .q-next-btn, .q-send-btn, .q-act-btn, .qauto-btn, .qtype-btn, .qday-chip { transition: none; }
     }
+
+    /* ===== 🇰🇷 Quốc tịch Hàn (귀화 면접) — merged from nat-interview/ ===== */
+
+#natRoot {
+  --ground:#F4F6F9; --card:#FFFFFF; --fill:#EEF2F7;
+  --text:#111214; --quiet:#5B6470; --faint:#8A919C;
+  --key:#0F294A; --on-key:#FFFFFF;
+  --blue-soft:#E3ECFA; --blue-ink:#1B3E7A;
+  --green:#166534; --green-soft:#DCFCE7;
+  --amber:#92400E; --amber-soft:#FEF3C7;
+  --red:#B91C1C; --red-soft:#FEE2E2;
+  --line:rgba(17,18,20,.08);
+  --shadow:0 8px 28px rgb(0 0 0 / .14);
+}
+@media (prefers-color-scheme: dark) {
+
+#natRoot {
+    --ground:#101114; --card:#1B1D22; --fill:rgb(255 255 255 / .07);
+    --text:#F4F5F7; --quiet:#B6BAC4; --faint:#7E8490;
+    --key:#F4F5F7; --on-key:#111214;
+    --blue-soft:rgba(96,165,250,.18); --blue-ink:#BBD3FB;
+    --green:#86EFAC; --green-soft:rgba(34,197,94,.18);
+    --amber:#FCD34D; --amber-soft:rgba(245,158,11,.18);
+    --red:#FCA5A5; --red-soft:rgba(239,68,68,.2);
+    --line:rgba(244,245,247,.12);
+  }
+}
+
+#natRoot, #natRoot * {box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+#natRoot [hidden] {display:none !important;}
+#natRoot {margin:0;padding:0;color:var(--text);
+  font-family:Pretendard,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word;
+  -webkit-text-size-adjust:100%;}
+#natRoot button {font:inherit;color:inherit;}
+#natRoot .glyph {width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px;}
+#natRoot header.top {padding-top:max(6px, env(safe-area-inset-top));}
+#natRoot .top-row {display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+#natRoot h1 {font-size:21px;line-height:1.25;margin:0;font-weight:800;letter-spacing:-.02em;text-wrap:balance;}
+#natRoot .stats {font-size:13px;color:var(--quiet);white-space:nowrap;}
+#natRoot .stats b {color:var(--text);font-weight:700;}
+#natRoot .progress {display:flex;align-items:center;gap:10px;margin-top:10px;}
+#natRoot .bar {flex:1;height:8px;border-radius:999px;background:var(--fill);overflow:hidden;min-width:0;}
+#natRoot .bar i {display:block;height:100%;width:0%;border-radius:999px;background:var(--key);transition:width .18s ease-out;}
+#natRoot .progress span {font-size:12.5px;color:var(--quiet);white-space:nowrap;}
+#natRoot .chips {display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;margin:0;scrollbar-width:none;min-width:0;list-style:none;}
+#natRoot .chips::-webkit-scrollbar {display:none;}
+#natRoot .chip {flex:none;height:44px;padding:0 15px;border:none;border-radius:999px;background:var(--card);color:var(--text);
+  font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;transition:transform .12s ease-out, background .12s ease-out;}
+#natRoot .chip:active {transform:scale(.97);}
+#natRoot .chip[aria-pressed="true"] {background:var(--key);color:var(--on-key);}
+#natRoot .chip .n {font-weight:500;opacity:.8;margin-left:5px;font-size:12.5px;}
+#natRoot .modebar {margin-top:10px;}
+#natRoot .seg {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--fill);border-radius:14px;padding:4px;}
+#natRoot .seg button {height:44px;padding:0 4px;border:none;border-radius:11px;background:transparent;color:var(--quiet);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:transform .12s ease-out, background .12s ease-out;}
+@media (max-width:420px) {
+
+#natRoot .seg.has-audio button {font-size:13px;}
+}
+
+#natRoot .seg button:active {transform:scale(.97);}
+#natRoot .seg button[aria-selected="true"] {background:var(--key);color:var(--on-key);}
+#natRoot main {margin-top:12px;}
+#natRoot .card {background:var(--card);border-radius:20px;padding:20px 18px;min-height:300px;}
+#natRoot .card-top {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+#natRoot .pill {display:inline-block;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  background:var(--blue-soft);color:var(--blue-ink);font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;}
+#natRoot .counter {font-size:12.5px;color:var(--quiet);white-space:nowrap;}
+#natRoot #nat_flashcard {cursor:pointer;display:flex;flex-direction:column;}
+#natRoot #nat_flashcard:active {transform:scale(.995);}
+#natRoot #nat_fcFront, #natRoot #nat_fcBack {display:flex;flex-direction:column;flex:1;min-height:0;}
+#natRoot #nat_fcFront {justify-content:center;}
+#natRoot .q-ko {font-size:25px;line-height:1.42;font-weight:800;letter-spacing:-.01em;margin:18px 0 16px;text-wrap:balance;}
+#natRoot .hint {margin:14px 0 0;text-align:center;font-size:13px;color:var(--quiet);}
+#natRoot .label {font-size:12.5px;color:var(--quiet);margin:0 0 5px;font-weight:600;}
+#natRoot .q-ko-back {font-size:15px;line-height:1.5;font-weight:700;color:var(--quiet);margin:14px 0 10px;}
+#natRoot .q-vi {font-size:17px;line-height:1.5;font-weight:700;margin:0 0 14px;}
+#natRoot .answer-block {background:var(--fill);border-radius:12px;padding:14px;}
+#natRoot .a-ko {font-size:19px;line-height:1.58;font-weight:700;margin:0 0 12px;}
+#natRoot .a-vi {font-size:14.5px;line-height:1.6;color:var(--quiet);margin:10px 0 0;}
+#natRoot .note-block {margin-top:12px;padding:0 2px;}
+#natRoot .note-block p:last-child {margin:0;font-size:14px;line-height:1.55;color:var(--quiet);}
+#natRoot .btn {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:0 14px;border:none;border-radius:12px;
+  background:var(--fill);color:var(--text);font-size:14.5px;font-weight:700;cursor:pointer;transition:transform .12s ease-out, background .12s ease-out, color .12s ease-out;}
+#natRoot .btn:active {transform:scale(.97);}
+#natRoot .btn:disabled {opacity:.55;cursor:default;}
+#natRoot .btn.listen {width:100%;height:48px;}
+#natRoot .answer-block .btn.listen, #natRoot .explain .btn.listen, #natRoot .lans .btn.listen {background:var(--card);}
+#natRoot .btn.listen.playing {background:var(--key);color:var(--on-key);}
+#natRoot .btn.key {background:var(--key);color:var(--on-key);min-height:52px;font-size:15.5px;flex:1;}
+#natRoot .btn.ghost {width:52px;min-height:52px;padding:0;background:var(--fill);}
+#natRoot .btn.mark {flex:1;min-height:52px;}
+#natRoot .btn.mark.known {background:var(--green-soft);color:var(--green);}
+#natRoot .btn.mark.review {background:var(--amber-soft);color:var(--amber);}
+#natRoot .btn.mark.known.on {background:var(--green);color:#fff;}
+#natRoot .btn.mark.review.on {background:var(--amber);color:#fff;}
+@media (prefers-color-scheme: dark) {
+
+#natRoot .btn.mark.known.on {color:#0B1F13;}
+#natRoot .btn.mark.review.on {color:#231604;}
+}
+
+#natRoot .actions {display:flex;gap:10px;margin-top:12px;}
+#natRoot .navrow {display:flex;gap:10px;margin-top:10px;align-items:stretch;}/* ---- Quiz ---- */
+#natRoot .quiz-head {display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+#natRoot .quiz-head .counter {margin-right:auto;}
+#natRoot .quiz-score {font-size:12.5px;color:var(--quiet);white-space:nowrap;}
+#natRoot .quiz-instruction {font-size:13.5px;color:var(--quiet);margin:14px 0 10px;}
+#natRoot .quiz-qbtns {display:flex;gap:8px;align-items:stretch;}
+#natRoot .quiz-qbtns .btn.listen {flex:1;width:auto;}
+#natRoot .btn.peek {flex:none;min-height:48px;padding:0 14px;font-size:13.5px;background:var(--fill);}
+#natRoot .btn.peek[aria-pressed="true"] {background:var(--key);color:var(--on-key);}
+#natRoot .quiz-qvi {font-size:14.5px;line-height:1.5;color:var(--quiet);margin:10px 0 0;background:var(--fill);border-radius:10px;padding:10px 12px;}
+#natRoot .options {display:grid;gap:8px;}
+#natRoot .opt {display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;min-height:52px;padding:10px 14px;border:none;border-radius:12px;
+  background:var(--fill);color:var(--text);font-size:15px;line-height:1.5;font-weight:600;cursor:pointer;transition:transform .12s ease-out, background .12s ease-out;}
+#natRoot .opt:active {transform:scale(.98);}
+#natRoot .opt .letter {flex:none;width:22px;height:22px;margin-top:1px;border-radius:999px;background:var(--card);color:var(--quiet);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;}
+#natRoot .opt .opt-ko {flex:1;min-width:0;}
+#natRoot .opt.correct {background:var(--green-soft);color:var(--green);}
+#natRoot .opt.wrong {background:var(--red-soft);color:var(--red);}
+#natRoot .opt.dim {opacity:.62;}
+#natRoot .opt[disabled] {cursor:default;}
+#natRoot .explain {margin-top:14px;background:var(--fill);border-radius:12px;padding:14px;}
+#natRoot .explain .label {margin-top:12px;}
+#natRoot .explain .feedback + .label {margin-top:0;}
+#natRoot .explain .a-ko {font-size:18px;}
+#natRoot .explain-qvi {font-size:14.5px;line-height:1.55;font-weight:600;margin:0;}
+#natRoot .feedback {font-size:14px;font-weight:800;margin:0 0 8px;}
+#natRoot .feedback.ok {color:var(--green);}
+#natRoot .feedback.no {color:var(--red);}
+#natRoot .quiz-next {margin-top:12px;width:100%;}
+#natRoot .quiz-done {text-align:center;padding:16px 4px 6px;}
+#natRoot .quiz-done .big {font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;}
+#natRoot .quiz-done .sub {color:var(--quiet);font-size:14px;margin:8px 0 18px;}/* ---- List ---- */
+#natRoot .list-meta {font-size:13px;color:var(--quiet);margin:4px 2px 10px;}
+#natRoot .list-grid {display:grid;gap:12px;}
+#natRoot .lcard {background:var(--card);border-radius:16px;padding:14px 14px 12px;}
+#natRoot .lrow-top {display:flex;align-items:center;gap:8px;}
+#natRoot .lnum {font-size:12.5px;font-weight:800;color:var(--quiet);}
+#natRoot .lipill {flex:0 1 auto;min-width:0;max-width:160px;background:var(--blue-soft);color:var(--blue-ink);font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#natRoot .lrow-top .btn.tiny {margin-left:auto;min-height:44px;padding:0 10px;font-size:12.5px;border-radius:10px;gap:5px;}
+#natRoot .lrow-top .btn.listen, #natRoot .lans .btn.listen {width:auto;}
+#natRoot .btn.tiny .glyph {width:18px;height:18px;}
+#natRoot .lq {font-size:18px;line-height:1.45;font-weight:800;margin:10px 0 4px;}
+#natRoot .lqv {font-size:13.5px;color:var(--quiet);line-height:1.5;margin:0 0 10px;}
+#natRoot .lans {background:var(--fill);border-radius:12px;padding:11px 12px;}
+#natRoot .la {font-size:15.5px;line-height:1.55;font-weight:700;margin:0 0 8px;}
+#natRoot .lans .btn.tiny {min-height:44px;padding:0 11px;font-size:12.5px;border-radius:10px;gap:5px;}
+#natRoot .lav {font-size:13px;color:var(--quiet);line-height:1.55;margin:8px 0 0;}
+#natRoot .lnote {font-size:12.5px;color:var(--quiet);line-height:1.5;margin:10px 2px 0;}
+#natRoot .lnote b {color:var(--text);font-weight:700;}
+#natRoot .lmarks {display:flex;gap:8px;margin-top:10px;}
+#natRoot .lmarks .btn {min-height:44px;font-size:12.5px;padding:0 10px;}
+#natRoot .lcard.is-known {box-shadow:inset 0 0 0 2px var(--green);}
+#natRoot .lcard.is-review {box-shadow:inset 0 0 0 2px var(--amber);}
+#natRoot #nat_toast {position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  background:var(--key);color:var(--on-key);font-size:13.5px;font-weight:700;padding:11px 16px;border-radius:999px;box-shadow:var(--shadow);
+  transition:opacity .16s ease-out, transform .16s ease-out;max-width:88vw;text-align:center;z-index:9;}
+#natRoot #nat_toast.show {opacity:1;transform:translate(-50%,0);}/* ---- Passcode lock (bản web công khai) ---- */
+#natRoot .lockbox {background:var(--card);border-radius:16px;padding:14px 14px 12px;margin-top:12px;box-shadow:inset 0 0 0 2px var(--blue-soft);}
+#natRoot .locktop {display:flex;gap:10px;align-items:flex-start;}
+#natRoot .lockemoji {font-size:24px;line-height:1.1;flex:none;}
+#natRoot .locktitle {margin:0;font-size:14.5px;font-weight:800;line-height:1.4;}
+#natRoot .locksub {margin:3px 0 0;font-size:12.5px;line-height:1.5;color:var(--quiet);}
+#natRoot .lockform {display:flex;gap:8px;margin-top:10px;}
+#natRoot .lockinput {flex:1;min-width:0;min-height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--fill);color:var(--text);font:inherit;font-size:15px;letter-spacing:.04em;}
+#natRoot .lockinput:focus {outline:none;border-color:var(--key);}
+#natRoot .lockbtn {flex:none;min-height:46px;padding:0 16px;border:none;border-radius:11px;background:var(--key);color:var(--on-key);font-weight:800;font-size:14px;cursor:pointer;}
+#natRoot .lockbtn:disabled {opacity:.6;}
+#natRoot .lockmsg {margin:8px 0 0;font-size:12.5px;font-weight:700;min-height:1em;}
+#natRoot .lockmsg.ok {color:var(--green);}
+#natRoot .lockmsg.no {color:var(--red);}
+#natRoot .lockcopy {margin:10px 0 0;font-size:11.5px;line-height:1.55;color:var(--faint);}
+#natRoot .lockbox.unlocked {box-shadow:inset 0 0 0 2px var(--green-soft);}
+#natRoot .lockbox.unlocked .lockform {display:none;}
+#natRoot .foot {margin-top:22px;padding:0 4px;color:var(--faint);font-size:11.5px;line-height:1.55;text-align:center;}
+#natRoot .foot p {margin:0 0 4px;}
+#natRoot .foot .lockcopy {margin:6px 0 0;}/* ---- 🎧 File nghe MP3 (bản web công khai) ---- */
+#natRoot .acard {background:var(--card);border-radius:18px;padding:14px 14px 14px;margin-top:12px;box-shadow:inset 0 0 0 1px var(--line);min-width:0;}
+#natRoot .acard.locked {box-shadow:inset 0 0 0 2px var(--blue-soft);}
+#natRoot .atitle-row {display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;}
+#natRoot .atitle {font-size:15px;font-weight:800;line-height:1.4;letter-spacing:-.01em;min-width:0;}
+#natRoot .ameta {font-size:11.5px;font-weight:700;color:var(--quiet);white-space:nowrap;flex:none;}
+#natRoot .asub {margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--quiet);}
+#natRoot .a-ctl {display:flex;flex-direction:column;gap:8px;margin-top:10px;min-width:0;}
+#natRoot .a-ctl audio {display:block;width:100%;height:42px;min-width:0;border-radius:10px;}
+#natRoot .adl {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--key);color:var(--on-key);font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;transition:transform .12s ease-out;}
+#natRoot .adl:active {transform:scale(.97);}
+#natRoot .a-sec-head {display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:16px 2px 0;}
+#natRoot .a-sec-title {font-size:15px;font-weight:800;letter-spacing:-.01em;}
+#natRoot .a-sec-meta {font-size:12px;font-weight:700;color:var(--quiet);white-space:nowrap;}
+#natRoot .a-check {margin:8px 2px 0;font-size:12.5px;font-weight:800;color:var(--green);}
+#natRoot .a-note {margin:10px 2px 0;font-size:11.5px;line-height:1.55;color:var(--faint);}
+#natRoot .a-unlockbtn {width:100%;min-height:48px;margin-top:10px;}
+@media (min-width:640px) {
+
+#natRoot .a-ctl {flex-direction:row;align-items:center;}
+#natRoot .a-ctl audio {flex:1 1 auto;}
+#natRoot .adl {flex:0 0 auto;}
+}
+
+@media (prefers-color-scheme: dark) {
+
+#natRoot .a-ctl audio {color-scheme:dark;}
+}
+/* ---- 🎧 Thanh nghe MP3 ngay trên bộ thẻ (màn hình chính: Thẻ lật · Đọc nhanh) ---- */
+#natRoot .m-audio {margin:0 0 12px;}
+#natRoot .m-audio-pick {display:flex;align-items:center;gap:8px;margin-top:10px;min-width:0;}
+#natRoot .m-audio-picklabel {flex:none;font-size:12px;font-weight:700;color:var(--quiet);white-space:nowrap;}
+#natRoot .m-audio-select {flex:1;min-width:0;min-height:40px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--fill);color:var(--text);font:inherit;font-size:13px;font-weight:700;}
+#natRoot .m-audio-select:focus {outline:none;border-color:var(--key);}
+@media (prefers-color-scheme: dark) {
+
+#natRoot .m-audio-select {color-scheme:dark;}
+}
+
+@media (min-width:860px) {
+
+#natRoot h1 {font-size:25px;}
+#natRoot .list-grid {grid-template-columns:1fr 1fr;align-items:start;}
+#natRoot #nat_viewCards .card, #natRoot #nat_viewQuiz .card {min-height:300px;}
+#natRoot .q-ko {font-size:29px;}
+}
+
+    #natRoot { min-width: 0; }
+    #natRoot .pill { display: inline-block; align-items: initial; gap: 0; }
+    #natRoot .counter { min-width: 0; text-align: left; font-weight: 400; }
+    #natRoot .q-vi { color: var(--text); }
+    #natRoot .hint { line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -1186,6 +1419,7 @@
       <button class="switch-btn active" type="button" data-section="topik" role="tab" aria-selected="true">🗂️ TOPIK 1–6</button>
       <button class="switch-btn" type="button" data-section="30d" role="tab" aria-selected="false">🗣️ 30 ngày</button>
       <button class="switch-btn" type="button" data-section="quiz" role="tab" aria-selected="false">🤖 Khảo bài</button>
+      <button class="switch-btn" type="button" data-section="nat" role="tab" aria-selected="false">🇰🇷 Quốc tịch</button>
     </nav>
 
     <div class="voice-bar">
@@ -1270,6 +1504,219 @@
       <div id="quizStage"></div>
     </section>
 
+    <section class="view" id="viewNat" hidden aria-label="Quốc tịch Hàn — 귀화 면접">
+      <div id="natRoot" class="nat-root" lang="vi">
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="nat_glyph-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 20 12 7 20 7 4" fill="currentColor" stroke="none"></polygon></symbol>
+  <symbol id="nat_glyph-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 5 4 10 4"></polyline><path d="M5.5 9.5a7.5 7.5 0 1 1 1.8 7.2"></path></symbol>
+  <symbol id="nat_glyph-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="8 12.5 11 15.5 16 9.5"></polyline></symbol>
+  <symbol id="nat_glyph-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></symbol>
+  <symbol id="nat_glyph-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></symbol>
+</svg>
+<header class="top">
+    <div class="top-row">
+      <h1>귀화 면접 – Quốc tịch Hàn</h1>
+      <div class="stats" aria-live="polite">Đã thuộc <b id="nat_statKnown">0</b> · Cần ôn <b id="nat_statReview">0</b></div>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <div class="bar"><i id="nat_barFill"></i></div>
+      <span id="nat_progressText">0 / 250</span>
+    </div>
+  </header>
+
+  <section class="lockbox" id="nat_lockBox" hidden aria-label="Mã mở khóa">
+    <div class="locktop">
+      <span class="lockemoji" id="nat_lockEmoji" aria-hidden="true">🔒</span>
+      <div>
+        <p class="locktitle" id="nat_lockTitle">Học thử miễn phí 20 câu đầu (STT 1–20)</p>
+        <p class="locksub" id="nat_lockSub">Nhập mã để mở khóa 230 câu còn lại (STT 21–250) — học trọn bộ 250 câu ở cả 3 chế độ Thẻ lật · Trắc nghiệm · Đọc nhanh, kèm 6 chủ đề file nghe MP3 (83 phút). Dùng chung mã VIP: mở cả TOPIK 1–6 + 30 ngày giao tiếp + Quốc tịch.</p>
+      </div>
+    </div>
+    <form class="lockform" id="nat_lockForm" autocomplete="off">
+      <input class="lockinput" id="nat_lockInput" type="password" placeholder="Nhập mã mở khóa..." autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Mã mở khóa" />
+      <button class="lockbtn" id="nat_lockBtn" type="submit">Mở khóa</button>
+    </form>
+    <p class="lockmsg" id="nat_lockMsg" role="status" aria-live="polite"></p>
+    <p class="lockcopy" id="nat_lockCopy">© Bản quyền thuộc về K-Talk. Tài liệu là công sức của đội ngũ K-Talk biên soạn dành riêng cho bạn. Mong bạn chỉ dùng để học cá nhân và không chia sẻ công khai nhé — sự tôn trọng của bạn là động lực để K-Talk làm thêm nhiều tài liệu hay nữa!</p>
+  </section>
+
+  <nav class="chips" id="nat_topicChips" aria-label="Lọc theo chủ đề"></nav>
+
+  <div class="modebar">
+    <div class="seg" id="nat_modeSeg" role="tablist" aria-label="Chế độ học">
+      <button type="button" role="tab" data-mode="cards" aria-selected="true">Thẻ lật</button>
+      <button type="button" role="tab" data-mode="quiz" aria-selected="false">Trắc nghiệm</button>
+      <button type="button" role="tab" data-mode="list" aria-selected="false">Đọc nhanh</button>
+      <button type="button" role="tab" data-mode="audio" id="nat_tabAudio" aria-selected="false" hidden>🎧 MP3</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- ===== 🎧 Thanh nghe MP3 ngay trên bộ thẻ (bản web công khai) ===== -->
+    <section class="acard m-audio" id="nat_mainAudioBar" hidden aria-label="Nghe MP3 ngay trên bộ thẻ">
+      <div class="atitle-row">
+        <span class="atitle" id="nat_mainAudioTitle">🎧 Nghe trọn 20 câu đầu (Miễn phí)</span>
+        <span class="ameta" id="nat_mainAudioMeta">MP3</span>
+      </div>
+      <div class="m-audio-pick" id="nat_mainAudioPick" hidden>
+        <label class="m-audio-picklabel" for="nat_mainAudioSelect">Chủ đề nghe</label>
+        <select class="m-audio-select" id="nat_mainAudioSelect" aria-label="Chọn chủ đề nghe MP3"></select>
+      </div>
+      <div class="a-ctl">
+        <audio id="nat_mainAudio" controls preload="metadata" aria-label="Nghe trọn 20 câu đầu"></audio>
+        <a class="adl" id="nat_mainAudioDl" rel="noopener">⬇️ Tải MP3</a>
+      </div>
+    </section>
+
+    <!-- ===== Thẻ lật ===== -->
+    <section id="nat_viewCards" aria-label="Thẻ lật">
+      <div class="card" id="nat_flashcard" role="button" tabindex="0" aria-expanded="false" aria-label="Thẻ câu hỏi — nhấn để lật">
+        <div class="card-top">
+          <span class="pill" id="nat_fcPill"></span>
+          <span class="counter" id="nat_fcCounter"></span>
+        </div>
+
+        <div id="nat_fcFront">
+          <p class="q-ko" id="nat_fcQ"></p>
+          <button type="button" class="btn listen" id="nat_fcQBtn" data-listen="" aria-label="Nghe câu hỏi">
+            <svg class="glyph" aria-hidden="true"><use href="#nat_glyph-play"></use></svg><span>Nghe câu hỏi</span>
+          </button>
+          <p class="hint">Nhấn vào thẻ để xem đáp án</p>
+        </div>
+
+        <div id="nat_fcBack" hidden>
+          <p class="q-ko-back" id="nat_fcQBack"></p>
+          <p class="label">Nghĩa câu hỏi</p>
+          <p class="q-vi" id="nat_fcQvi"></p>
+          <div class="answer-block">
+            <p class="label">Trả lời mẫu (tiếng Hàn)</p>
+            <p class="a-ko" id="nat_fcA"></p>
+            <button type="button" class="btn listen" id="nat_fcABtn" data-listen="" aria-label="Nghe đáp án">
+              <svg class="glyph" aria-hidden="true"><use href="#nat_glyph-play"></use></svg><span>Nghe đáp án</span>
+            </button>
+            <p class="a-vi" id="nat_fcAvi"></p>
+          </div>
+          <div class="note-block">
+            <p class="label">Mẹo nhớ</p>
+            <p id="nat_fcNote"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn mark review" id="nat_btnReview">
+          <svg class="glyph" aria-hidden="true"><use href="#nat_glyph-rotate-ccw"></use></svg><span>Cần ôn lại</span>
+        </button>
+        <button type="button" class="btn mark known" id="nat_btnKnown">
+          <svg class="glyph" aria-hidden="true"><use href="#nat_glyph-check-circle"></use></svg><span>Đã thuộc</span>
+        </button>
+      </div>
+      <div class="navrow">
+        <button type="button" class="btn ghost" id="nat_btnPrev" aria-label="Câu trước">
+          <svg class="glyph" aria-hidden="true"><use href="#nat_glyph-chevron-left"></use></svg>
+        </button>
+        <button type="button" class="btn key" id="nat_btnFlip">Lật thẻ</button>
+        <button type="button" class="btn ghost" id="nat_btnNext" aria-label="Câu sau">
+          <svg class="glyph" aria-hidden="true"><use href="#nat_glyph-chevron-right"></use></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== Trắc nghiệm ===== -->
+    <section id="nat_viewQuiz" aria-label="Trắc nghiệm" hidden>
+      <div class="card" id="nat_quizCard">
+        <div class="quiz-head">
+          <span class="pill" id="nat_quizPill"></span>
+          <span class="counter" id="nat_quizCounter"></span>
+          <span class="quiz-score" id="nat_quizScore"></span>
+        </div>
+        <div id="nat_quizBody">
+          <p class="q-ko" id="nat_quizQ" lang="ko"></p>
+          <div class="quiz-qbtns">
+            <button type="button" class="btn listen" id="nat_quizQBtn" data-listen="" aria-label="Nghe câu hỏi">
+              <svg class="glyph" aria-hidden="true"><use href="#nat_glyph-play"></use></svg><span>Nghe câu hỏi</span>
+            </button>
+            <button type="button" class="btn peek" id="nat_quizPeek" aria-pressed="false">Xem nghĩa</button>
+          </div>
+          <p class="quiz-qvi" id="nat_quizQvi" hidden></p>
+          <p class="quiz-instruction">Chọn câu trả lời mẫu đúng bằng tiếng Hàn cho câu hỏi trên.</p>
+          <div class="options" id="nat_quizOptions"></div>
+          <div class="explain" id="nat_quizExplain" hidden>
+            <p class="feedback" id="nat_quizFeedback"></p>
+            <p class="label">Nghĩa câu hỏi</p>
+            <p class="explain-qvi" id="nat_quizQviExp"></p>
+            <p class="label">Đáp án đúng (tiếng Hàn)</p>
+            <p class="a-ko" id="nat_quizA" lang="ko"></p>
+            <button type="button" class="btn listen" id="nat_quizABtn" data-listen="" aria-label="Nghe đáp án đúng">
+              <svg class="glyph" aria-hidden="true"><use href="#nat_glyph-play"></use></svg><span>Nghe đáp án đúng</span>
+            </button>
+            <p class="a-vi" id="nat_quizAvi"></p>
+            <div class="note-block">
+              <p class="label">Mẹo nhớ</p>
+              <p id="nat_quizNote"></p>
+            </div>
+          </div>
+          <button type="button" class="btn key quiz-next" id="nat_quizNext" hidden>Câu tiếp theo</button>
+        </div>
+        <div class="quiz-done" id="nat_quizDone" hidden>
+          <p class="big" id="nat_quizDoneScore"></p>
+          <p class="sub" id="nat_quizDoneSub"></p>
+          <button type="button" class="btn key" id="nat_quizRestart">Làm lại chủ đề này</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Đọc nhanh ===== -->
+    <section id="nat_viewList" aria-label="Đọc nhanh" hidden>
+      <p class="list-meta" id="nat_listMeta"></p>
+      <div class="list-grid" id="nat_listRows"></div>
+    </section>
+
+    <!-- ===== 🎧 File nghe MP3 (nghe thử 20 câu miễn phí · trọn bộ 6 chủ đề khi mở khóa) ===== -->
+    <section id="nat_viewAudio" aria-label="File nghe MP3" hidden>
+      <article class="acard" id="nat_audioSampleCard">
+        <div class="atitle-row">
+          <span class="atitle">🎧 Nghe thử miễn phí — 20 câu đầu</span>
+          <span class="ameta" id="nat_sampleMeta">MP3</span>
+        </div>
+        <p class="asub">20 câu đầu (STT 1–20) · giọng đọc chuẩn chậm rãi (ko-kr-storyteller-9 · 0.90x) · nghe ngay, không cần nhập mã.</p>
+        <div class="a-ctl">
+          <audio id="nat_sampleAudio" controls preload="metadata" aria-label="Nghe thử 20 câu đầu"></audio>
+          <a class="adl" id="nat_sampleDl" rel="noopener">⬇️ Tải MP3</a>
+        </div>
+      </article>
+
+      <article class="acard locked" id="nat_audioLockBox">
+        <div class="atitle-row">
+          <span class="atitle" id="nat_audioLockTitle">🔒 Nhập mã mở khóa để nghe &amp; tải trọn bộ 83 phút</span>
+          <span class="ameta">6 chủ đề · 250 câu</span>
+        </div>
+        <p class="asub">Trọn bộ file nghe MP3 theo 6 chủ đề (83 phút, giọng chuẩn 0.90x) — dùng chung mã mở khóa với 230 câu còn lại.</p>
+        <button type="button" class="btn key a-unlockbtn" id="nat_audioUnlockBtn">🔑 Nhập mã mở khóa</button>
+      </article>
+
+      <div id="nat_audioFull" hidden>
+        <div class="a-sec-head">
+          <span class="a-sec-title">🎧 Trọn bộ 6 chủ đề</span>
+          <span class="a-sec-meta" id="nat_audioFullMeta">250 câu · 83 phút</span>
+        </div>
+        <p class="a-check" id="nat_audioUnlockedNote">✅ Đã mở khóa — nghe trực tiếp hoặc tải từng chủ đề bên dưới.</p>
+        <div id="nat_audioList"></div>
+        <p class="a-note">© Bản quyền thuộc về K-Talk. File nghe dành riêng cho bạn học cá nhân — vui lòng không chia sẻ công khai nhé!</p>
+      </div>
+    </section>
+  </main>
+
+<footer class="foot" id="nat_siteFoot" hidden>
+  <p>🇰🇷 귀화 면접 – Quốc tịch Hàn · K-Talk · 250 câu hỏi–đáp mẫu theo 6 chủ đề</p>
+  <p id="nat_footWebAudio" hidden></p>
+</footer>
+
+<audio id="nat_ttsAudio" preload="none"></audio>
+<div id="nat_toast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
     <div id="stageHost"></div>
 
     <div class="controls" id="markRow">
@@ -1294,6 +1741,7 @@
   <script src="vocab-locked.js"></script>
   <script src="vocab-30d.js"></script>
   <script src="vocab-30d-locked.js"></script>
+  <script src="nat-locked.js"></script>
   <script>
     (function () {
       const FREE_LEVELS = [];
@@ -1311,9 +1759,40 @@
       const audio = document.getElementById("ttsAudio");
 
       // ---- 30 ngày giao tiếp (merged into this mini-app) ----
-      const SECTION_KEY = "ktalk_section";            // session only: "topik" | "30d" | "quiz"
+      const SECTION_KEY = "ktalk_section";            // session only: "topik" | "30d" | "quiz" | "nat"
       const SECTION_30D = "30d";
       const SECTION_QUIZ = "quiz";
+      const SECTION_NAT = "nat";                      // 🇰🇷 Quốc tịch (merged from nat-interview)
+      const SECTION_HASH = { topik: "topik", "30d": "30-ngay", quiz: "khao-bai", nat: "quoc-tich" };
+      function sectionNormKey(s) { return String(s || "").trim().toLowerCase().replace(/_/g, "-").replace(/^#\/?/, ""); }
+      function sectionFromKey(k) {
+        k = sectionNormKey(k);
+        if (k === "quoc-tich" || k === "quoctich" || k === "nat" || k === "nat-interview" || k === "quoc-gia") return SECTION_NAT;
+        if (k === "30-ngay" || k === "30d" || k === "30-ngay-giao-tiep") return SECTION_30D;
+        if (k === "khao-bai" || k === "quiz") return SECTION_QUIZ;
+        if (k === "topik" || k === "topik-1-6") return "topik";
+        return null;
+      }
+      function sectionFromLocation() {
+        let key = "";
+        try { key = String(location.hash || ""); } catch (_) {}
+        const fromHash = sectionFromKey(key);
+        if (fromHash) return fromHash;
+        try {
+          const tab = new URLSearchParams(location.search).get("tab");
+          const fromQuery = sectionFromKey(tab);
+          if (fromQuery) return fromQuery;
+        } catch (_) {}
+        return null;
+      }
+      function updateUrlForSection(sec) {
+        try {
+          const u = new URL(location.href);
+          u.searchParams.delete("tab");
+          u.hash = sec === "topik" ? "" : (SECTION_HASH[sec] || "");
+          history.replaceState(null, "", u.pathname + u.search + u.hash);
+        } catch (_) {}
+      }
       const F30_FREE = (window.FLUENCY30_FREE && window.FLUENCY30_FREE.day) ? window.FLUENCY30_FREE : null;
       const F30_LOCKED = (window.FLUENCY30_LOCKED && window.FLUENCY30_LOCKED.levels) ? window.FLUENCY30_LOCKED : null;
       const F30_PACK = "30";                       // key inside FLUENCY30_LOCKED.levels
@@ -1324,8 +1803,10 @@
       let section = "topik";
       try {
         const savedSec = sessionStorage.getItem(SECTION_KEY);
-        if (savedSec === SECTION_30D || savedSec === SECTION_QUIZ) section = savedSec;
+        if (savedSec === SECTION_30D || savedSec === SECTION_QUIZ || savedSec === SECTION_NAT) section = savedSec;
       } catch (_) {}
+      const initialSectionFromUrl = sectionFromLocation();
+      if (initialSectionFromUrl) section = initialSectionFromUrl;
 
       let ALL = [];
       let LEVEL_TOTAL = {};
@@ -1780,6 +2261,11 @@
         if (days) { f30LockedDays = days; f30Unlocked = true; }
       }
 
+      // ---- 🇰🇷 Quốc tịch (merged nat-interview): same passcode box opens any pack the code matches ----
+      function natTryCode(code) {
+        try { return !!(window.KTALK_NAT && window.KTALK_NAT.tryOpenCode && window.KTALK_NAT.tryOpenCode(code)); } catch (_) { return false; }
+      }
+
       // ---- day strip / header / filters ----
       const dayStrip = document.getElementById("dayStrip");
 
@@ -1865,6 +2351,7 @@
       const dayAudioDl = document.getElementById("dayAudioDl");
       let dayAudioSrc = "";
 
+      const HAS_30D_AUDIO = true;   // web build ships audio-30d/ files; the mini-app does not
       function dayAudioPath(dn) { return "audio-30d/Day-" + pad2(dn) + ".mp3"; }
 
       function stopDayAudio() {
@@ -1874,6 +2361,7 @@
 
       function updateDayAudioBar() {
         if (!dayAudio || !dayAudioBar) return;
+        if (!HAS_30D_AUDIO) { dayAudioBar.hidden = true; return; }
         const d = f30Days[state30.day - 1];
         const show = !!(d && !d.locked) && state30.gateFor === null;
         if (!show) {
@@ -2032,19 +2520,35 @@
         setTimeout(function () {
           let opened30 = false;
           try { opened30 = open30dWithCode(code); } catch (_) { opened30 = false; }
+          // Mã VIP mở luôn TOPIK 1–6 + Quốc tịch; mã TOPIK / mã Quốc tịch nhập ở đây cũng mở đúng phần đó.
+          let openedTopik = [];
+          let openedNat = false;
+          try { openedTopik = openLevelsWithCode(code); } catch (_) { openedTopik = []; }
+          try { openedNat = natTryCode(code); } catch (_) { openedNat = false; }
           if (!opened30) {
+            if (openedTopik.length || openedNat) {
+              if (openedTopik.length) {
+                rebuildAll();
+                buildTabs();
+                updateTopikStats();
+                rebuildCategories();
+              }
+              const parts = [];
+              if (openedTopik.length) parts.push("TOPIK " + fmtLevels(openedTopik));
+              if (openedNat) parts.push("Quốc tịch");
+              gateMsg30("✅ Đã mở khóa " + parts.join(" + ") + " — mã này không mở 30 ngày giao tiếp. Chuyển sang tab " + (openedTopik.length ? "🗂️ TOPIK 1–6" : "🇰🇷 Quốc tịch") + (openedNat && openedTopik.length ? " hoặc 🇰🇷 Quốc tịch" : "") + " để học nhé!", true);
+              if (btn) { btn.disabled = false; btn.textContent = "Mở khóa"; }
+              return;
+            }
             gateMsg30("Mật mã chưa đúng cho 30 ngày giao tiếp. Bạn kiểm tra lại giúp mình nhé!");
             if (btn) { btn.disabled = false; btn.textContent = "Mở khóa"; }
             return;
           }
-          // Mã VIP mở luôn TOPIK 1–6; mật mã 30 ngày thì không.
-          let openedTopik = [];
-          try { openedTopik = openLevelsWithCode(code); } catch (_) { openedTopik = []; }
-          finishF30Unlock(openedTopik);
+          finishF30Unlock(openedTopik, openedNat);
         }, 40);
       }
 
-      function finishF30Unlock(openedTopik) {
+      function finishF30Unlock(openedTopik, openedNat) {
         if (openedTopik && openedTopik.length) {
           rebuildAll();
           if (state.gateFor !== null) {
@@ -2069,9 +2573,9 @@
         updateF30Stats();
         rebuildF30Deck();
         scrollDayChipIntoView();
-        showToast(openedTopik && openedTopik.length
-          ? "✅ Đã mở khóa 30 ngày + TOPIK " + fmtLevels(openedTopik)
-          : "✅ Đã mở khóa 30 ngày giao tiếp");
+        showToast("✅ Đã mở khóa 30 ngày giao tiếp"
+          + (openedTopik && openedTopik.length ? " + TOPIK " + fmtLevels(openedTopik) : "")
+          + (openedNat ? " + Quốc tịch" : ""));
       }
 
       // After VIP unlocked 30-day data from the TOPIK gate (view stays on TOPIK)
@@ -2260,16 +2764,19 @@
       function updateSectionUI() {
         const is30 = section === SECTION_30D;
         const isQuiz = section === SECTION_QUIZ;
+        const isNat = section === SECTION_NAT;
         const tv = document.getElementById("topikView");
         const v30 = document.getElementById("view30d");
         const vq = document.getElementById("viewQuiz");
+        const vn = document.getElementById("viewNat");
         if (tv) tv.hidden = section !== "topik";
         if (v30) v30.hidden = !is30;
         if (vq) vq.hidden = !isQuiz;
+        if (vn) vn.hidden = !isNat;
         const stageHost = document.getElementById("stageHost");
         const markRow = document.getElementById("markRow");
         const navRow = document.getElementById("navRow");
-        if (isQuiz) {
+        if (isQuiz || isNat) {
           if (stageHost) stageHost.style.display = "none";
           if (markRow) markRow.style.display = "none";
           if (navRow) navRow.style.display = "none";
@@ -2277,7 +2784,15 @@
           stageHost.style.display = "";
         }
         const brandText = document.getElementById("brandText");
-        if (brandText) brandText.textContent = is30 ? "🗣️ 30 ngày giao tiếp" : isQuiz ? "🤖 Khảo bài" : "🗂️ Thẻ lật TOPIK 1–6";
+        if (brandText) brandText.textContent = is30 ? "🗣️ 30 ngày giao tiếp" : isQuiz ? "🤖 Khảo bài" : isNat ? "🇰🇷 Quốc tịch" : "🗂️ Thẻ lật TOPIK 1–6";
+        // The 🇰🇷 Quốc tịch section has its own stats / progress header and its own TTS voice, so the
+        // shared TOPIK stats pill, progress track and voice toggle are hidden while it is open.
+        const sharedPill = document.getElementById("statsPill");
+        const sharedTrack = document.querySelector(".progress-track");
+        const sharedVoice = document.querySelector(".voice-bar");
+        if (sharedPill) sharedPill.hidden = isNat;
+        if (sharedTrack) sharedTrack.hidden = isNat;
+        if (sharedVoice) sharedVoice.hidden = isNat;
         if (appSwitch) {
           Array.prototype.forEach.call(appSwitch.querySelectorAll(".switch-btn"), function (b) {
             const on = b.dataset.section === section;
@@ -2288,14 +2803,16 @@
       }
 
       function setSection(sec) {
-        if (sec !== "topik" && sec !== SECTION_30D && sec !== SECTION_QUIZ) return;
-        if (sec === section) return;
+        if (sec !== "topik" && sec !== SECTION_30D && sec !== SECTION_QUIZ && sec !== SECTION_NAT) return;
+        if (sec === section) { updateUrlForSection(sec); return; }
         section = sec;
         try { sessionStorage.setItem(SECTION_KEY, section); } catch (_) {}
         stopAudio();
         stopDayAudio();
         clearQuizTimer();
+        if (window.KTALK_NAT && window.KTALK_NAT.onHide) { try { window.KTALK_NAT.onHide(); } catch (_) {} }
         updateSectionUI();
+        updateUrlForSection(sec);
         if (section === "topik") {
           updateStats();
           rebuildCategories();
@@ -2308,9 +2825,11 @@
           updateStats();
           rebuildF30Deck();
           scrollDayChipIntoView();
-        } else {
+        } else if (section === SECTION_QUIZ) {
           rebuildF30();
           enterQuiz();
+        } else {
+          if (window.KTALK_NAT && window.KTALK_NAT.onShow) { try { window.KTALK_NAT.onShow(); } catch (_) {} }
         }
       }
 
@@ -2321,6 +2840,10 @@
           setSection(btn.dataset.section);
         });
       }
+      window.addEventListener("hashchange", function () {
+        const s = sectionFromLocation();
+        if (s && s !== section) setSection(s);
+      });
       if (dayStrip) {
         dayStrip.addEventListener("click", function (e) {
           const btn = e.target.closest(".day-chip");
@@ -3473,20 +3996,30 @@
         setTimeout(function () {
           let opened = [];
           try { opened = openLevelsWithCode(code); } catch (_) { opened = []; }
+          // Mã VIP mở luôn bộ 30 ngày + Quốc tịch; mã 30 ngày / mã Quốc tịch nhập ở đây cũng mở đúng phần đó.
+          let opened30 = false;
+          let openedNat = false;
+          try { opened30 = open30dWithCode(code); } catch (_) { opened30 = false; }
+          try { openedNat = natTryCode(code); } catch (_) { openedNat = false; }
           if (!opened.length) {
+            if (opened30 || openedNat) {
+              if (opened30) refreshF30AfterUnlock();
+              const got = opened30 && openedNat ? "30 ngày giao tiếp + Quốc tịch" : opened30 ? "30 ngày giao tiếp" : "Quốc tịch";
+              const tabs = opened30 && openedNat ? "🗣️ 30 ngày hoặc 🇰🇷 Quốc tịch" : opened30 ? "🗣️ 30 ngày" : "🇰🇷 Quốc tịch";
+              gateMsg("✅ Đã mở khóa " + got + " — mã này không mở TOPIK 1–6. Chuyển sang tab " + tabs + " để học nhé!", true);
+              if (btn) { btn.disabled = false; btn.textContent = "Mở khóa"; }
+              return;
+            }
             const what = (wantLv === "all" || wantLv === 1 || wantLv === 2) ? "TOPIK 1–2 (cần mã TOPIK 3+ hoặc mã VIP)" : ("TOPIK " + wantLv);
             gateMsg("Mật mã chưa đúng cho " + what + ". Bạn kiểm tra lại giúp mình nhé!");
             if (btn) { btn.disabled = false; btn.textContent = "Mở khóa"; }
             return;
           }
-          // Mã VIP mở luôn bộ 30 ngày giao tiếp; mã TOPIK thì không.
-          let opened30 = false;
-          try { opened30 = open30dWithCode(code); } catch (_) { opened30 = false; }
-          finishUnlock(opened, opened30);
+          finishUnlock(opened, opened30, openedNat);
         }, 40);
       }
 
-      function finishUnlock(opened, opened30) {
+      function finishUnlock(opened, opened30, openedNat) {
         rebuildAll();
         const want = state.gateFor;
         state.gateFor = null;
@@ -3500,7 +4033,7 @@
         rebuildCategories();
         rebuildDeck();
         if (opened30) refreshF30AfterUnlock();
-        showToast("✅ Đã mở khóa TOPIK " + fmtLevels(opened) + (opened30 ? " + 30 ngày" : ""));
+        showToast("✅ Đã mở khóa TOPIK " + fmtLevels(opened) + (opened30 ? " + 30 ngày" : "") + (openedNat ? " + Quốc tịch" : ""));
       }
 
       function selectLevel(val) {
@@ -3698,6 +4231,7 @@
         const t = e.target;
         if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.tagName === "AUDIO" || t.isContentEditable)) return;
         if (section === SECTION_QUIZ) return;
+        if (section === SECTION_NAT) return;
         if (section === SECTION_30D) {
           if (state30.gateFor !== null) return;
           if (e.key === "ArrowRight") { f30Next(); }
@@ -3733,6 +4267,42 @@
       } catch (_) {}
       restore30dSession();
 
+      // Bridge used by the 🇰🇷 Quốc tịch passcode box (nat script): a code typed there also
+      // unlocks TOPIK 1–6 (mã TOPIK / mã VIP) and 30 ngày giao tiếp (mã 30 ngày / mã VIP).
+      window.__ktalkSection = function () { return section; };
+      window.KTALK_LINK = {
+        tryCode: function (code) {
+          const res = { topik: [], d30: false };
+          try { res.topik = openLevelsWithCode(code); } catch (_) { res.topik = []; }
+          if (res.topik.length) {
+            rebuildAll();
+            const want = state.gateFor;
+            if (want !== null && (want === "all" || unlockedSet.has(want))) {
+              state.gateFor = null;
+              if (want === "all") state.lv = "all";
+              else state.lv = String(want);
+            } else if (state.lv !== "all" && isLocked(Number(state.lv))) {
+              state.lv = "all";
+            }
+            buildTabs();
+            updateStats();
+            rebuildCategories();
+            if (section === "topik") rebuildDeck();
+          }
+          try { res.d30 = open30dWithCode(code); } catch (_) { res.d30 = false; }
+          if (res.d30) {
+            refreshF30AfterUnlock();
+            if (section === SECTION_30D) {
+              renderF30Head();
+              rebuildF30Categories();
+              updateF30Stats();
+              rebuildF30Deck();
+            }
+          }
+          return res;
+        }
+      };
+
       addSearchIndex(FREE);
       restoreSession();
       rebuildAll();
@@ -3749,12 +4319,1024 @@
         scrollDayChipIntoView();
       } else if (section === SECTION_QUIZ) {
         enterQuiz();
+      } else if (section === SECTION_NAT) {
+        // 🇰🇷 Quốc tịch is rendered by its own script right below.
       } else {
         updateStats();
         rebuildCategories();
         rebuildDeck();
       }
     })();
+  </script>
+  <script>
+(function(){
+  "use strict";
+  const FREE_ITEMS = [{"id": 1, "t": "ca-nhan", "q": "안녕하세요? 간단하게 자기소개를 부탁드립니다.", "qv": "Xin chào. Mời bạn giới thiệu ngắn gọn về bản thân.", "a": "안녕하세요. 저는 베트남에서 온 유나입니다. 한국인 남편과 결혼해서 지금은 남편과 함께 서울에서 살고 있습니다. 오늘 면접에 올 수 있어서 기쁩니다.", "av": "Xin chào. Tôi là Yuna, đến từ Việt Nam. Tôi kết hôn với một người Hàn Quốc và hiện đang sống cùng chồng ở Seoul. Tôi rất vui vì hôm nay được tham dự phỏng vấn.", "n": "Mở đầu: chào → tên → quê → gia đình → nơi ở → câu kết lịch sự. Thay thông tin thật của bạn."}, {"id": 2, "t": "ca-nhan", "q": "성함이 어떻게 되십니까?", "qv": "Tên của bạn là gì ạ?", "a": "제 이름은 유나입니다. 결혼한 뒤부터 한국 이름인 유나를 사용하고 있습니다.", "av": "Tên tôi là Yuna. Từ sau khi kết hôn, tôi dùng tên tiếng Hàn là Yuna.", "n": "성함 là cách nói kính ngữ của 이름. Trả lời: “제 이름은 ~입니다.”"}, {"id": 3, "t": "ca-nhan", "q": "어디에서 태어나셨습니까? 고향은 어디입니까?", "qv": "Bạn sinh ra ở đâu? Quê ở đâu?", "a": "저는 베트남에서 태어났습니다. 고향은 베트남이고, 부모님과 가족이 그곳에 살고 있습니다.", "av": "Tôi sinh ra ở Việt Nam. Quê tôi ở Việt Nam, bố mẹ và gia đình tôi sống ở đó.", "n": "Có thể nói rõ thành phố: “저는 호찌민시에서 태어났습니다.”"}, {"id": 4, "t": "ca-nhan", "q": "대한민국에 오게 된 계기가 무엇입니까?", "qv": "Lý do bạn đến Hàn Quốc là gì?", "a": "남편을 만나서 결혼하게 되었고, 가족과 함께 한국에서 살게 되었습니다. 결혼한 뒤로 한국 생활에 잘 적응하며 살고 있습니다.", "av": "Tôi gặp chồng, kết hôn và cùng gia đình đến sống ở Hàn Quốc. Sau khi kết hôn, tôi đã hòa nhập tốt với cuộc sống nơi đây.", "n": "Nhấn vào gia đình và sự ổn định; không cần kể chuyện riêng tư."}, {"id": 5, "t": "ca-nhan", "q": "한국에 온 지 얼마나 되셨습니까?", "qv": "Bạn đến Hàn Quốc được bao lâu rồi?", "a": "한국에 산 지 여러 해 되었습니다. 그동안 가족과 함께 생활하면서 한국 생활에 많이 익숙해졌습니다.", "av": "Tôi sống ở Hàn Quốc đã nhiều năm. Trong thời gian đó tôi sống cùng gia đình nên đã quen với cuộc sống ở Hàn.", "n": "Nếu biết con số chính xác: “한국에 온 지 O년 되었습니다.”"}, {"id": 6, "t": "ca-nhan", "q": "가족관계를 소개해 주세요.", "qv": "Hãy giới thiệu về gia đình bạn.", "a": "저는 남편과 함께 서울에서 살고 있습니다. 남편은 한국인이고, 결혼한 뒤로 서로 아끼며 화목하게 살고 있습니다.", "av": "Tôi đang sống cùng chồng ở Seoul. Chồng tôi là người Hàn Quốc, từ khi kết hôn chúng tôi luôn yêu thương và sống hòa thuận.", "n": "Thứ tự: bản thân → chồng → (con) → nơi ở. Thay bằng thông tin thật của bạn."}, {"id": 7, "t": "ca-nhan", "q": "자녀가 몇 명입니까?", "qv": "Bạn có mấy người con?", "a": "한 명입니다.", "av": "Một người ạ.", "n": "Trả lời ngắn rồi thêm một câu. 자녀 = con cái (trang trọng hơn 아이). [Thay bằng số con thật của bạn] — Ví dụ: “한 명입니다.” hoặc “아직 없습니다.”"}, {"id": 8, "t": "ca-nhan", "q": "남편은 어떤 분입니까?", "qv": "Chồng bạn là người thế nào?", "a": "남편은 한국인이고, 서로 존중하며 지내고 있습니다. 결혼한 뒤로 가족을 위해 서로 노력하고 있습니다.", "av": "Chồng tôi là người Hàn Quốc, vợ chồng tôi sống tôn trọng nhau. Từ khi kết hôn, cả hai cùng cố gắng vì gia đình.", "n": "Câu hỏi mở — trả lời tích cực, ngắn gọn, tránh chuyện riêng."}, {"id": 9, "t": "ca-nhan", "q": "지금 어떤 일을 하십니까?", "qv": "Hiện nay bạn làm công việc gì?", "a": "지금은 가정을 돌보고 있습니다. 시간이 날 때는 한국어 공부도 계속하고 있습니다.", "av": "Hiện tại tôi đang chăm sóc gia đình. Khi có thời gian, tôi vẫn tiếp tục học tiếng Hàn.", "n": "Thay bằng công việc thật của bạn. Nội trợ: “가정을 돌보고 있습니다.”"}, {"id": 10, "t": "ca-nhan", "q": "한국 생활에서 가장 힘들었던 점은 무엇입니까?", "qv": "Điều gì khó khăn nhất trong cuộc sống ở Hàn Quốc?", "a": "처음에는 한국어가 서툴러서 사람들과 이야기하는 것이 가장 힘들었습니다. 하지만 꾸준히 공부하고 주변 분들의 도움을 받으면서 지금은 많이 편해졌습니다.", "av": "Lúc đầu tiếng Hàn còn kém nên nói chuyện với mọi người là khó nhất. Nhưng nhờ chăm chỉ học và được mọi người giúp đỡ, bây giờ tôi thấy dễ hơn nhiều.", "n": "Cấu trúc: khó khăn → nỗ lực → kết quả tốt hơn."}, {"id": 11, "t": "ca-nhan", "q": "한국 생활에서 좋은 점은 무엇입니까?", "qv": "Điều gì tốt đẹp trong cuộc sống ở Hàn Quốc?", "a": "가족과 함께 안전하게 살 수 있고, 의료와 교육 같은 제도가 잘 되어 있어서 좋습니다. 또 사람들이 정이 많아서 한국이 좋습니다.", "av": "Tôi thấy tốt vì được sống an toàn bên gia đình, các chế độ như y tế, giáo dục cũng tốt. Mọi người lại giàu tình cảm nên tôi rất thích Hàn Quốc.", "n": "Ba ý dễ nhớ: an toàn – chế độ tốt – con người có tình (정)."}, {"id": 12, "t": "ca-nhan", "q": "한국에 귀화하려는 이유는 무엇입니까?", "qv": "Lý do bạn muốn nhập quốc tịch Hàn Quốc là gì?", "a": "가족이 모두 한국에서 살고 있고, 저도 한국을 제 나라처럼 느끼며 살아왔습니다. 앞으로도 대한민국 국민으로서 책임 있게 살고 싶어서 귀화를 신청했습니다.", "av": "Cả gia đình tôi đều sống ở Hàn, bản thân tôi cũng luôn coi Hàn Quốc như quê hương mình. Tôi muốn tiếp tục sống có trách nhiệm với tư cách công dân Hàn Quốc nên đã xin nhập tịch.", "n": "Ba ý: gia đình ở Hàn – coi Hàn là nhà – muốn sống có trách nhiệm."}, {"id": 13, "t": "ca-nhan", "q": "귀화 후에는 어떤 삶을 살고 싶습니까?", "qv": "Sau khi nhập tịch, bạn muốn sống cuộc sống thế nào?", "a": "가족과 함께 화목하게 살고 싶습니다. 그리고 한국 사회에 도움이 되는 일을 하면서 가족과 이웃을 소중히 여기는 사람이 되겠습니다.", "av": "Tôi muốn sống hòa thuận bên gia đình. Tôi cũng muốn làm việc có ích cho xã hội Hàn Quốc và trở thành người biết trân trọng gia đình, hàng xóm.", "n": "Gắn với “대한민국 국민의 자세”: gia đình + đóng góp + trách nhiệm."}, {"id": 14, "t": "ca-nhan", "q": "대한민국 국민이 된다는 것은 어떤 의미라고 생각하십니까?", "qv": "Bạn nghĩ trở thành công dân Hàn Quốc có ý nghĩa gì?", "a": "권리만 생기는 것이 아니라 의무도 생기는 것이라고 생각합니다. 법을 지키고, 세금을 내고, 이웃을 존중하면서 나라와 사회에 기여하는 책임 있는 국민이 되겠습니다.", "av": "Tôi nghĩ không chỉ có quyền mà còn có nghĩa vụ. Tôi sẽ là công dân có trách nhiệm: tuân thủ pháp luật, đóng thuế, tôn trọng hàng xóm và đóng góp cho đất nước, xã hội.", "n": "Câu “quyền đi đôi nghĩa vụ” rất được đánh giá cao."}, {"id": 15, "t": "ca-nhan", "q": "한국어는 어떻게 공부하셨습니까?", "qv": "Bạn đã học tiếng Hàn như thế nào?", "a": "혼자서도 매일 꾸준히 공부했습니다. 한국어 문장을 소리 내어 읽고, 드라마와 뉴스도 보면서 듣기와 표현을 익혔습니다.", "av": "Tôi tự học đều đặn mỗi ngày. Tôi đọc to câu tiếng Hàn, xem phim truyền hình và tin tức để luyện nghe và học cách diễn đạt.", "n": "Nhấn mạnh “매일 꾸준히” (mỗi ngày đều đặn)."}, {"id": 16, "t": "ca-nhan", "q": "취미가 무엇입니까?", "qv": "Sở thích của bạn là gì?", "a": "요리와 한국어 공부가 취미입니다. 시간이 날 때는 가족과 함께 산책을 하거나 음악을 듣습니다.", "av": "Sở thích của tôi là nấu ăn và học tiếng Hàn. Khi rảnh, tôi đi dạo cùng gia đình hoặc nghe nhạc.", "n": "Trả lời 2–3 ý, câu ngắn gọn."}, {"id": 17, "t": "ca-nhan", "q": "한국에서 가장 기억에 남는 일은 무엇입니까?", "qv": "Kỷ niệm đáng nhớ nhất ở Hàn Quốc là gì?", "a": "한국에서 가족과 함께 보낸 소중한 시간들이 가장 기억에 남습니다. 특히 첫 명절을 가족과 함께 보낸 일이 저에게 큰 힘이 되었습니다.", "av": "Những khoảng thời gian quý giá bên gia đình ở Hàn Quốc là điều tôi nhớ nhất. Đặc biệt, lần đầu đón Tết cùng gia đình thật sự là nguồn sức mạnh lớn cho tôi.", "n": "Chọn kỷ niệm gia đình, tích cực và ngắn."}, {"id": 18, "t": "ca-nhan", "q": "국적을 취득하면 기존 외국 국적은 어떻게 됩니까?", "qv": "Khi nhập quốc tịch Hàn Quốc thì quốc tịch nước cũ sẽ ra sao?", "a": "대한민국은 원칙적으로 복수국적을 허용하지 않습니다. 그래서 귀화하기 전에 외국 국적을 포기하거나, 법에서 정한 경우에는 외국국적 불행사 서약을 합니다.", "av": "Hàn Quốc về nguyên tắc không cho phép hai quốc tịch. Vì vậy trước khi nhập tịch phải từ bỏ quốc tịch cũ, hoặc trong trường hợp luật định thì ký cam kết không sử dụng quốc tịch nước ngoài.", "n": "Nhớ: “원칙적으로 복수국적 불허” + “외국국적 불행사 서약”."}, {"id": 19, "t": "ca-nhan", "q": "결혼한 지 얼마나 되셨습니까?", "qv": "Bạn kết hôn được bao lâu rồi?", "a": "결혼한 지 5년 정도 되었습니다. 남편과 함께 서로 아끼면서 지금까지 화목하게 살아오고 있습니다.", "av": "Tôi kết hôn được khoảng 5 năm. Cùng chồng yêu thương nhau, đến nay chúng tôi vẫn sống hòa thuận.", "n": "Mẫu: “결혼한 지 O년 되었습니다.” — thay số năm đúng với hồ sơ của bạn."}, {"id": 20, "t": "ca-nhan", "q": "아이들은 몇 살입니까?", "qv": "Các con bạn bao nhiêu tuổi?", "a": "아이는 한 명이고, 일곱 살입니다.", "av": "Tôi có một con, cháu bảy tuổi.", "n": "Mẫu: “아이는 O살입니다.” — thay số tuổi thật của con bạn."}];
+  const TOPICS = [{"code": "all", "chip": "Tất cả", "short": "Tất cả", "pill": "Tất cả"}, {"code": "ca-nhan", "chip": "Cá nhân", "short": "Cá nhân", "pill": "Cá nhân"}, {"code": "quoc-ky", "chip": "Quốc kỳ – Quốc ca", "short": "Quốc kỳ – Quốc ca", "pill": "Quốc kỳ – Quốc ca"}, {"code": "hien-phap", "chip": "Hiến pháp – Chính trị", "short": "Hiến pháp – Chính trị", "pill": "Hiến pháp"}, {"code": "lich-su", "chip": "Lịch sử", "short": "Lịch sử", "pill": "Lịch sử"}, {"code": "dia-ly", "chip": "Địa lý – Văn hóa", "short": "Địa lý – Văn hóa", "pill": "Địa lý – Văn hóa"}, {"code": "tinh-huong", "chip": "Tình huống & Quốc ca", "short": "Tình huống & Quốc ca", "pill": "Tình huống"}];
+  const LOCK = (typeof window !== "undefined" && window.NAT_LOCKED) ? window.NAT_LOCKED : null;
+  const AUDIO = {"sample": {"file": "audio-quoctich/sample-20.mp3", "download": "K-Talk-Quoc-Tich-Nghe-Thu-20-Cau.mp3", "dur": "5:25", "count": 20}, "topics": [{"code": "ca-nhan", "vi": "Cá nhân & Gia đình", "ko": "인적사항·가족·귀화 동기", "short": "Cá nhân", "tag": "Cá nhân", "count": 26, "range": "1–26", "dur": "7:23", "file": "audio-quoctich/01-ca-nhan.mp3", "download": "K-Talk-Quoc-Tich-01-Ca-nhan.mp3"}, {"code": "quoc-ky", "vi": "Quốc kỳ · Quốc ca · Ngày lễ", "ko": "국가 상징·국경일·기념일", "short": "Quốc kỳ – Quốc ca", "tag": "Quốc kỳ", "count": 34, "range": "27–60", "dur": "10:24", "file": "audio-quoctich/02-quoc-ky.mp3", "download": "K-Talk-Quoc-Tich-02-Quoc-ky-Quoc-ca.mp3"}, {"code": "hien-phap", "vi": "Hiến pháp · Chính trị · Quyền & Nghĩa vụ", "ko": "헌법·정치·국민의 권리와 의무", "short": "Hiến pháp – Chính trị", "tag": "Hiến pháp", "count": 48, "range": "61–108", "dur": "13:57", "file": "audio-quoctich/03-hien-phap.mp3", "download": "K-Talk-Quoc-Tich-03-Hien-phap-Chinh-tri.mp3"}, {"code": "lich-su", "vi": "Lịch sử Hàn Quốc", "ko": "한국사", "short": "Lịch sử", "tag": "Lịch sử", "count": 52, "range": "109–160", "dur": "17:00", "file": "audio-quoctich/04-lich-su.mp3", "download": "K-Talk-Quoc-Tich-04-Lich-su.mp3"}, {"code": "dia-ly", "vi": "Địa lý · Kinh tế · Văn hóa & Đời sống", "ko": "지리·경제·문화·생활", "short": "Địa lý – Văn hóa", "tag": "Địa lý", "count": 56, "range": "161–216", "dur": "20:40", "file": "audio-quoctich/05-dia-ly.mp3", "download": "K-Talk-Quoc-Tich-05-Dia-ly-Van-hoa.mp3"}, {"code": "tinh-huong", "vi": "Tình huống thực tế & Quốc ca", "ko": "상황 대처·애국가 가창", "short": "Tình huống & Quốc ca", "tag": "Tình huống", "count": 34, "range": "217–250", "dur": "13:43", "file": "audio-quoctich/06-tinh-huong.mp3", "download": "K-Talk-Quoc-Tich-06-Tinh-huong-Quoc-ca.mp3"}], "totalCount": 250, "totalDur": "83 phút"};
+  const GRAND_TOTAL = 250;
+  let ITEMS = FREE_ITEMS.slice();
+  const TOTAL = GRAND_TOTAL;
+  const BY_ID = {};
+  function indexItems(){
+    for (const k in BY_ID) delete BY_ID[k];
+    ITEMS.forEach(function(x){ BY_ID[x.id] = x; });
+  }
+  indexItems();
+  const TOPIC_SHORT = {};
+  const TOPIC_PILL = {};
+  TOPICS.forEach(function(t){ TOPIC_SHORT[t.code] = t.short; TOPIC_PILL[t.code] = t.pill || t.short; });
+
+  // ---------- Saved state ----------
+  const STATUS_PREFIX = "nat_status_";
+  const state = {
+    topic: "all",
+    mode: "cards",
+    idx: 0,
+    flipped: false,
+    unlocked: false,
+    status: new Map()
+  };
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf(STATUS_PREFIX) === 0) {
+        const v = localStorage.getItem(k);
+        if (v === "known" || v === "review") state.status.set(Number(k.slice(STATUS_PREFIX.length)), v);
+      }
+    }
+  } catch (_) {}
+  function statusOf(id){ return state.status.get(id) || ""; }
+  function writeStatus(id, val){
+    if (val) state.status.set(id, val); else state.status.delete(id);
+    try {
+      if (val) localStorage.setItem(STATUS_PREFIX + id, val);
+      else localStorage.removeItem(STATUS_PREFIX + id);
+    } catch (_) {}
+  }
+
+  const $ = function(id){ return document.getElementById(id); };
+  const esc = function(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  };
+  function shuffle(a){
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = b[i]; b[i] = b[j]; b[j] = t;
+    }
+    return b;
+  }
+  function itemsFor(code){
+    return code === "all" ? ITEMS.slice() : ITEMS.filter(function(x){ return x.t === code; });
+  }
+  function lockedNow(){ return !!(LOCK && !state.unlocked); }
+  function fullCountFor(code){
+    if (code === "all") return GRAND_TOTAL;
+    if (LOCK && LOCK.topics && LOCK.topics[code] !== undefined) return Number(LOCK.topics[code]);
+    return ITEMS.filter(function(x){ return x.t === code; }).length;
+  }
+  function countStatus(list){
+    let k = 0, r = 0;
+    list.forEach(function(x){ const s = statusOf(x.id); if (s === "known") k++; else if (s === "review") r++; });
+    return {known: k, review: r};
+  }
+
+  // ---------- Toast ----------
+  let toastTimer = null;
+  function toast(msg){
+    const el = $("nat_toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 1700);
+  }
+
+  // ---------- Audio (TTS: backend Papago -> fallback speechSynthesis) ----------
+  const audio = $("nat_ttsAudio");
+  let activeBtn = null;
+  let playSeq = 0;
+  let apiTtsMode = "unknown";
+  const speechSynth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+  let koVoices = [];
+  let voiceNoticeShown = false;
+
+  function refreshKoVoices(){
+    if (!speechSynth) return;
+    try { koVoices = (speechSynth.getVoices() || []).filter(function(v){ return /^ko([-_]|$)/i.test(v.lang || ""); }); }
+    catch (_) { koVoices = []; }
+  }
+  if (speechSynth) {
+    refreshKoVoices();
+    try {
+      if (typeof speechSynth.addEventListener === "function") speechSynth.addEventListener("voiceschanged", refreshKoVoices);
+      else speechSynth.onvoiceschanged = refreshKoVoices;
+    } catch (_) {}
+  }
+  function pickKoVoice(){
+    if (!speechSynth) return null;
+    if (!koVoices.length) refreshKoVoices();
+    if (!koVoices.length) return null;
+    const female = koVoices.filter(function(v){ return /(yuna|sora|heami|kyuri|sun-?hi|female)/i.test(v.name || ""); });
+    return female[0] || koVoices[0];
+  }
+  function showVoiceNotice(msg){
+    if (voiceNoticeShown) return;
+    voiceNoticeShown = true;
+    toast(msg || "Không phát được âm thanh. Thử lại hoặc kiểm tra loa điện thoại nhé.");
+  }
+  function speakInBrowser(text, seq, done){
+    if (!speechSynth) { done(); showVoiceNotice("Thiết bị này không hỗ trợ đọc tiếng Hàn."); return; }
+    try { if (speechSynth.speaking || speechSynth.pending) speechSynth.cancel(); } catch (_) {}
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ko-KR";
+    const v = pickKoVoice(); if (v) u.voice = v;
+    u.rate = 0.82; u.pitch = 1; u.volume = 1;
+    let finished = false;
+    const finish = function(){ if (finished) return; finished = true; done(); };
+    u.onend = finish;
+    u.onerror = function(){ finish(); if (seq === playSeq) showVoiceNotice(); };
+    try { speechSynth.speak(u); } catch (_) { finish(); showVoiceNotice(); return; }
+    setTimeout(function(){
+      if (seq !== playSeq || finished) return;
+      let busy = false;
+      try { busy = speechSynth.speaking || speechSynth.pending; } catch (_) { busy = false; }
+      if (!busy) { finish(); showVoiceNotice(); }
+    }, 1200);
+  }
+  (function detectTtsBackend(){
+    let host = "";
+    try { host = String(location.hostname || "").toLowerCase(); } catch (_) {}
+    if (location.protocol === "file:" || /(^|\.)github\.io$/.test(host)) { apiTtsMode = "off"; return; }
+    if (typeof fetch !== "function") return;
+    fetch("api/load", {cache: "no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ apiTtsMode = (j && j.ok && j.tts) ? "on" : "off"; })
+      .catch(function(){});
+  })();
+  function stopAudio(){
+    playSeq++;
+    try { audio.pause(); } catch (_) {}
+    if (speechSynth) { try { if (speechSynth.speaking || speechSynth.pending) speechSynth.cancel(); } catch (_) {} }
+    if (activeBtn) { activeBtn.classList.remove("playing"); activeBtn = null; }
+  }
+  function playTTS(text, btn){
+    if (!text) return;
+    stopAudio();
+    stopMp3();
+    const seq = playSeq;
+    activeBtn = btn || null;
+    if (activeBtn) activeBtn.classList.add("playing");
+    const done = function(){ if (seq === playSeq && activeBtn) { activeBtn.classList.remove("playing"); activeBtn = null; } };
+    if (apiTtsMode === "off") { speakInBrowser(text, seq, done); return; }
+    let fellBack = false;
+    const fallback = function(){
+      if (fellBack || seq !== playSeq) return;
+      fellBack = true;
+      try { audio.pause(); } catch (_) {}
+      if (apiTtsMode === "unknown") apiTtsMode = "off";
+      speakInBrowser(text, seq, done);
+    };
+    audio.onended = done;
+    audio.onerror = fallback;
+    audio.playbackRate = 1;
+    audio.src = "api/tts?q=" + encodeURIComponent(text);
+    try {
+      const p = audio.play();
+      if (p && p.catch) p.catch(fallback);
+    } catch (_) { fallback(); }
+  }
+  document.addEventListener("click", function(e){
+    const b = e.target.closest("[data-listen]");
+    if (!b) return;
+    e.stopPropagation();
+    const text = b.getAttribute("data-listen") || "";
+    if (b.classList.contains("playing")) { stopAudio(); return; }
+    playTTS(text, b);
+  });
+
+  // ---------- 🎧 File nghe MP3 (bản web: nghe thử 20 câu miễn phí + 6 chủ đề trọn bộ khi mở khóa) ----------
+  const mp3List = [];
+  function syncMp3List(){
+    mp3List.length = 0;
+    document.querySelectorAll("#nat_viewAudio audio, #nat_mainAudio").forEach(function(a){ mp3List.push(a); });
+  }
+  function stopMp3(){
+    mp3List.forEach(function(a){ try { a.pause(); } catch (_) {} });
+  }
+  function stopViewAudio(){
+    document.querySelectorAll("#nat_viewAudio audio").forEach(function(a){ try { a.pause(); } catch (_) {} });
+  }
+
+  // ---------- 🎧 Thanh nghe MP3 ngay trên bộ thẻ (Thẻ lật & Đọc nhanh) ----------
+  // Chưa mở khóa: sample-20.mp3 (20 câu đầu, miễn phí).
+  // Đã mở khóa: theo chủ đề đang chọn; ở chip "Tất cả" có dropdown chọn nhanh 01–06.
+  let listenTopic = "ca-nhan";
+  let mainAudioSrc = "";
+  try {
+    const savedListen = sessionStorage.getItem("nat_listen_topic");
+    if (savedListen) listenTopic = savedListen;
+  } catch (_) {}
+  function audioTopicMeta(code){
+    if (!AUDIO || !AUDIO.topics) return null;
+    for (let i = 0; i < AUDIO.topics.length; i++) if (AUDIO.topics[i].code === code) return AUDIO.topics[i];
+    return null;
+  }
+  function audioTopicNo(t){
+    const i = (AUDIO && AUDIO.topics) ? AUDIO.topics.indexOf(t) : 0;
+    return (i + 1 < 10 ? "0" : "") + (i + 1);
+  }
+  function saveListenTopic(code){
+    listenTopic = code;
+    try { sessionStorage.setItem("nat_listen_topic", code); } catch (_) {}
+  }
+  function stopMainAudio(){
+    const a = $("nat_mainAudio");
+    if (a) { try { a.pause(); } catch (_) {} }
+  }
+  function renderMainAudio(){
+    const bar = $("nat_mainAudioBar");
+    if (!bar) return;
+    if (!AUDIO) { bar.hidden = true; return; }
+    const show = state.mode === "cards" || state.mode === "list";
+    if (!show) { stopMainAudio(); bar.hidden = true; return; }
+    const unlocked = !lockedNow();
+    const audioEl = $("nat_mainAudio");
+    const dl = $("nat_mainAudioDl");
+    const pick = $("nat_mainAudioPick");
+    const sel = $("nat_mainAudioSelect");
+    let title, meta, src, dname;
+    if (!unlocked) {
+      title = "🎧 Nghe trọn 20 câu đầu (Miễn phí)";
+      meta = "MP3 · " + AUDIO.sample.dur;
+      src = AUDIO.sample.file;
+      dname = AUDIO.sample.download;
+      if (pick) pick.hidden = true;
+    } else {
+      let t = state.topic !== "all" ? audioTopicMeta(state.topic) : null;
+      if (!t) t = audioTopicMeta(listenTopic) || AUDIO.topics[0];
+      saveListenTopic(t.code);
+      const no = audioTopicNo(t);
+      const nm = t.tag || t.short || t.vi;
+      title = "🎧 Nghe trọn " + no + " · " + nm;
+      meta = "MP3 · " + t.dur + " · " + t.count + " câu";
+      src = t.file;
+      dname = t.download;
+      if (sel && !sel.dataset.built) {
+        const opts = [];
+        AUDIO.topics.forEach(function(x, i){
+          const n = (i + 1 < 10 ? "0" : "") + (i + 1);
+          opts.push('<option value="' + esc(x.code) + '">' + n + " · " + esc(x.short || x.vi) + " · " + esc(x.dur) + "</option>");
+        });
+        sel.innerHTML = opts.join("");
+        sel.dataset.built = "1";
+      }
+      if (sel) sel.value = t.code;
+      if (pick) pick.hidden = state.topic !== "all";
+    }
+    if (mainAudioSrc !== src) {
+      try { audioEl.pause(); } catch (_) {}
+      mainAudioSrc = src;
+      audioEl.setAttribute("src", src);
+      try { audioEl.load(); } catch (_) {}
+    }
+    $("nat_mainAudioTitle").textContent = title;
+    $("nat_mainAudioMeta").textContent = meta;
+    audioEl.setAttribute("aria-label", title.replace(/^🎧 /, ""));
+    if (dl) { dl.href = src; dl.setAttribute("download", dname); }
+    bar.hidden = false;
+  }
+  (function initMainAudio(){
+    const sel = $("nat_mainAudioSelect");
+    if (!sel) return;
+    sel.addEventListener("change", function(){
+      if (!AUDIO || lockedNow()) return;
+      if (audioTopicMeta(sel.value)) { saveListenTopic(sel.value); renderMainAudio(); }
+    });
+  })();
+  function wireMp3(){
+    syncMp3List();
+    mp3List.forEach(function(a){
+      if (a.dataset.wired) return;
+      a.dataset.wired = "1";
+      a.addEventListener("play", function(){
+        stopAudio();
+        mp3List.forEach(function(b){ if (b !== a) { try { b.pause(); } catch (_) {} } });
+      });
+    });
+  }
+  function renderAudio(){
+    if (!AUDIO) return;
+    const unlocked = !lockedNow();
+    const sample = $("nat_sampleAudio");
+    if (sample && !sample.getAttribute("src")) {
+      sample.src = AUDIO.sample.file;
+      sample.setAttribute("aria-label", "Nghe thử 20 câu đầu");
+      const dl = $("nat_sampleDl");
+      if (dl) { dl.href = AUDIO.sample.file; dl.setAttribute("download", AUDIO.sample.download); }
+      const sm = $("nat_sampleMeta");
+      if (sm) sm.textContent = "MP3 · " + AUDIO.sample.dur;
+    }
+    $("nat_audioLockBox").hidden = unlocked;
+    $("nat_audioFull").hidden = !unlocked;
+    const host = $("nat_audioList");
+    if (unlocked) {
+      if (host && !host.dataset.built) {
+        const parts = [];
+        AUDIO.topics.forEach(function(t, i){
+          const n = (i + 1 < 10 ? "0" : "") + (i + 1);
+          parts.push(
+            '<article class="acard atopic" data-code="' + esc(t.code) + '">' +
+              '<div class="atitle-row">' +
+                '<span class="atitle">' + n + " · " + esc(t.vi) + "</span>" +
+                '<span class="ameta">' + t.count + " câu · " + esc(t.dur) + "</span>" +
+              "</div>" +
+              '<p class="asub">' + esc(t.ko) + " · STT " + esc(t.range) + "</p>" +
+              '<div class="a-ctl">' +
+                '<audio controls preload="metadata" src="' + esc(t.file) + '" aria-label="Nghe chủ đề ' + esc(t.vi) + '"></audio>' +
+                '<a class="adl" href="' + esc(t.file) + '" download="' + esc(t.download) + '">⬇️ Tải MP3</a>' +
+              "</div>" +
+            "</article>"
+          );
+        });
+        host.innerHTML = parts.join("");
+        host.dataset.built = "1";
+      }
+      const fm = $("nat_audioFullMeta");
+      if (fm) fm.textContent = AUDIO.totalCount + " câu · " + AUDIO.totalDur;
+    } else if (host) {
+      // Chưa mở khóa: không để thẻ audio nào của 6 chủ đề trong DOM
+      host.innerHTML = "";
+      delete host.dataset.built;
+    }
+    wireMp3();
+  }
+  (function initAudioUI(){
+    const tab = $("nat_tabAudio");
+    const footWeb = $("nat_footWebAudio");
+    if (AUDIO && tab) {
+      tab.hidden = false;
+      $("nat_modeSeg").classList.add("has-audio");
+      wireMp3();
+    } else {
+      // mini-app (không nhúng MP3): chân trang có link mở bản web để nghe file MP3
+      if (footWeb) {
+        footWeb.innerHTML = '🎧 File nghe MP3 trọn bộ 83 phút (6 chủ đề) + bản web dùng chung 1 link: <a href="https://chloehayi19-cloud.github.io/topik-flashcards/#quoc-tich" target="_blank" rel="noopener">chloehayi19-cloud.github.io/topik-flashcards/#quoc-tich</a>';
+        footWeb.hidden = false;
+      }
+      const foot = $("nat_siteFoot");
+      if (foot) foot.hidden = false;
+    }
+    const btn = $("nat_audioUnlockBtn");
+    if (btn) btn.addEventListener("click", function(){
+      const box = $("nat_lockBox");
+      if (box && !box.hidden) { try { box.scrollIntoView({behavior: "smooth", block: "center"}); } catch (_) { box.scrollIntoView(); } }
+      const li = $("nat_lockInput");
+      if (li) setTimeout(function(){ try { li.focus({preventScroll: true}); } catch (_) { li.focus(); } }, 350);
+    });
+  })();
+
+  // ---------- Header ----------
+  function updateHeader(){
+    const all = countStatus(ITEMS);
+    $("nat_statKnown").textContent = String(all.known);
+    $("nat_statReview").textContent = String(all.review);
+    $("nat_barFill").style.width = (GRAND_TOTAL ? Math.round(all.known / GRAND_TOTAL * 100) : 0) + "%";
+    $("nat_progressText").textContent = all.known + " / " + GRAND_TOTAL;
+  }
+
+  // ---------- Topic chips ----------
+  const chipHost = $("nat_topicChips");
+  function buildChips(){
+    chipHost.innerHTML = "";
+    TOPICS.forEach(function(t){
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.dataset.topic = t.code;
+      b.setAttribute("aria-pressed", state.topic === t.code ? "true" : "false");
+      const n = fullCountFor(t.code);
+      const isLockedTopic = lockedNow() && t.code !== "all" && !itemsFor(t.code).length;
+      b.innerHTML = (isLockedTopic ? "🔒 " : "") + esc(t.chip) + '<span class="n">' + n + "</span>";
+      b.addEventListener("click", function(){ setTopic(t.code); });
+      chipHost.appendChild(b);
+    });
+  }
+  function refreshChips(){
+    chipHost.querySelectorAll(".chip").forEach(function(b){
+      b.setAttribute("aria-pressed", b.dataset.topic === state.topic ? "true" : "false");
+    });
+  }
+
+  // ---------- Cards ----------
+  let deck = itemsFor(state.topic);
+  function renderCard(){
+    if (!deck.length) return;
+    if (state.idx < 0) state.idx = deck.length - 1;
+    if (state.idx >= deck.length) state.idx = 0;
+    const it = deck[state.idx];
+    $("nat_fcPill").textContent = TOPIC_PILL[it.t] || it.t;
+    $("nat_fcCounter").textContent = (state.idx + 1) + " / " + deck.length;
+    $("nat_fcQ").textContent = it.q;
+    $("nat_fcQBtn").setAttribute("data-listen", it.q);
+    $("nat_fcQBack").textContent = it.q;
+    $("nat_fcQvi").textContent = it.qv;
+    $("nat_fcA").textContent = it.a;
+    $("nat_fcABtn").setAttribute("data-listen", it.a);
+    $("nat_fcAvi").textContent = it.av;
+    $("nat_fcNote").textContent = it.n;
+    $("nat_fcFront").hidden = state.flipped;
+    $("nat_fcBack").hidden = !state.flipped;
+    $("nat_btnFlip").textContent = state.flipped ? "Úp thẻ" : "Lật thẻ";
+    $("nat_flashcard").setAttribute("aria-expanded", state.flipped ? "true" : "false");
+    const st = statusOf(it.id);
+    $("nat_btnKnown").classList.toggle("on", st === "known");
+    $("nat_btnReview").classList.toggle("on", st === "review");
+  }
+  function toggleFlip(){
+    state.flipped = !state.flipped;
+    if (state.flipped) stopAudio();
+    renderCard();
+  }
+  function goCard(delta){
+    stopAudio();
+    state.idx = (state.idx + delta + deck.length) % deck.length;
+    state.flipped = false;
+    renderCard();
+  }
+  function markCard(kind){
+    const it = deck[state.idx];
+    if (!it) return;
+    const prev = statusOf(it.id);
+    const next = prev === kind ? "" : kind;
+    writeStatus(it.id, next);
+    updateHeader();
+    if (next) {
+      toast(kind === "known" ? "Đã đánh dấu đã thuộc" : "Đã thêm vào cần ôn lại");
+      if (deck.length > 1) state.idx = (state.idx + 1) % deck.length;
+      state.flipped = false;
+      renderCard();
+    } else {
+      toast("Đã bỏ đánh dấu");
+      renderCard();
+    }
+  }
+  $("nat_flashcard").addEventListener("click", function(e){
+    if (e.target.closest("[data-listen]")) return;
+    toggleFlip();
+  });
+  $("nat_flashcard").addEventListener("keydown", function(e){
+    if (e.target.closest("[data-listen]")) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleFlip(); }
+  });
+  $("nat_btnFlip").addEventListener("click", function(e){ e.stopPropagation(); toggleFlip(); });
+  $("nat_btnPrev").addEventListener("click", function(){ goCard(-1); });
+  $("nat_btnNext").addEventListener("click", function(){ goCard(1); });
+  $("nat_btnKnown").addEventListener("click", function(e){ e.stopPropagation(); markCard("known"); });
+  $("nat_btnReview").addEventListener("click", function(e){ e.stopPropagation(); markCard("review"); });
+
+  // ---------- Quiz ----------
+  const quiz = {order: [], pos: 0, chosen: -1, options: [], correct: 0, answered: 0, done: false, peeking: false};
+  function normKo(s){
+    return String(s || "").replace(/[\s.,?!~"'“”‘’()·\-]/g, "");
+  }
+  function koBigrams(s){
+    const t = String(s || "").replace(/[\s.,?!~"'“”‘’()·\-0-9]/g, "");
+    const out = {};
+    for (let i = 0; i < t.length - 1; i++) out[t.slice(i, i + 2)] = true;
+    return out;
+  }
+  function relatedness(q, a){
+    const qb = koBigrams(q), ab = koBigrams(a);
+    let n = 0;
+    for (const k in ab) if (qb[k]) n++;
+    return n;
+  }
+  function pickQuizDistractors(it){
+    const used = {};
+    used[normKo(it.a)] = true;
+    const same = [], other = [];
+    ITEMS.forEach(function(x){
+      if (x.id === it.id || x.qv === it.qv) return;
+      const key = normKo(x.a);
+      if (!key || used[key]) return;
+      (x.t === it.t ? same : other).push(x);
+    });
+    const out = [];
+    const take = function(pool){
+      if (out.length >= 3 || !pool.length) return;
+      // shuffle first so equal scores vary, then prefer answers that share words with the question
+      const ranked = shuffle(pool).map(function(x, i){ return {x: x, s: relatedness(it.q, x.a), k: i}; });
+      ranked.sort(function(p, q){ return q.s - p.s || p.k - q.k; });
+      const short = shuffle(ranked.slice(0, 8).map(function(r){ return r.x; }));
+      short.forEach(function(x){
+        if (out.length >= 3) return;
+        const key = normKo(x.a);
+        if (used[key]) return;
+        used[key] = true;
+        out.push(x);
+      });
+    };
+    take(same);
+    take(other);
+    if (out.length < 3) {
+      shuffle(ITEMS).forEach(function(x){
+        if (out.length >= 3 || x.id === it.id) return;
+        const key = normKo(x.a);
+        if (!key || used[key]) return;
+        used[key] = true;
+        out.push(x);
+      });
+    }
+    return out;
+  }
+  function startQuiz(){
+    const list = itemsFor(state.topic);
+    quiz.order = shuffle(list.map(function(x){ return x.id; }));
+    quiz.pos = 0; quiz.chosen = -1; quiz.options = []; quiz.peeking = false;
+    quiz.correct = 0; quiz.answered = 0; quiz.done = false;
+    if (!quiz.order.length) { quiz.done = true; renderQuiz(); return; }
+    nextQuizQuestion();
+  }
+  function nextQuizQuestion(){
+    stopAudio();
+    quiz.chosen = -1;
+    quiz.peeking = false;
+    if (quiz.pos >= quiz.order.length) { quiz.done = true; renderQuiz(); return; }
+    const it = BY_ID[quiz.order[quiz.pos]];
+    const distract = pickQuizDistractors(it);
+    quiz.options = shuffle([it].concat(distract));
+    renderQuiz();
+  }
+  function renderQuiz(){
+    if (quiz.done) {
+      $("nat_quizBody").hidden = true;
+      $("nat_quizDone").hidden = false;
+      $("nat_quizPill").textContent = state.topic === "all" ? "Tất cả" : (TOPIC_PILL[state.topic] || state.topic);
+      $("nat_quizCounter").textContent = "";
+      $("nat_quizScore").textContent = "";
+      $("nat_quizDoneScore").textContent = quiz.correct + " / " + quiz.answered;
+      const pct = quiz.answered ? Math.round(quiz.correct / quiz.answered * 100) : 0;
+      $("nat_quizDoneSub").textContent = "Đúng " + pct + "% · Chọn chủ đề khác hoặc làm lại để nhớ lâu hơn.";
+      return;
+    }
+    $("nat_quizBody").hidden = false;
+    $("nat_quizDone").hidden = true;
+    const it = BY_ID[quiz.order[quiz.pos]];
+    const n = quiz.order.length;
+    $("nat_quizPill").textContent = TOPIC_PILL[it.t] || it.t;
+    $("nat_quizCounter").textContent = "Câu " + (quiz.pos + 1) + " / " + n;
+    $("nat_quizScore").textContent = "Đúng " + quiz.correct + " / " + quiz.answered;
+    $("nat_quizQ").textContent = it.q;
+    $("nat_quizQBtn").setAttribute("data-listen", it.q);
+    $("nat_quizQBtn").classList.remove("playing");
+    const answered = quiz.chosen >= 0;
+    $("nat_quizQvi").textContent = it.qv;
+    $("nat_quizQvi").hidden = answered || !quiz.peeking;
+    $("nat_quizPeek").hidden = answered;
+    $("nat_quizPeek").setAttribute("aria-pressed", quiz.peeking ? "true" : "false");
+    $("nat_quizPeek").textContent = quiz.peeking ? "Ẩn nghĩa" : "Xem nghĩa";
+    const letters = ["A", "B", "C", "D"];
+    const host = $("nat_quizOptions");
+    host.innerHTML = "";
+    quiz.options.forEach(function(o, oi){
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt";
+      b.dataset.oi = String(oi);
+      b.innerHTML = '<span class="letter">' + letters[oi] + '</span><span class="opt-ko" lang="ko">' + esc(o.a) + "</span>";
+      if (quiz.chosen >= 0) {
+        b.disabled = true;
+        if (o.id === it.id) b.classList.add("correct");
+        else if (oi === quiz.chosen) b.classList.add("wrong");
+        else b.classList.add("dim");
+      } else {
+        b.addEventListener("click", function(){ chooseQuiz(oi); });
+      }
+      host.appendChild(b);
+    });
+    $("nat_quizExplain").hidden = !answered;
+    $("nat_quizNext").hidden = !answered;
+    if (answered) {
+      const ok = quiz.options[quiz.chosen].id === it.id;
+      const fb = $("nat_quizFeedback");
+      fb.textContent = ok ? "Chính xác!" : "Chưa đúng — đáp án đúng là:";
+      fb.className = "feedback " + (ok ? "ok" : "no");
+      $("nat_quizQviExp").textContent = it.qv;
+      $("nat_quizA").textContent = it.a;
+      $("nat_quizABtn").setAttribute("data-listen", it.a);
+      $("nat_quizABtn").classList.remove("playing");
+      $("nat_quizAvi").textContent = it.av;
+      $("nat_quizNote").textContent = it.n;
+      $("nat_quizNext").textContent = (quiz.pos + 1 >= quiz.order.length) ? "Xem kết quả" : "Câu tiếp theo";
+    }
+  }
+  $("nat_quizPeek").addEventListener("click", function(){
+    if (quiz.chosen >= 0) return;
+    quiz.peeking = !quiz.peeking;
+    $("nat_quizQvi").hidden = !quiz.peeking;
+    $("nat_quizPeek").setAttribute("aria-pressed", quiz.peeking ? "true" : "false");
+    $("nat_quizPeek").textContent = quiz.peeking ? "Ẩn nghĩa" : "Xem nghĩa";
+  });
+  function chooseQuiz(oi){
+    if (quiz.chosen >= 0) return;
+    const it = BY_ID[quiz.order[quiz.pos]];
+    quiz.chosen = oi;
+    quiz.answered++;
+    if (quiz.options[oi].id === it.id) quiz.correct++;
+    renderQuiz();
+  }
+  $("nat_quizNext").addEventListener("click", function(){
+    quiz.pos++;
+    if (quiz.pos >= quiz.order.length) { quiz.done = true; renderQuiz(); return; }
+    nextQuizQuestion();
+  });
+  $("nat_quizRestart").addEventListener("click", startQuiz);
+
+  // ---------- Quick reading list ----------
+  const listRows = $("nat_listRows");
+  function renderList(){
+    const items = itemsFor(state.topic);
+    const frag = document.createDocumentFragment();
+    items.forEach(function(it){
+      const arts = document.createElement("article");
+      arts.className = "lcard";
+      arts.dataset.id = String(it.id);
+      arts.innerHTML =
+        '<div class="lrow-top">' +
+          '<span class="lnum">#' + it.id + "</span>" +
+          (state.topic === "all" ? '<span class="lipill">' + esc(TOPIC_PILL[it.t] || it.t) + "</span>" : "") +
+          '<button type="button" class="btn tiny listen" data-listen="' + esc(it.q) + '" aria-label="Nghe câu hỏi">' +
+            '<svg class="glyph" aria-hidden="true"><use href="#nat_glyph-play"></use></svg><span>Nghe câu hỏi</span></button>' +
+        "</div>" +
+        '<p class="lq">' + esc(it.q) + "</p>" +
+        '<p class="lqv">' + esc(it.qv) + "</p>" +
+        '<div class="lans">' +
+          '<p class="la">' + esc(it.a) + "</p>" +
+          '<button type="button" class="btn tiny listen" data-listen="' + esc(it.a) + '" aria-label="Nghe đáp án">' +
+            '<svg class="glyph" aria-hidden="true"><use href="#nat_glyph-play"></use></svg><span>Nghe đáp án</span></button>' +
+          '<p class="lav">' + esc(it.av) + "</p>" +
+        "</div>" +
+        '<p class="lnote"><b>Mẹo nhớ:</b> ' + esc(it.n) + "</p>" +
+        '<div class="lmarks">' +
+          '<button type="button" class="btn mark known" data-mark="known"><svg class="glyph" aria-hidden="true"><use href="#nat_glyph-check-circle"></use></svg><span>Đã thuộc</span></button>' +
+          '<button type="button" class="btn mark review" data-mark="review"><svg class="glyph" aria-hidden="true"><use href="#nat_glyph-rotate-ccw"></use></svg><span>Cần ôn lại</span></button>' +
+        "</div>";
+      frag.appendChild(arts);
+    });
+    listRows.innerHTML = "";
+    listRows.appendChild(frag);
+    updateListMarks();
+  }
+  function updateListMarks(){
+    const items = itemsFor(state.topic);
+    const c = countStatus(items);
+    $("nat_listMeta").textContent = items.length + " câu · Đã thuộc " + c.known + " · Cần ôn " + c.review;
+    listRows.querySelectorAll(".lcard").forEach(function(card){
+      const id = Number(card.dataset.id);
+      const st = statusOf(id);
+      card.classList.toggle("is-known", st === "known");
+      card.classList.toggle("is-review", st === "review");
+      const kb = card.querySelector('[data-mark="known"]');
+      const rb = card.querySelector('[data-mark="review"]');
+      if (kb) kb.classList.toggle("on", st === "known");
+      if (rb) rb.classList.toggle("on", st === "review");
+    });
+  }
+  listRows.addEventListener("click", function(e){
+    const b = e.target.closest("[data-mark]");
+    if (!b) return;
+    const card = b.closest(".lcard");
+    if (!card) return;
+    const id = Number(card.dataset.id);
+    const kind = b.getAttribute("data-mark");
+    const prev = statusOf(id);
+    const next = prev === kind ? "" : kind;
+    writeStatus(id, next);
+    updateHeader();
+    updateListMarks();
+  });
+
+  // ---------- Mode / topic ----------
+  function setMode(mode){
+    stopAudio();
+    if (mode === "quiz" || mode === "audio") stopMp3(); else stopViewAudio();
+    state.mode = mode;
+    try { sessionStorage.setItem("nat_mode", mode); } catch (_) {}
+    document.querySelectorAll(".seg button").forEach(function(b){
+      b.setAttribute("aria-selected", b.dataset.mode === mode ? "true" : "false");
+    });
+    $("nat_viewCards").hidden = mode !== "cards";
+    $("nat_viewQuiz").hidden = mode !== "quiz";
+    $("nat_viewList").hidden = mode !== "list";
+    $("nat_viewAudio").hidden = mode !== "audio";
+    $("nat_topicChips").hidden = mode === "audio";
+    if (mode === "cards") {
+      deck = itemsFor(state.topic);
+      state.idx = 0; state.flipped = false;
+      renderCard();
+    } else if (mode === "quiz") {
+      startQuiz();
+    } else if (mode === "list") {
+      renderList();
+    } else if (mode === "audio") {
+      renderAudio();
+    }
+    renderMainAudio();
+  }
+  function setTopic(code){
+    stopAudio();
+    if (lockedNow() && code !== "all" && !itemsFor(code).length) {
+      toast("🔒 Chủ đề này nằm trong 230 câu khóa — nhập mã ở khung phía trên để mở khóa nhé!");
+      const li = $("nat_lockInput");
+      if (li) { try { li.focus(); } catch (_) {} }
+      return;
+    }
+    state.topic = code;
+    try { sessionStorage.setItem("nat_topic", code); } catch (_) {}
+    if (AUDIO && !lockedNow() && code !== "all" && audioTopicMeta(code)) saveListenTopic(code);
+    refreshChips();
+    if (state.mode === "cards") {
+      deck = itemsFor(code);
+      state.idx = 0; state.flipped = false;
+      renderCard();
+    } else if (state.mode === "quiz") {
+      startQuiz();
+    } else {
+      renderList();
+    }
+    renderMainAudio();
+  }
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.addEventListener("click", function(){ setMode(b.dataset.mode); });
+  });
+  document.addEventListener("keydown", function(e){
+    if (window.__ktalkSection && window.__ktalkSection() !== "nat") return;
+    if (state.mode !== "cards") return;
+    const ke = e.target;
+    if (ke && (ke.tagName === "INPUT" || ke.tagName === "SELECT" || ke.tagName === "TEXTAREA" || ke.isContentEditable)) return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); goCard(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); goCard(1); }
+  });
+
+  // ---------- Passcode lock (bản web công khai: 20 câu miễn phí, 230 câu khóa) ----------
+  const LOCK_KEY_STORE = "nat_unlock_full_v1";
+  const LOCKED = LOCK;
+  const SHA_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+  function sha256(bytes) {
+    const l = bytes.length;
+    const total = ((l + 9 + 63) >> 6) << 6;
+    const padded = new Uint8Array(total);
+    padded.set(bytes);
+    padded[l] = 0x80;
+    const view = new DataView(padded.buffer);
+    const bitLen = l * 8;
+    view.setUint32(total - 8, Math.floor(bitLen / 4294967296), false);
+    view.setUint32(total - 4, bitLen >>> 0, false);
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Uint32Array(64);
+    for (let off = 0; off < total; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const x = w[i - 15], y = w[i - 2];
+        const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+        const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + SHA_K[i] + w[i]) >>> 0;
+        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    const out = new Uint8Array(32);
+    const ov = new DataView(out.buffer);
+    ov.setUint32(0, h0, false); ov.setUint32(4, h1, false); ov.setUint32(8, h2, false); ov.setUint32(12, h3, false);
+    ov.setUint32(16, h4, false); ov.setUint32(20, h5, false); ov.setUint32(24, h6, false); ov.setUint32(28, h7, false);
+    return out;
+  }
+  function hexToBytes(hex) {
+    const out = new Uint8Array(hex.length >> 1);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+  function bytesToHex(b) {
+    let s = "";
+    for (let i = 0; i < b.length; i++) s += (b[i] < 16 ? "0" : "") + b[i].toString(16);
+    return s;
+  }
+  function deriveKey(code, saltHex, iters) {
+    const salt = hexToBytes(saltHex);
+    const codeBytes = new TextEncoder().encode(String(code).trim().toUpperCase());
+    const msg = new Uint8Array(salt.length + codeBytes.length);
+    msg.set(salt);
+    msg.set(codeBytes, salt.length);
+    let d = sha256(msg);
+    for (let i = 1; i < iters; i++) d = sha256(d);
+    return d;
+  }
+  function rc4Drop512(key, data) {
+    const S = new Uint8Array(256);
+    for (let i = 0; i < 256; i++) S[i] = i;
+    let j = 0;
+    for (let i = 0; i < 256; i++) {
+      j = (j + S[i] + key[i % key.length]) & 255;
+      const t = S[i]; S[i] = S[j]; S[j] = t;
+    }
+    let i = 0; j = 0;
+    for (let k = 0; k < 512; k++) {
+      i = (i + 1) & 255; j = (j + S[i]) & 255;
+      const t = S[i]; S[i] = S[j]; S[j] = t;
+    }
+    const out = new Uint8Array(data.length);
+    for (let n = 0; n < data.length; n++) {
+      i = (i + 1) & 255; j = (j + S[i]) & 255;
+      const t = S[i]; S[i] = S[j]; S[j] = t;
+      out[n] = data[n] ^ S[(S[i] + S[j]) & 255];
+    }
+    return out;
+  }
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function decryptLocked(contentKey) {
+    if (!LOCKED || !LOCKED.data) return null;
+    let ct;
+    try { ct = b64ToBytes(LOCKED.data); } catch (_) { return null; }
+    const pt = rc4Drop512(contentKey, ct);
+    const magic = new TextEncoder().encode(LOCKED.magic || "");
+    if (pt.length < magic.length) return null;
+    for (let i = 0; i < magic.length; i++) if (pt[i] !== magic[i]) return null;
+    try {
+      const obj = JSON.parse(new TextDecoder("utf-8").decode(pt.subarray(magic.length)));
+      if (Array.isArray(obj)) return obj;
+      return (obj && Array.isArray(obj.items)) ? obj.items : null;
+    } catch (_) { return null; }
+  }
+  function setLockUI(unlocked) {
+    if (!LOCK || !LOCKED) return;
+    const box = $("nat_lockBox");
+    box.classList.toggle("unlocked", unlocked);
+    if (unlocked) {
+      $("nat_lockEmoji").textContent = "🔓";
+      $("nat_lockTitle").textContent = "Đã mở khóa toàn bộ " + GRAND_TOTAL + " câu!";
+      $("nat_lockSub").textContent = "Chúc bạn ôn thi thật tốt — đủ " + GRAND_TOTAL + " câu ở cả 3 chế độ Thẻ lật · Trắc nghiệm · Đọc nhanh" + (AUDIO ? ", kèm 6 chủ đề file nghe MP3 (83 phút)." : ".");
+      $("nat_lockMsg").textContent = "";
+      $("nat_lockMsg").className = "lockmsg";
+    }
+  }
+  function lockMsg(text, kind) {
+    const el = $("nat_lockMsg");
+    el.textContent = text;
+    el.className = "lockmsg" + (kind ? " " + kind : "");
+  }
+  function applyUnlocked(arr) {
+    ITEMS = FREE_ITEMS.concat(arr);
+    ITEMS.sort(function(a, b){ return a.id - b.id; });
+    indexItems();
+    state.unlocked = true;
+    setLockUI(true);
+    buildChips();
+    refreshChips();
+    updateHeader();
+    if (state.mode === "cards") { deck = itemsFor(state.topic); state.idx = 0; state.flipped = false; renderCard(); }
+    else if (state.mode === "quiz") { startQuiz(); }
+    else if (state.mode === "list") { renderList(); }
+    else if (state.mode === "audio") { renderAudio(); }
+    renderMainAudio();
+  }
+  function tryContentKey(ck) {
+    const items = decryptLocked(ck);
+    if (!items) return false;
+    applyUnlocked(items);
+    return true;
+  }
+  function tryOpenCode(rawCode) {
+    if (!LOCKED || !LOCKED.wraps) return false;
+    let kek;
+    try { kek = deriveKey(rawCode, LOCKED.salt, LOCKED.iter || 10000); } catch (_) { return false; }
+    for (let w = 0; w < LOCKED.wraps.length; w++) {
+      let wrapBytes;
+      try { wrapBytes = b64ToBytes(LOCKED.wraps[w]); } catch (_) { continue; }
+      const pt = rc4Drop512(kek, wrapBytes);
+      if (pt.length !== 48) continue;
+      const ck = pt.subarray(0, 32), ver = pt.subarray(32, 48);
+      const hv = sha256(ck).subarray(0, 16);
+      let ok = true;
+      for (let j = 0; j < 16; j++) if (ver[j] !== hv[j]) { ok = false; break; }
+      if (!ok) continue;
+      if (tryContentKey(ck)) {
+        try { localStorage.setItem(LOCK_KEY_STORE, bytesToHex(ck)); } catch (_) {}
+        return true;
+      }
+    }
+    return false;
+  }
+  function initLock() {
+    if (!LOCK || !LOCKED) return;
+    $("nat_lockBox").hidden = false;
+    $("nat_siteFoot").hidden = false;
+    let hex = null;
+    try { hex = localStorage.getItem(LOCK_KEY_STORE); } catch (_) {}
+    if (hex && /^[0-9a-f]{64}$/i.test(hex)) {
+      const ck = hexToBytes(hex.toLowerCase());
+      if (!tryContentKey(ck)) { try { localStorage.removeItem(LOCK_KEY_STORE); } catch (_) {} }
+    }
+    const form = $("nat_lockForm");
+    const input = $("nat_lockInput");
+    const btn = $("nat_lockBtn");
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      const code = String(input.value || "").trim();
+      if (!code) { lockMsg("Hãy nhập mã mở khóa trước nhé!", "no"); return; }
+      btn.disabled = true;
+      lockMsg("Đang kiểm tra mã...", "");
+      setTimeout(function(){
+        let opened = false;
+        try { opened = tryOpenCode(code); } catch (_) { opened = false; }
+        // Mã nhập ở đây cũng có thể là mã của TOPIK / 30 ngày / VIP: mở luôn phần đó nếu khớp.
+        let link = null;
+        try { if (window.KTALK_LINK && window.KTALK_LINK.tryCode) link = window.KTALK_LINK.tryCode(code); } catch (_) { link = null; }
+        const openedTopik = (link && link.topik && link.topik.length) ? link.topik : [];
+        const opened30 = !!(link && link.d30);
+        btn.disabled = false;
+        if (opened) {
+          input.value = "";
+          let extra = "";
+          if (openedTopik.length) extra += " + TOPIK " + openedTopik.join(", ");
+          if (opened30) extra += " + 30 ngày";
+          toast((AUDIO ? "🔓 Đã mở khóa toàn bộ " + GRAND_TOTAL + " câu + 6 chủ đề MP3" : "🔓 Đã mở khóa toàn bộ " + GRAND_TOTAL + " câu") + extra + "!");
+          if (state.mode === "audio") {
+            const va = $("nat_viewAudio");
+            if (va) { try { va.scrollIntoView({behavior: "smooth", block: "start"}); } catch (_) {} }
+          }
+        } else if (openedTopik.length || opened30) {
+          const parts = [];
+          if (openedTopik.length) parts.push("TOPIK " + openedTopik.join(", "));
+          if (opened30) parts.push("30 ngày giao tiếp");
+          lockMsg("✅ Đã mở khóa " + parts.join(" + ") + " — mã này không mở bộ Quốc tịch. Chuyển sang tab " + (openedTopik.length ? "🗂️ TOPIK 1–6" : "🗣️ 30 ngày") + " để học nhé!", "ok");
+        } else {
+          lockMsg("Mã chưa đúng. Bạn kiểm tra lại giúp mình nhé!", "no");
+        }
+      }, 30);
+    });
+  }
+
+  // ---------- Init ----------
+  buildChips();
+  initLock();
+  try {
+    const savedTopic = sessionStorage.getItem("nat_topic");
+    if (savedTopic && (savedTopic === "all" || TOPIC_SHORT[savedTopic])) state.topic = savedTopic;
+    const savedMode = sessionStorage.getItem("nat_mode");
+    if (savedMode === "cards" || savedMode === "quiz" || savedMode === "list" || (savedMode === "audio" && AUDIO)) state.mode = savedMode;
+  } catch (_) {}
+  if (lockedNow() && state.topic !== "all" && !itemsFor(state.topic).length) state.topic = "all";
+  buildChips();
+  refreshChips();
+  updateHeader();
+  setMode(state.mode);
+
+  window.KTALK_NAT = {
+    tryOpenCode: function(code){ try { return tryOpenCode(code); } catch (_) { return false; } },
+    isUnlocked: function(){ return !lockedNow(); },
+    onShow: function(){
+      try {
+        if (state.mode === "cards") { if (!deck.length) deck = itemsFor(state.topic); if (deck.length) renderCard(); }
+        else if (state.mode === "list") { updateListMarks(); }
+        else if (state.mode === "audio") { renderAudio(); }
+        renderMainAudio();
+      } catch (_) {}
+    },
+    onHide: function(){
+      try { stopAudio(); } catch (_) {}
+      try { stopMp3(); } catch (_) {}
+      try { stopMainAudio(); } catch (_) {}
+    }
+  };
+
+})();
   </script>
 </body>
 </html>
