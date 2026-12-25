@@ -1169,6 +1169,69 @@
       .audio-btn.playing .spk-wave-1, .audio-btn.playing .spk-wave-2 { animation: none; }
       .q-opt, .q-next-btn, .q-send-btn, .q-act-btn, .qauto-btn, .qtype-btn, .qday-chip { transition: none; }
     }
+    /* 🤖 Khảo bài — chọn nguồn khảo bài (30 ngày / TOPIK 1–6 / Quốc tịch) */
+    .qsrc-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+    .qsrc-btn {
+      min-height: 48px;
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 5px 3px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      line-height: 1.15;
+      text-align: center;
+      transition: transform 0.12s ease-out;
+    }
+    .qsrc-btn small { font-size: 10.5px; font-weight: 700; opacity: 0.72; }
+    .qsrc-btn:active { transform: scale(0.97); }
+    .qsrc-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .qsrc-btn.active small { opacity: 0.85; }
+    .qpick-chip {
+      position: relative;
+      flex: 0 0 auto;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      scroll-snap-align: center;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.12s ease-out;
+    }
+    .qpick-chip:active { transform: scale(0.97); }
+    .qpick-chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .qpick-chip .qpick-n { font-size: 11px; font-weight: 600; opacity: 0.65; }
+    .qpick-chip.active .qpick-n { opacity: 0.85; }
+    .q-self-form { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .q-type-input.q-self-area { flex: 0 0 auto; width: 100%; height: auto; min-height: 76px; padding: 10px 12px; line-height: 1.45; resize: vertical; }
+    .q-self-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
+    .q-self-ok { background: var(--green-soft); color: var(--green); border-color: transparent; }
+    .q-self-bad { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+    .q-ans { font-size: 17px; line-height: 1.45; }
+    @media (max-width: 360px) {
+      .qsrc-btn { font-size: 11.5px; }
+      .qsrc-btn small { font-size: 10px; }
+    }
 
     /* ===== 🇰🇷 Quốc tịch Hàn (귀화 면접) — merged from nat-interview/ ===== */
 
@@ -1489,7 +1552,15 @@
     </section>
 
     <section class="view" id="viewQuiz" hidden>
+      <div class="qsrc-row" id="qSourceSwitch" role="tablist" aria-label="Nguồn khảo bài">
+        <button class="qsrc-btn active" type="button" data-qsrc="30d" role="tab" aria-selected="true"><span>🗣️ 30 ngày</span></button>
+        <button class="qsrc-btn" type="button" data-qsrc="topik" role="tab" aria-selected="false"><span>🗂️ TOPIK 1–6</span></button>
+        <button class="qsrc-btn" type="button" data-qsrc="nat" role="tab" aria-selected="false"><span>🇰🇷 Quốc tịch</span><small>(250 câu)</small></button>
+      </div>
+
       <div class="day-strip" id="qDayStrip" role="tablist" aria-label="Chọn ngày khảo bài"></div>
+      <div class="day-strip" id="qLevelStrip" role="tablist" aria-label="Chọn cấp TOPIK khảo bài" hidden></div>
+      <div class="day-strip" id="qNatStrip" role="tablist" aria-label="Chọn chủ đề Quốc tịch khảo bài" hidden></div>
 
       <div class="day-head">
         <h2 class="day-ko" id="qDayKo">—</h2>
@@ -1497,7 +1568,7 @@
       </div>
 
       <div class="lock-banner" id="qLockBanner" hidden>
-        <span>🔒 Ngày 02–30 đang khóa · Ngày 01 khảo bài miễn phí</span>
+        <span id="qLockText">🔒 Ngày 02–30 đang khóa · Ngày 01 khảo bài miễn phí</span>
         <button class="link-btn" id="qBtnOpen" type="button">Nhập mật mã</button>
       </div>
 
@@ -2892,19 +2963,45 @@
       // =====================================================================
       // 🤖 Khảo bài — chatbot cô giáo K-Talk (dùng chung dữ liệu + mật mã 30 ngày)
       // =====================================================================
-      const QUIZ_DAY_KEY = "f30_quiz_day";     // sessionStorage: last quiz day
-      const QUIZ_TYPE_KEY = "f30_quiz_type";   // sessionStorage: "choice" | "type" | "listen"
+      // =====================================================================
+      // 🤖 Khảo bài — chatbot cô giáo K-Talk · chọn nguồn: 30 ngày / TOPIK 1–6 / 🇰🇷 Quốc tịch
+      // =====================================================================
+      const QUIZ_DAY_KEY = "f30_quiz_day";     // sessionStorage: last quiz day (30 ngày)
+      const QUIZ_TYPE_KEY = "f30_quiz_type";   // sessionStorage: "choice" | "type" | "listen" (30 ngày)
+      const QUIZ_TYPE_TOPIK_KEY = "f30_quiz_type_topik"; // sessionStorage: kiểu khảo bài TOPIK
+      const QUIZ_NAT_MODE_KEY = "f30_quiz_nat_mode";     // sessionStorage: "mc" | "self" (Quốc tịch)
       const QUIZ_AUTO_KEY = "f30_quiz_auto";   // localStorage: "1" | "0" auto-read pronunciation
+      const QUIZ_SRC_KEY = "f30_quiz_src";     // sessionStorage: "30d" | "topik" | "nat"
+      const QUIZ_TLV_KEY = "f30_quiz_tlv";     // sessionStorage: cấp TOPIK đang khảo bài (1–6)
+      const QUIZ_NAT_TOPIC_KEY = "f30_quiz_nat_topic"; // sessionStorage: chủ đề Quốc tịch ("all" | code)
       const QUIZ_ROUND = 10;
       const QUIZ_TYPES = [
         { id: "choice", label: "🎯 Trắc nghiệm (4 đáp án)" },
         { id: "type", label: "⌨️ Gõ câu tiếng Hàn" },
         { id: "listen", label: "🎧 Nghe & chọn đáp án" },
       ];
+      const QUIZ_TYPES_TOPIK = [
+        { id: "choice", label: "🎯 Trắc nghiệm (4 đáp án)" },
+        { id: "type", label: "⌨️ Gõ từ tiếng Hàn" },
+        { id: "listen", label: "🎧 Nghe & chọn nghĩa" },
+      ];
+      const QUIZ_TYPES_NAT = [
+        { id: "mc", label: "🎯 Trắc nghiệm (4 đáp án)" },
+        { id: "self", label: "✍️ Tự kiểm tra đáp án mẫu" },
+      ];
+      function quizTypesForSource(src) {
+        if (src === "nat") return QUIZ_TYPES_NAT;
+        if (src === "topik") return QUIZ_TYPES_TOPIK;
+        return QUIZ_TYPES;
+      }
 
       const quizState = {
+        source: "30d",                       // "30d" | "topik" | "nat"
         day: 1,
         type: "choice",
+        tlv: 1,                              // TOPIK level being quizzed (1–6)
+        natTopic: "all",                     // "all" | topic code
+        types: { "30d": "choice", topik: "choice", nat: "mc" },
         autoRead: true,
         gateFor: null,
         questions: [],
@@ -2918,22 +3015,140 @@
         autoTimer: null,
       };
       try {
+        const qs = sessionStorage.getItem(QUIZ_SRC_KEY);
+        if (qs === "30d" || qs === "topik" || qs === "nat") quizState.source = qs;
         const qd = parseInt(sessionStorage.getItem(QUIZ_DAY_KEY), 10);
         if (qd >= 1 && qd <= F30_DAY_COUNT) quizState.day = qd;
         const qt = sessionStorage.getItem(QUIZ_TYPE_KEY);
-        if (qt === "choice" || qt === "type" || qt === "listen") quizState.type = qt;
+        if (qt === "choice" || qt === "type" || qt === "listen") quizState.types["30d"] = qt;
+        const qt2 = sessionStorage.getItem(QUIZ_TYPE_TOPIK_KEY);
+        if (qt2 === "choice" || qt2 === "type" || qt2 === "listen") quizState.types.topik = qt2;
+        const qnm = sessionStorage.getItem(QUIZ_NAT_MODE_KEY);
+        if (qnm === "mc" || qnm === "self") quizState.types.nat = qnm;
+        const qlv = parseInt(sessionStorage.getItem(QUIZ_TLV_KEY), 10);
+        if (qlv >= 1 && qlv <= 6) quizState.tlv = qlv;
+        const qnt = sessionStorage.getItem(QUIZ_NAT_TOPIC_KEY);
+        if (qnt) quizState.natTopic = qnt;
+        const tl0 = quizTypesForSource(quizState.source);
+        const t0 = quizState.types[quizState.source];
+        let t0ok = false;
+        for (let i = 0; i < tl0.length; i++) if (tl0[i].id === t0) t0ok = true;
+        quizState.type = t0ok ? t0 : tl0[0].id;
       } catch (_) {}
       try {
         if (localStorage.getItem(QUIZ_AUTO_KEY) === "0") quizState.autoRead = false;
       } catch (_) {}
 
       function quizTypeLabel(id) {
-        for (let i = 0; i < QUIZ_TYPES.length; i++) if (QUIZ_TYPES[i].id === id) return QUIZ_TYPES[i].label;
+        const lists = [QUIZ_TYPES, QUIZ_TYPES_TOPIK, QUIZ_TYPES_NAT];
+        for (let l = 0; l < lists.length; l++) {
+          for (let i = 0; i < lists[l].length; i++) if (lists[l][i].id === id) return lists[l][i].label;
+        }
         return QUIZ_TYPES[0].label;
       }
 
       function clearQuizTimer() {
         if (quizState.autoTimer) { clearTimeout(quizState.autoTimer); quizState.autoTimer = null; }
+      }
+
+      // ---- 🇰🇷 Quốc tịch (nat script) helpers: dữ liệu + trạng thái khóa lấy từ cầu window.KTALK_NAT ----
+      function quizNatBridge() {
+        try { return window.KTALK_NAT || null; } catch (_) { return null; }
+      }
+      function quizNatReady() {
+        const b = quizNatBridge();
+        return !!(b && b.getItems);
+      }
+      function quizNatUnlocked() {
+        const b = quizNatBridge();
+        try { return !!(b && b.isUnlocked && b.isUnlocked()); } catch (_) { return false; }
+      }
+      function quizNatTopics() {
+        const b = quizNatBridge();
+        if (b && b.topics) {
+          try { const arr = b.topics(); if (arr && arr.length) return arr; } catch (_) {}
+        }
+        return [{ code: "all", chip: "Tất cả", short: "Tất cả", pill: "Tất cả" }];
+      }
+      function quizNatTopicMeta(code) {
+        const list = quizNatTopics();
+        for (let i = 0; i < list.length; i++) if (list[i].code === code) return list[i];
+        return null;
+      }
+      function quizNatTopicLabel(code) {
+        const m = quizNatTopicMeta(code);
+        return m ? (m.chip || m.short || code) : code;
+      }
+      function quizNatTopicPill(code) {
+        if (code === "all") return "Quốc tịch";
+        const m = quizNatTopicMeta(code);
+        return m ? (m.pill || m.short || m.chip || code) : code;
+      }
+      function quizNatTopicLocked(code) {
+        const b = quizNatBridge();
+        if (!b || !b.getItems) return false;
+        if (code === "all") return false;
+        try { return !!(b.isTopicLocked && b.isTopicLocked(code)); } catch (_) { return false; }
+      }
+      function quizNatPool(code) {
+        const b = quizNatBridge();
+        if (!b || !b.getItems) return [];
+        try { return b.getItems(code || "all") || []; } catch (_) { return []; }
+      }
+
+      function quizPoolForRound() {
+        if (quizState.source === "topik") {
+          const lv = quizState.tlv;
+          if (unlockedSet.has(lv) && decrypted[lv]) return decrypted[lv];
+          return [];
+        }
+        if (quizState.source === "nat") return quizNatPool(quizState.natTopic);
+        const d = f30Days[quizState.day - 1];
+        return d && !d.locked && d.items ? d.items : [];
+      }
+      function quizCurrentLocked() {
+        if (quizState.source === "topik") return !unlockedSet.has(quizState.tlv);
+        if (quizState.source === "nat") return quizNatTopicLocked(quizState.natTopic);
+        const d = f30Days[quizState.day - 1];
+        return !!(d && d.locked);
+      }
+      function quizPillLabel() {
+        if (quizState.source === "topik") return "TOPIK " + quizState.tlv;
+        if (quizState.source === "nat") return quizNatTopicPill(quizState.natTopic);
+        return "Ngày " + pad2(quizState.day);
+      }
+      function quizNeedLabel() {
+        if (quizState.source === "topik") return "TOPIK " + quizState.tlv;
+        if (quizState.source === "nat") return "Quốc tịch" + (quizState.natTopic === "all" ? "" : " · " + quizNatTopicLabel(quizState.natTopic));
+        return "30 ngày giao tiếp";
+      }
+      function quizStageKey() {
+        const src = quizState.source;
+        if (quizCurrentLocked()) {
+          if (src === "topik") return "gate|topik|" + quizState.tlv;
+          if (src === "nat") return "gate|nat|" + quizState.natTopic;
+          return "gate|30d|" + quizState.day;
+        }
+        if (src === "topik") return "quiz|topik|" + quizState.tlv + "|" + quizState.type;
+        if (src === "nat") return "quiz|nat|" + quizState.natTopic + "|" + quizState.type;
+        return "quiz|30d|" + quizState.day + "|" + quizState.type;
+      }
+      // Giữ lựa chọn hợp lệ khi vào tab / đổi nguồn: cấp TOPIK đã mở → chọn cấp thấp nhất đã mở;
+      // chủ đề Quốc tịch còn khóa → về "Tất cả" (20 câu miễn phí).
+      function quizNormalizeSelection() {
+        if (quizState.source === "topik" && !unlockedSet.has(quizState.tlv)) {
+          for (let l = 1; l <= 6; l++) {
+            if (unlockedSet.has(l)) {
+              quizState.tlv = l;
+              try { sessionStorage.setItem(QUIZ_TLV_KEY, String(l)); } catch (_) {}
+              break;
+            }
+          }
+        }
+        if (quizState.source === "nat" && quizNatReady() && quizNatTopicLocked(quizState.natTopic)) {
+          quizState.natTopic = "all";
+          try { sessionStorage.setItem(QUIZ_NAT_TOPIC_KEY, "all"); } catch (_) {}
+        }
       }
 
       function buildQuizDayStrip() {
@@ -2967,26 +3182,129 @@
         }
       }
 
-      function scrollQuizChipIntoView() {
-        const strip = document.getElementById("qDayStrip");
+      function buildQuizLevelStrip() {
+        const strip = document.getElementById("qLevelStrip");
         if (!strip) return;
-        const activeChip = strip.querySelector(".qday-chip.active");
-        if (!activeChip) return;
-        try {
-          const rect = activeChip.getBoundingClientRect();
-          const stripRect = strip.getBoundingClientRect();
-          if (rect.left < stripRect.left + 4 || rect.right > stripRect.right - 4) {
-            const delta = rect.left - stripRect.left - (stripRect.width - rect.width) / 2;
-            strip.scrollBy({ left: delta, behavior: "smooth" });
-          }
-        } catch (_) {}
+        strip.innerHTML = "";
+        for (let lv = 1; lv <= 6; lv++) {
+          const locked = !unlockedSet.has(lv);
+          const total = locked ? lockedTotal(lv) : (decrypted[lv] || []).length;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "qpick-chip" + (quizState.tlv === lv ? " active" : "");
+          b.dataset.lv = String(lv);
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-selected", quizState.tlv === lv ? "true" : "false");
+          b.setAttribute("aria-label", "TOPIK " + lv + (locked ? " (đã khóa)" : ": " + fmt(total) + " từ"));
+          b.innerHTML = "TOPIK " + lv + (locked ? " 🔒" : ' <span class="qpick-n">' + fmt(total) + "</span>");
+          strip.appendChild(b);
+        }
+      }
+
+      function buildQuizNatStrip() {
+        const strip = document.getElementById("qNatStrip");
+        if (!strip) return;
+        strip.innerHTML = "";
+        const topics = quizNatTopics();
+        for (let i = 0; i < topics.length; i++) {
+          const t = topics[i];
+          const locked = quizNatTopicLocked(t.code);
+          const n = quizNatPool(t.code).length;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "qpick-chip" + (quizState.natTopic === t.code ? " active" : "");
+          b.dataset.topic = t.code;
+          b.setAttribute("role", "tab");
+          b.setAttribute("aria-selected", quizState.natTopic === t.code ? "true" : "false");
+          b.setAttribute("aria-label", (locked ? "🔒 " : "") + (t.chip || t.short || t.code) + (locked ? " (đã khóa)" : ": " + n + " câu"));
+          b.innerHTML = (locked ? "🔒 " : "") + esc(t.chip || t.short || t.code) + (locked ? "" : ' <span class="qpick-n">' + n + "</span>");
+          strip.appendChild(b);
+        }
+      }
+
+      function updateQuizSourceUI() {
+        const row = document.getElementById("qSourceSwitch");
+        if (!row) return;
+        const btns = row.querySelectorAll(".qsrc-btn");
+        for (let i = 0; i < btns.length; i++) {
+          const on = btns[i].dataset.qsrc === quizState.source;
+          btns[i].classList.toggle("active", on);
+          btns[i].setAttribute("aria-selected", on ? "true" : "false");
+        }
+      }
+
+      function buildQuizStrips() {
+        const dayStrip = document.getElementById("qDayStrip");
+        const lvlStrip = document.getElementById("qLevelStrip");
+        const natStrip = document.getElementById("qNatStrip");
+        if (dayStrip) dayStrip.hidden = quizState.source !== "30d";
+        if (lvlStrip) lvlStrip.hidden = quizState.source !== "topik";
+        if (natStrip) natStrip.hidden = quizState.source !== "nat";
+        if (quizState.source === "30d") buildQuizDayStrip();
+        else if (quizState.source === "topik") buildQuizLevelStrip();
+        else buildQuizNatStrip();
+        updateQuizSourceUI();
+      }
+
+      function scrollQuizChipIntoView() {
+        const strips = document.querySelectorAll("#viewQuiz .day-strip");
+        for (let s = 0; s < strips.length; s++) {
+          const strip = strips[s];
+          if (!strip || strip.hidden) continue;
+          const activeChip = strip.querySelector(".active");
+          if (!activeChip) continue;
+          try {
+            const rect = activeChip.getBoundingClientRect();
+            const stripRect = strip.getBoundingClientRect();
+            if (rect.left < stripRect.left + 4 || rect.right > stripRect.right - 4) {
+              const delta = rect.left - stripRect.left - (stripRect.width - rect.width) / 2;
+              strip.scrollBy({ left: delta, behavior: "smooth" });
+            }
+          } catch (_) {}
+        }
       }
 
       function renderQuizHead() {
-        const d = f30Days[quizState.day - 1];
         const ko = document.getElementById("qDayKo");
         const sub = document.getElementById("qDaySub");
         if (!ko || !sub) return;
+        if (quizState.source === "topik") {
+          const lv = quizState.tlv;
+          if (!unlockedSet.has(lv)) {
+            ko.textContent = "🔒 TOPIK " + lv + " · Chưa mở khóa";
+            sub.textContent = lv <= 2
+              ? "TOPIK 1–2 tặng kèm khi mở TOPIK 3–6 — nhập mã TOPIK 3–6 (hoặc mã VIP) để khảo từ vựng TOPIK " + lv + " nhé"
+              : "TOPIK " + lv + " mở bằng mã TOPIK " + lv + " (hoặc mã VIP) — nhập mã ngay bên dưới để khảo từ vựng nhé";
+            return;
+          }
+          const n = (decrypted[lv] || []).length;
+          ko.textContent = "TOPIK " + lv + " · " + fmt(n) + " từ";
+          sub.textContent = "Khảo bài 10 từ ngẫu nhiên · Nghĩa Việt → chọn/gõ tiếng Hàn hoặc nghe & chọn nghĩa";
+          return;
+        }
+        if (quizState.source === "nat") {
+          if (!quizNatReady()) {
+            ko.textContent = "🇰🇷 Quốc tịch";
+            sub.textContent = "Đang tải bộ câu hỏi…";
+            return;
+          }
+          const topic = quizState.natTopic;
+          const label = topic === "all" ? "Tất cả" : quizNatTopicLabel(topic);
+          if (quizNatTopicLocked(topic)) {
+            ko.textContent = "🔒 Quốc tịch · " + label;
+            sub.textContent = "Chủ đề này nằm trong 230 câu khóa (STT 21–250) — nhập mã Quốc tịch (hoặc mã VIP) để khảo đủ 250 câu nhé";
+            return;
+          }
+          const n = quizNatPool(topic).length;
+          ko.textContent = "🇰🇷 Quốc tịch · " + label;
+          if (quizNatUnlocked()) {
+            sub.textContent = "Trọn bộ 250 câu · " + (topic === "all" ? "" : fmt(n) + " câu · ") + "Khảo bài 10 câu ngẫu nhiên";
+          } else {
+            sub.textContent = "Học thử " + fmt(n) + " câu đầu (STT 1–20) miễn phí · Nhập mã Quốc tịch (hoặc mã VIP) để mở đủ 250 câu";
+          }
+          return;
+        }
+        const d = f30Days[quizState.day - 1];
         if (!d) { ko.textContent = "—"; sub.textContent = ""; return; }
         if (d.locked) {
           ko.textContent = "🔒 Ngày " + pad2(d.day) + " · Chưa mở khóa";
@@ -3002,8 +3320,7 @@
         const pill = document.getElementById("statsPill");
         const fill = document.getElementById("progressFill");
         if (!pill || !fill) return;
-        const d = f30Days[quizState.day - 1];
-        if (d && d.locked) { pill.textContent = "🔒 Ngày " + pad2(d.day) + " · Đã khóa"; fill.style.width = "0%"; return; }
+        if (quizCurrentLocked()) { pill.textContent = "🔒 " + quizPillLabel() + " · Đã khóa"; fill.style.width = "0%"; return; }
         const total = quizState.roundTotal || quizState.questions.length;
         if (!total) { pill.textContent = "🤖 Khảo bài · 10 câu"; fill.style.width = "0%"; return; }
         if (quizState.finished) {
@@ -3017,15 +3334,33 @@
         fill.style.width = (total ? (doneCount / total) * 100 : 0).toFixed(1) + "%";
       }
 
-      // ---- Quiz gate (dùng chung mật mã 30 ngày + mã VIP) ----
-      function quizGateHTML(dn) {
+      // ---- Quiz gate: mở khóa nhanh ngay trong tab Khảo bài (mã 30 ngày / TOPIK / Quốc tịch / VIP) ----
+      function quizGateHTML() {
+        const src = quizState.source;
+        let title = "";
+        let sub = "";
+        if (src === "topik") {
+          const lv = quizState.tlv;
+          title = "Khảo bài · TOPIK " + lv;
+          sub = (lv <= 2
+            ? "TOPIK 1–2 là quà tặng kèm khi mở TOPIK 3–6 — cần mã TOPIK 3, 4, 5, 6 hoặc mã VIP. "
+            : "TOPIK " + lv + " cần mã TOPIK " + lv + " hoặc mã VIP. ")
+            + "Nhập mật mã ngay bên dưới để mở khóa và khảo bài từ vựng TOPIK " + lv + " nhé!";
+        } else if (src === "nat") {
+          const topic = quizState.natTopic;
+          title = "Khảo bài · Quốc tịch" + (topic === "all" ? "" : " · " + quizNatTopicLabel(topic));
+          sub = "20 câu đầu (STT 1–20) khảo bài miễn phí. Chủ đề này nằm trong 230 câu khóa — nhập mã Quốc tịch (hoặc mã VIP) để khảo đủ 250 câu nhé!";
+        } else {
+          title = "Khảo bài · Ngày " + pad2(quizState.day);
+          sub = "Ngày 01 khảo bài miễn phí để thử. Nhập mật mã bộ 30 ngày để mở khóa Ngày 02–30 nhé!<br/>Mật mã dùng chung với Thẻ lật 30 ngày. Có mã VIP? Nhập vào đây để mở cả TOPIK 1–6 và 30 ngày.";
+        }
         return `
           <div class="q-gate" id="qGateBox">
             <div class="q-gate-icon" aria-hidden="true">🔒</div>
-            <h2 class="q-gate-title">Khảo bài · Ngày ${pad2(dn)}</h2>
-            <p class="q-gate-sub">Ngày 01 khảo bài miễn phí để thử. Nhập mật mã bộ 30 ngày để mở khóa Ngày 02–30 nhé!<br/>Mật mã dùng chung với Thẻ lật 30 ngày. Có mã VIP? Nhập vào đây để mở cả TOPIK 1–6 và 30 ngày.</p>
+            <h2 class="q-gate-title">${title}</h2>
+            <p class="q-gate-sub">${sub}</p>
             <form class="q-gate-form" id="qGateForm" autocomplete="off">
-              <input class="q-gate-input" id="qGateInput" type="password" placeholder="Nhập mật mã..." autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Mật mã 30 ngày" />
+              <input class="q-gate-input" id="qGateInput" type="password" placeholder="Nhập mật mã..." autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Mật mã" />
               <button class="q-gate-btn" id="qGateBtn" type="submit">Mở khóa</button>
             </form>
             <p class="q-gate-msg" id="qGateMsg" role="status" aria-live="polite"></p>
@@ -3056,24 +3391,30 @@
         setTimeout(function () { try { input.focus(); } catch (_) {} }, 60);
       }
 
+      function quizGateWrongMsg() {
+        if (quizState.source === "topik") {
+          const lv = quizState.tlv;
+          return "Mật mã chưa đúng cho TOPIK " + lv + (lv <= 2 ? " (cần mã TOPIK 3–6 hoặc mã VIP)" : " (cần mã TOPIK " + lv + " hoặc mã VIP)") + ". Bạn kiểm tra lại giúp mình nhé!";
+        }
+        if (quizState.source === "nat") return "Mật mã chưa đúng cho Quốc tịch (cần mã Quốc tịch hoặc mã VIP). Bạn kiểm tra lại giúp mình nhé!";
+        return "Mật mã chưa đúng cho 30 ngày giao tiếp. Bạn kiểm tra lại giúp mình nhé!";
+      }
+
       function tryUnlockQuiz(raw) {
         const code = String(raw || "").trim();
         if (!code) { qGateMsg("Hãy nhập mật mã trước nhé!"); return; }
-        if (!F30_LOCKED) { qGateMsg("Chưa có dữ liệu khóa cho 30 ngày giao tiếp."); return; }
         const btn = document.getElementById("qGateBtn");
         if (btn) { btn.disabled = true; btn.textContent = "Đang mở khóa..."; }
         qGateMsg("");
         setTimeout(function () {
-          let opened30 = false;
-          try { opened30 = open30dWithCode(code); } catch (_) { opened30 = false; }
-          if (!opened30) {
-            qGateMsg("Mật mã chưa đúng cho 30 ngày giao tiếp. Bạn kiểm tra lại giúp mình nhé!");
-            if (btn) { btn.disabled = false; btn.textContent = "Mở khóa"; }
-            return;
-          }
-          // Mã VIP mở luôn TOPIK 1–6; mật mã 30 ngày thì không.
+          const was30 = f30Unlocked;
+          const wasNat = quizNatUnlocked();
           let openedTopik = [];
+          let opened30 = false;
+          let openedNat = false;
           try { openedTopik = openLevelsWithCode(code); } catch (_) { openedTopik = []; }
+          try { opened30 = open30dWithCode(code) && !was30; } catch (_) { opened30 = false; }
+          try { openedNat = natTryCode(code) && !wasNat; } catch (_) { openedNat = false; }
           if (openedTopik && openedTopik.length) {
             rebuildAll();
             if (state.gateFor !== null) {
@@ -3082,32 +3423,52 @@
               if (want === "all") state.lv = "all";
               else if (unlockedSet.has(want)) state.lv = String(want);
               else if (state.lv !== "all" && isLocked(Number(state.lv))) state.lv = "all";
+            } else if (state.lv !== "all" && isLocked(Number(state.lv))) {
+              state.lv = "all";
             }
             buildTabs();
             updateTopikStats();
             rebuildCategories();
+            if (section === "topik") rebuildDeck();
           }
-          rebuildF30();
-          buildDayStrip();
-          if (section === SECTION_30D) {
-            renderF30Head();
-            rebuildF30Categories();
-            updateF30Stats();
-            rebuildF30Deck();
-            scrollDayChipIntoView();
+          if (opened30) {
+            refreshF30AfterUnlock();
+            buildDayStrip();
+            if (section === SECTION_30D) {
+              renderF30Head();
+              rebuildF30Categories();
+              updateF30Stats();
+              rebuildF30Deck();
+              scrollDayChipIntoView();
+            }
           }
-          quizState.gateFor = null;
-          renderQuizStage();
-          scrollQuizChipIntoView();
-          showToast(openedTopik && openedTopik.length
-            ? "✅ Đã mở khóa 30 ngày + TOPIK " + fmtLevels(openedTopik)
-            : "✅ Đã mở khóa 30 ngày giao tiếp");
+          if (openedTopik.length || opened30 || openedNat) {
+            const parts = [];
+            if (openedTopik.length) parts.push("TOPIK " + fmtLevels(openedTopik));
+            if (opened30) parts.push("30 ngày giao tiếp");
+            if (openedNat) parts.push("Quốc tịch");
+            const gotText = parts.join(" + ");
+            if (!quizCurrentLocked()) {
+              quizState.gateFor = null;
+              showToast("✅ Đã mở khóa " + gotText);
+              renderQuizStage();
+              scrollQuizChipIntoView();
+            } else {
+              buildQuizStrips();
+              qGateMsg("✅ Đã mở khóa " + gotText + " — mã này không mở " + quizNeedLabel() + ". Bạn đổi nguồn khảo bài ở thanh phía trên để khảo phần vừa mở nhé!", true);
+              if (btn) { btn.disabled = false; btn.textContent = "Mở khóa"; }
+            }
+            return;
+          }
+          qGateMsg(quizGateWrongMsg());
+          if (btn) { btn.disabled = false; btn.textContent = "Mở khóa"; }
         }, 40);
       }
 
       // ---- Quiz shell + chat ----
       function quizShellHTML() {
-        const typeBtns = QUIZ_TYPES.map(function (t) {
+        const types = quizTypesForSource(quizState.source);
+        const typeBtns = types.map(function (t) {
           const on = quizState.type === t.id;
           return '<button class="qtype-btn' + (on ? " active" : "") + '" type="button" data-qtype="' + t.id + '" aria-pressed="' + (on ? "true" : "false") + '">' + t.label + '</button>';
         }).join("");
@@ -3130,48 +3491,58 @@
         stopAudio();
         const host = document.getElementById("quizStage");
         if (!host) return;
-        const d = f30Days[quizState.day - 1];
-        const locked = !!(d && d.locked);
-        quizState.gateFor = locked ? quizState.day : null;
-        buildQuizDayStrip();
+        if (quizState.source === "nat" && !quizNatReady()) {
+          buildQuizStrips();
+          renderQuizHead();
+          const lb0 = document.getElementById("qLockBanner");
+          if (lb0) lb0.hidden = true;
+          host.dataset.key = "loading|nat";
+          host.innerHTML = '<div class="q-gate"><div class="q-gate-icon" aria-hidden="true">⏳</div><h2 class="q-gate-title">Đang tải bộ câu hỏi Quốc tịch…</h2></div>';
+          updateQuizTopbar();
+          return;
+        }
+        const locked = quizCurrentLocked();
+        quizState.gateFor = locked ? quizNeedLabel() : null;
+        buildQuizStrips();
         renderQuizHead();
         const lb = document.getElementById("qLockBanner");
-        if (lb) lb.hidden = f30Unlocked;
+        if (lb) lb.hidden = !(quizState.source === "30d" && !f30Unlocked);
         const markRow = document.getElementById("markRow");
         const navRow = document.getElementById("navRow");
         const stageHost = document.getElementById("stageHost");
         if (markRow) markRow.style.display = "none";
         if (navRow) navRow.style.display = "none";
         if (stageHost) stageHost.style.display = "none";
+        host.dataset.key = quizStageKey();
         if (locked) {
-          host.dataset.key = "gate|" + quizState.day + "|gate";
-          host.innerHTML = quizGateHTML(quizState.day);
+          host.innerHTML = quizGateHTML();
           bindQuizGate();
           updateQuizTopbar();
+          scrollQuizChipIntoView();
           return;
         }
-        host.dataset.key = "quiz|" + quizState.day + "|" + quizState.type;
         host.innerHTML = quizShellHTML();
         startQuizRound(false);
         scrollQuizChipIntoView();
       }
 
-      // Vào tab Khảo bài: giữ cuộc trò chuyện đang dở nếu vẫn cùng ngày / kiểu / trạng thái khóa
+      // Vào tab Khảo bài: giữ cuộc trò chuyện đang dở nếu vẫn cùng nguồn / lựa chọn / kiểu / trạng thái khóa
       function enterQuiz() {
         const host = document.getElementById("quizStage");
         if (!host) return;
-        const d = f30Days[quizState.day - 1];
-        const locked = !!(d && d.locked);
-        quizState.gateFor = locked ? quizState.day : null;
-        const key = locked ? "gate|" + quizState.day + "|gate" : "quiz|" + quizState.day + "|" + quizState.type;
+        quizNormalizeSelection();
+        if (quizState.source === "nat" && !quizNatReady()) { renderQuizStage(); return; }
+        const locked = quizCurrentLocked();
+        quizState.gateFor = locked ? quizNeedLabel() : null;
+        const key = quizStageKey();
         if (host.dataset.key !== key || !host.firstChild) {
           renderQuizStage();
           return;
         }
-        buildQuizDayStrip();
+        buildQuizStrips();
         renderQuizHead();
         const lb = document.getElementById("qLockBanner");
-        if (lb) lb.hidden = f30Unlocked;
+        if (lb) lb.hidden = !(quizState.source === "30d" && !f30Unlocked);
         const markRow = document.getElementById("markRow");
         const navRow = document.getElementById("navRow");
         const stageHost = document.getElementById("stageHost");
@@ -3190,11 +3561,52 @@
         renderQuizStage();
       }
 
+      function selectQuizLevel(lv) {
+        if (!(lv >= 1 && lv <= 6)) return;
+        if (quizState.tlv === lv) return;
+        quizState.tlv = lv;
+        quizState.gateFor = null;
+        try { sessionStorage.setItem(QUIZ_TLV_KEY, String(lv)); } catch (_) {}
+        renderQuizStage();
+        scrollQuizChipIntoView();
+      }
+
+      function selectQuizNatTopic(code) {
+        if (quizState.natTopic === code) return;
+        quizState.natTopic = code;
+        quizState.gateFor = null;
+        try { sessionStorage.setItem(QUIZ_NAT_TOPIC_KEY, code); } catch (_) {}
+        renderQuizStage();
+        scrollQuizChipIntoView();
+      }
+
+      function setQuizSource(src) {
+        if (src !== "30d" && src !== "topik" && src !== "nat") return;
+        if (src === quizState.source && document.getElementById("quizStage") && document.getElementById("quizStage").firstChild) return;
+        quizState.source = src;
+        try { sessionStorage.setItem(QUIZ_SRC_KEY, src); } catch (_) {}
+        quizNormalizeSelection();
+        const tl = quizTypesForSource(src);
+        let tok = false;
+        const saved = quizState.types[src];
+        for (let i = 0; i < tl.length; i++) if (tl[i].id === saved) tok = true;
+        quizState.type = tok ? saved : tl[0].id;
+        renderQuizStage();
+        scrollQuizChipIntoView();
+      }
+
       function setQuizType(id) {
-        if (id !== "choice" && id !== "type" && id !== "listen") return;
+        const list = quizTypesForSource(quizState.source);
+        let ok = false;
+        for (let i = 0; i < list.length; i++) if (list[i].id === id) ok = true;
+        if (!ok) return;
         if (id === quizState.type && document.getElementById("quizChat")) return;
         quizState.type = id;
-        try { sessionStorage.setItem(QUIZ_TYPE_KEY, id); } catch (_) {}
+        quizState.types[quizState.source] = id;
+        try {
+          const key = quizState.source === "nat" ? QUIZ_NAT_MODE_KEY : (quizState.source === "topik" ? QUIZ_TYPE_TOPIK_KEY : QUIZ_TYPE_KEY);
+          sessionStorage.setItem(key, id);
+        } catch (_) {}
         renderQuizStage();
       }
 
@@ -3254,19 +3666,21 @@
       function startQuizRound(reviewOnly) {
         clearQuizTimer();
         stopAudio();
-        const d = f30Days[quizState.day - 1];
         const chat = document.getElementById("quizChat");
-        if (!d || d.locked || !chat) return;
+        if (!chat) return;
+        const src = quizState.source;
+        const basePool = quizPoolForRound();
+        if (!basePool.length) return;
         const isRev = !!(reviewOnly && quizState.wrong.length);
         let pool;
         if (isRev) {
           pool = quizState.wrong.slice();
         } else {
-          pool = quizShuffle(d.items.slice()).slice(0, Math.min(QUIZ_ROUND, d.items.length));
+          pool = quizShuffle(basePool.slice()).slice(0, Math.min(QUIZ_ROUND, basePool.length));
         }
         quizState.isReview = isRev;
         quizState.questions = pool.map(function (item) {
-          return { item: item, dir: Math.random() < 0.5 ? "vi2kr" : "kr2vi" };
+          return { item: item, dir: src === "nat" ? "nat" : (Math.random() < 0.5 ? "vi2kr" : "kr2vi") };
         });
         quizState.roundTotal = quizState.questions.length;
         quizState.idx = 0;
@@ -3275,30 +3689,41 @@
         quizState.answered = false;
         quizState.finished = false;
         chat.innerHTML = "";
-        const intro = isRev
-          ? "🔁 Mình ôn lại " + quizState.roundTotal + " câu bạn làm sai nhé!"
-          : "Xin chào! Cô giáo K-Talk đây 🤖 Mình cùng khảo 10 câu <b>Ngày " + pad2(quizState.day) + "</b>" + (d.ko ? " · " + esc(d.ko) : "") + " theo kiểu <b>" + quizTypeLabel(quizState.type) + "</b> nhé.";
-        appendBot(intro + '<div class="q-explain">Chọn hoặc gõ câu trả lời — mình sẽ phản hồi ngay nhé!</div>', "msg-intro");
+        let intro;
+        if (isRev) {
+          intro = "🔁 Mình ôn lại " + quizState.roundTotal + " câu bạn làm sai nhé!";
+        } else if (src === "nat") {
+          intro = "Xin chào! Cô giáo K-Talk đây 🤖 Mình cùng khảo 10 câu phỏng vấn nhập quốc tịch Hàn Quốc"
+            + (quizState.natTopic === "all" ? "" : " · <b>" + esc(quizNatTopicLabel(quizState.natTopic)) + "</b>")
+            + " theo kiểu <b>" + quizTypeLabel(quizState.type) + "</b> nhé.";
+        } else if (src === "topik") {
+          intro = "Xin chào! Cô giáo K-Talk đây 🤖 Mình cùng khảo 10 từ <b>TOPIK " + quizState.tlv + "</b> theo kiểu <b>" + quizTypeLabel(quizState.type) + "</b> nhé.";
+        } else {
+          const d = f30Days[quizState.day - 1] || {};
+          intro = "Xin chào! Cô giáo K-Talk đây 🤖 Mình cùng khảo 10 câu <b>Ngày " + pad2(quizState.day) + "</b>" + (d.ko ? " · " + esc(d.ko) : "") + " theo kiểu <b>" + quizTypeLabel(quizState.type) + "</b> nhé.";
+        }
+        const helper = src === "nat"
+          ? "Chọn đáp án đúng hoặc tự trả lời rồi xem đáp án mẫu — mình sẽ chấm điểm ngay nhé!"
+          : "Chọn hoặc gõ câu trả lời — mình sẽ phản hồi ngay nhé!";
+        appendBot(intro + '<div class="q-explain">' + helper + "</div>", "msg-intro");
         askCurrentQuestion();
         scrollChat();
       }
 
       function quizBuildOptions(q, field) {
         const item = q.item;
-        const d = f30Days[quizState.day - 1];
         const correctText = String(item[field] === undefined || item[field] === null ? "" : item[field]);
         const seen = {};
         seen[correctText] = true;
         const pool = [];
-        if (d && d.items) {
-          for (let i = 0; i < d.items.length; i++) {
-            const it = d.items[i];
-            if (it.id === item.id) continue;
-            if (it.kr === item.kr || it.vi === item.vi) continue;
-            const t = it[field];
-            if (t === undefined || t === null) continue;
-            pool.push(String(t));
-          }
+        const src = quizPoolForRound();
+        for (let i = 0; i < src.length; i++) {
+          const it = src[i];
+          if (it.id === item.id) continue;
+          if (it.kr === item.kr || it.vi === item.vi) continue;
+          const t = it[field];
+          if (t === undefined || t === null) continue;
+          pool.push(String(t));
         }
         quizShuffle(pool);
         const opts = [{ text: correctText, correct: true }];
@@ -3307,6 +3732,37 @@
           if (seen[t]) continue;
           seen[t] = true;
           opts.push({ text: t, correct: false });
+        }
+        quizShuffle(opts);
+        return opts;
+      }
+
+      function quizBuildNatOptions(q) {
+        const item = q.item;
+        const correct = String(item.a || "");
+        const seen = {};
+        seen[normKo(correct)] = true;
+        const same = [];
+        const other = [];
+        const src = quizNatPool(quizState.natTopic);
+        for (let i = 0; i < src.length; i++) {
+          const it = src[i];
+          if (it.id === item.id) continue;
+          if (it.qv === item.qv) continue;
+          const key = normKo(it.a);
+          if (!key || seen[key]) continue;
+          seen[key] = true;
+          if (it.t === item.t) same.push(it); else other.push(it);
+        }
+        quizShuffle(same);
+        quizShuffle(other);
+        const pool = same.concat(other);
+        const opts = [{ text: correct, correct: true }];
+        for (let i = 0; i < pool.length && opts.length < 4; i++) {
+          let dup = false;
+          for (let j = 0; j < opts.length; j++) if (opts[j].text === pool[i].a) dup = true;
+          if (dup) continue;
+          opts.push({ text: pool[i].a, correct: false });
         }
         quizShuffle(opts);
         return opts;
@@ -3327,39 +3783,44 @@
         const q = quizState.questions[quizState.idx];
         if (!chat) return;
         if (!q) { finishQuizRound(); return; }
+        if (quizState.source === "nat") { askNatQuestion(q, chat); return; }
         quizState.answered = false;
         const item = q.item;
         const no = quizState.idx + 1;
         const total = quizState.roundTotal;
-        const meta = '<div class="q-meta">Câu ' + no + " / " + total + " · Ngày " + pad2(quizState.day) + (item.cat ? " · " + esc(item.cat) : "") + "</div>";
+        const isTopik = quizState.source === "topik";
+        const noun = isTopik ? "từ" : "câu";
+        const meta = isTopik
+          ? '<div class="q-meta">Câu ' + no + " / " + total + " · TOPIK " + item.lv + " #" + item.no + (item.cat ? " · " + esc(item.cat) : "") + "</div>"
+          : '<div class="q-meta">Câu ' + no + " / " + total + " · Ngày " + pad2(quizState.day) + (item.cat ? " · " + esc(item.cat) : "") + "</div>";
         let html = "";
         let autoListen = false;
         if (quizState.type === "type") {
           html = meta
-            + '<div class="q-prompt">⌨️ Gõ câu tiếng Hàn cho nghĩa sau:</div>'
+            + '<div class="q-prompt">⌨️ Gõ ' + noun + ' tiếng Hàn cho nghĩa sau:</div>'
             + '<div class="q-vi">' + esc(item.vi) + "</div>"
             + '<form class="q-type-form" autocomplete="off">'
-            + '<input class="q-type-input" type="text" placeholder="Gõ câu tiếng Hàn..." lang="ko" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Câu trả lời tiếng Hàn" />'
+            + '<input class="q-type-input" type="text" placeholder="Gõ ' + noun + ' tiếng Hàn..." lang="ko" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Câu trả lời tiếng Hàn" />'
             + '<button class="q-send-btn" type="submit">Gửi</button>'
             + "</form>";
         } else if (quizState.type === "listen") {
           q.opts = quizBuildOptions(q, "vi");
           html = meta
-            + '<div class="q-prompt">🎧 Nghe câu tiếng Hàn rồi chọn nghĩa đúng:</div>'
-            + '<button class="audio-btn q-listen-btn q-play-q" type="button">' + SPK_SVG + ' Nghe câu tiếng Hàn</button>'
+            + '<div class="q-prompt">🎧 Nghe ' + noun + ' tiếng Hàn rồi chọn nghĩa đúng:</div>'
+            + '<button class="audio-btn q-listen-btn q-play-q" type="button">' + SPK_SVG + ' Nghe ' + noun + ' tiếng Hàn</button>'
             + quizOptionsHTML(q.opts);
           autoListen = true;
         } else if (q.dir === "kr2vi") {
           q.opts = quizBuildOptions(q, "vi");
           html = meta
-            + '<div class="q-prompt">🎯 Câu tiếng Hàn này có nghĩa là gì?</div>'
+            + '<div class="q-prompt">🎯 ' + (isTopik ? "Từ" : "Câu") + ' tiếng Hàn này có nghĩa là gì?</div>'
             + '<div class="q-kr">' + esc(item.kr) + "</div>"
             + '<button class="audio-btn q-play-btn q-play-q" type="button">' + SPK_SVG + ' Nghe lại</button>'
             + quizOptionsHTML(q.opts);
         } else {
           q.opts = quizBuildOptions(q, "kr");
           html = meta
-            + '<div class="q-prompt">🎯 Chọn câu tiếng Hàn đúng với nghĩa:</div>'
+            + '<div class="q-prompt">🎯 Chọn ' + noun + ' tiếng Hàn đúng với nghĩa:</div>'
             + '<div class="q-vi">' + esc(item.vi) + "</div>"
             + quizOptionsHTML(q.opts);
         }
@@ -3394,6 +3855,116 @@
         updateQuizTopbar();
       }
 
+      // ---- 🇰🇷 Quốc tịch: câu hỏi phỏng vấn (tiếng Hàn + nghĩa Việt) → trắc nghiệm / tự kiểm tra đáp án mẫu ----
+      function askNatQuestion(q, chat) {
+        quizState.answered = false;
+        q.revealed = false;
+        const item = q.item;
+        const no = quizState.idx + 1;
+        const total = quizState.roundTotal;
+        const isSelf = quizState.type === "self";
+        const meta = '<div class="q-meta">Câu ' + no + " / " + total + " · 🇰🇷 Quốc tịch · " + esc(quizNatTopicLabel(item.t)) + " · #" + item.id + "</div>";
+        let html = meta;
+        if (isSelf) {
+          html += '<div class="q-prompt">✍️ Tự trả lời câu hỏi phỏng vấn sau rồi xem đáp án mẫu:</div>';
+        } else {
+          html += '<div class="q-prompt">🎯 Chọn câu trả lời mẫu đúng cho câu hỏi phỏng vấn:</div>';
+        }
+        html += '<div class="q-kr">' + esc(item.q) + "</div>"
+          + '<div class="q-vi">' + esc(item.qv) + "</div>"
+          + '<button class="audio-btn q-play-btn q-play-q" type="button">' + SPK_SVG + " Nghe câu hỏi</button>";
+        if (isSelf) {
+          html += '<form class="q-self-form" autocomplete="off">'
+            + '<textarea class="q-type-input q-self-area" rows="2" placeholder="Viết câu trả lời của bạn (không bắt buộc)..." lang="ko" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Câu trả lời của bạn"></textarea>'
+            + '<button class="q-send-btn q-self-reveal" type="submit">Xem đáp án mẫu</button>'
+            + "</form>";
+        } else {
+          q.opts = quizBuildNatOptions(q);
+          html += quizOptionsHTML(q.opts);
+        }
+        const bubble = appendBot(html, "q-question");
+        if (chat) {
+          const oldNext = chat.querySelectorAll(".q-next-btn");
+          for (let n = 0; n < oldNext.length; n++) oldNext[n].disabled = true;
+        }
+        const playBtn = bubble ? bubble.querySelector(".q-play-q") : null;
+        if (playBtn) {
+          playBtn.addEventListener("click", function () {
+            clearQuizTimer();
+            playTTS(item.q, playBtn);
+          });
+        }
+        if (isSelf) {
+          const form = bubble ? bubble.querySelector(".q-self-form") : null;
+          const area = bubble ? bubble.querySelector(".q-self-area") : null;
+          const revealBtn = bubble ? bubble.querySelector(".q-self-reveal") : null;
+          q.inputEl = area;
+          q.revealEl = revealBtn;
+          if (form) {
+            form.addEventListener("submit", function (e) {
+              e.preventDefault();
+              if (quizState.answered || q.revealed) return;
+              revealNatAnswer(q, area ? area.value.trim() : "");
+            });
+          }
+        }
+        scrollChat();
+        if (quizState.autoRead && playBtn) playTTS(item.q, playBtn);
+        updateQuizTopbar();
+      }
+
+      function revealNatAnswer(q, typed) {
+        if (!q || q.revealed) return;
+        q.revealed = true;
+        const item = q.item;
+        if (q.inputEl) { q.inputEl.disabled = true; try { q.inputEl.blur(); } catch (_) {} }
+        if (q.revealEl) q.revealEl.disabled = true;
+        if (typed) appendUser(typed);
+        const html = '<div class="q-prompt">💡 Đáp án mẫu:</div>'
+          + '<div class="q-kr q-ans">' + esc(item.a) + "</div>"
+          + '<div class="q-explain">' + esc(item.av) + "</div>"
+          + '<div class="q-explain">🧠 Mẹo nhớ: ' + esc(item.n) + "</div>"
+          + '<button class="audio-btn q-play-btn q-fb-play" type="button">' + SPK_SVG + " Nghe đáp án mẫu</button>"
+          + '<div class="q-self-actions">'
+          + '<button class="q-act-btn q-self-ok" type="button" data-qself="ok">✅ Mình trả lời đúng</button>'
+          + '<button class="q-act-btn q-self-bad" type="button" data-qself="bad">🔄 Chưa đúng</button>'
+          + "</div>";
+        const fb = appendBot(html, "msg-fb-ok q-nat-answer");
+        const playBtn = fb ? fb.querySelector(".q-fb-play") : null;
+        if (playBtn) playBtn.addEventListener("click", function () { clearQuizTimer(); playTTS(item.a, playBtn); });
+        const act = fb ? fb.querySelectorAll("[data-qself]") : [];
+        for (let i = 0; i < act.length; i++) {
+          act[i].addEventListener("click", function () { handleNatSelfCheck(act[i].dataset.qself === "ok"); });
+        }
+        if (quizState.autoRead && playBtn) playTTS(item.a, playBtn);
+        scrollChat();
+        updateQuizTopbar();
+      }
+
+      function handleNatSelfCheck(ok) {
+        const q = quizState.questions[quizState.idx];
+        if (!q || quizState.answered) return;
+        quizState.answered = true;
+        clearQuizTimer();
+        const item = q.item;
+        if (ok) quizState.score++; else quizState.wrong.push(item);
+        const buttons = document.querySelectorAll(".q-self-actions .q-act-btn");
+        for (let i = 0; i < buttons.length; i++) buttons[i].disabled = true;
+        appendUser(ok ? "✅ Mình trả lời đúng" : "🔄 Chưa đúng");
+        const myIdx = quizState.idx;
+        const isLast = quizState.idx >= quizState.roundTotal - 1;
+        const title = ok
+          ? '<div class="q-fb-title ok">Tuyệt vời! 🎉</div>'
+          : '<div class="q-fb-title bad">Không sao — mình ghi lại câu này để ôn nhé!</div>';
+        const nextHTML = isLast ? "" : '<button class="q-next-btn" type="button">Câu tiếp →</button>';
+        const fb = appendBot(title + '<div class="q-explain">💡 ' + esc(item.qv) + "</div>" + nextHTML, ok ? "msg-fb-ok" : "msg-fb-bad");
+        const nextBtn = fb ? fb.querySelector(".q-next-btn") : null;
+        if (nextBtn) nextBtn.addEventListener("click", function () { quizAdvance(myIdx); });
+        scrollChat();
+        updateQuizTopbar();
+        if (isLast) quizState.autoTimer = setTimeout(function () { finishQuizRound(); }, 450);
+      }
+
       function answerOption(btn) {
         if (quizState.answered) return;
         const q = quizState.questions[quizState.idx];
@@ -3415,7 +3986,8 @@
           }
         }
         appendUser(opt.text);
-        handleQuizAnswer(!!opt.correct, opt.correct ? null : opt.text);
+        if (quizState.source === "nat") handleNatAnswer(!!opt.correct, opt.correct ? null : opt.text);
+        else handleQuizAnswer(!!opt.correct, opt.correct ? null : opt.text);
       }
 
       function submitTyped(val) {
@@ -3436,13 +4008,19 @@
         const q = quizState.questions[quizState.idx];
         if (!q) return;
         const item = q.item;
+        const isTopik = quizState.source === "topik";
         if (ok) quizState.score++;
         else quizState.wrong.push(item);
         const title = ok
           ? '<div class="q-fb-title ok">Đúng rồi! 🎉</div>'
           : '<div class="q-fb-title bad">Chưa đúng, đáp án là…</div>';
-        const explain = (ok ? "" : (chosenText ? '<div class="q-explain">Bạn chọn: ' + esc(chosenText) + "</div>" : ""))
-          + '<div class="q-explain">💡 ' + esc(item.vi) + " · Ngày " + pad2(quizState.day) + " #" + item.no + (item.cat ? " · " + esc(item.cat) : "") + "</div>";
+        let explain = (ok ? "" : (chosenText ? '<div class="q-explain">Bạn chọn: ' + esc(chosenText) + "</div>" : ""));
+        explain += isTopik
+          ? '<div class="q-explain">💡 ' + esc(item.vi) + " · TOPIK " + item.lv + " #" + item.no + (item.cat ? " · " + esc(item.cat) : "") + "</div>"
+          : '<div class="q-explain">💡 ' + esc(item.vi) + " · Ngày " + pad2(quizState.day) + " #" + item.no + (item.cat ? " · " + esc(item.cat) : "") + "</div>";
+        if (isTopik && (item.ex_kr || item.ex_vi)) {
+          explain += '<div class="q-explain">📝 ' + esc(item.ex_kr || "") + (item.ex_vi ? " — " + esc(item.ex_vi) : "") + "</div>";
+        }
         const isLast = quizState.idx >= quizState.roundTotal - 1;
         const nextHTML = isLast ? "" : '<button class="q-next-btn" type="button">Câu tiếp →</button>';
         const fb = appendBot(
@@ -3476,6 +4054,47 @@
         }
       }
 
+      function handleNatAnswer(ok, chosenText) {
+        const q = quizState.questions[quizState.idx];
+        if (!q) return;
+        const item = q.item;
+        if (ok) quizState.score++;
+        else quizState.wrong.push(item);
+        const title = ok
+          ? '<div class="q-fb-title ok">Chính xác! 🎉</div>'
+          : '<div class="q-fb-title bad">Chưa đúng — đáp án mẫu là:</div>';
+        const explain = (ok ? "" : (chosenText ? '<div class="q-explain">Bạn chọn: ' + esc(chosenText) + "</div>" : ""))
+          + '<div class="q-kr q-ans">' + esc(item.a) + "</div>"
+          + '<div class="q-explain">💡 ' + esc(item.av) + "</div>"
+          + '<div class="q-explain">🧠 Mẹo nhớ: ' + esc(item.n) + " · Quốc tịch #" + item.id + (item.t ? " · " + esc(quizNatTopicLabel(item.t)) : "") + "</div>";
+        const isLast = quizState.idx >= quizState.roundTotal - 1;
+        const nextHTML = isLast ? "" : '<button class="q-next-btn" type="button">Câu tiếp →</button>';
+        const fb = appendBot(
+          title
+          + explain
+          + '<button class="audio-btn q-play-btn q-fb-play" type="button">' + SPK_SVG + " Nghe đáp án mẫu</button>"
+          + nextHTML,
+          ok ? "msg-fb-ok" : "msg-fb-bad"
+        );
+        const myIdx = quizState.idx;
+        const playBtn = fb ? fb.querySelector(".q-fb-play") : null;
+        if (playBtn) {
+          playBtn.addEventListener("click", function () {
+            if (quizState.idx === myIdx) clearQuizTimer();
+            playTTS(item.a, playBtn);
+          });
+        }
+        const nextBtn = fb ? fb.querySelector(".q-next-btn") : null;
+        if (nextBtn) {
+          nextBtn.addEventListener("click", function () { quizAdvance(myIdx); });
+        }
+        if (quizState.autoRead && playBtn) playTTS(item.a, playBtn);
+        scrollChat();
+        updateQuizTopbar();
+        if (isLast) quizState.autoTimer = setTimeout(function () { finishQuizRound(); }, 450);
+        // Quốc tịch: không tự chuyển câu — đáp án mẫu dài, để người học đọc xong rồi bấm "Câu tiếp".
+      }
+
       function quizAdvance(expectIdx) {
         if (quizState.finished) return;
         if (typeof expectIdx === "number" && expectIdx !== quizState.idx) return;
@@ -3498,6 +4117,8 @@
         if (wrong.length) {
           wrongHTML = '<div class="q-sum-note">Cần ôn lại ' + wrong.length + ' câu:</div><ul class="q-wrong-list">'
             + wrong.map(function (w) {
+              if (quizState.source === "nat") return "<li><b>" + esc(w.q) + "</b><span>" + esc(w.qv) + "</span></li>";
+              if (quizState.source === "topik") return "<li><b>" + esc(w.kr) + "</b><span>" + esc(w.vi) + (w.lv ? " · TOPIK " + w.lv : "") + "</span></li>";
               return "<li><b>" + esc(w.kr) + "</b><span>" + esc(w.vi) + "</span></li>";
             }).join("")
             + "</ul>";
@@ -3531,12 +4152,35 @@
         scrollChat();
       }
 
+      const qSourceSwitch = document.getElementById("qSourceSwitch");
+      if (qSourceSwitch) {
+        qSourceSwitch.addEventListener("click", function (e) {
+          const btn = e.target.closest(".qsrc-btn");
+          if (btn) setQuizSource(btn.dataset.qsrc);
+        });
+      }
       const qDayStrip = document.getElementById("qDayStrip");
       if (qDayStrip) {
         qDayStrip.addEventListener("click", function (e) {
           const btn = e.target.closest(".qday-chip");
           if (!btn) return;
           selectQuizDay(Number(btn.dataset.day));
+        });
+      }
+      const qLevelStrip = document.getElementById("qLevelStrip");
+      if (qLevelStrip) {
+        qLevelStrip.addEventListener("click", function (e) {
+          const btn = e.target.closest(".qpick-chip");
+          if (!btn) return;
+          selectQuizLevel(Number(btn.dataset.lv));
+        });
+      }
+      const qNatStrip = document.getElementById("qNatStrip");
+      if (qNatStrip) {
+        qNatStrip.addEventListener("click", function (e) {
+          const btn = e.target.closest(".qpick-chip");
+          if (!btn) return;
+          selectQuizNatTopic(btn.dataset.topic);
         });
       }
       const qBtnOpen = document.getElementById("qBtnOpen");
@@ -3558,6 +4202,15 @@
           if (act) { handleQuizSummaryAction(act.dataset.qact); return; }
         });
       }
+      // Script 🇰🇷 Quốc tịch (chạy sau script này) gọi lại khi dữ liệu Quốc tịch đã sẵn sàng.
+      window.KTALK_QUIZ_REFRESH = function () {
+        try {
+          if (section !== SECTION_QUIZ) return;
+          const host = document.getElementById("quizStage");
+          if (host) host.dataset.key = "";
+          enterQuiz();
+        } catch (_) {}
+      };
 
       let toastTimer = null;
       function showToast(text) {
@@ -5321,6 +5974,9 @@
   window.KTALK_NAT = {
     tryOpenCode: function(code){ try { return tryOpenCode(code); } catch (_) { return false; } },
     isUnlocked: function(){ return !lockedNow(); },
+    topics: function(){ return TOPICS.map(function(t){ return { code: t.code, chip: t.chip, short: t.short, pill: t.pill || t.short }; }); },
+    getItems: function(topicCode){ try { return itemsFor(topicCode || "all"); } catch (_) { return []; } },
+    isTopicLocked: function(topicCode){ try { return lockedNow() && topicCode !== "all" && !itemsFor(topicCode).length; } catch (_) { return false; } },
     onShow: function(){
       try {
         if (state.mode === "cards") { if (!deck.length) deck = itemsFor(state.topic); if (deck.length) renderCard(); }
@@ -5335,6 +5991,7 @@
       try { stopMainAudio(); } catch (_) {}
     }
   };
+  try { if (window.KTALK_QUIZ_REFRESH) window.KTALK_QUIZ_REFRESH(); } catch (_) {}
 
 })();
   </script>

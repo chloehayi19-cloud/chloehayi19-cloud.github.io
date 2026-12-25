@@ -38,7 +38,7 @@ Web thẻ lật (flashcard) của K-Talk: 10.162 từ vựng TOPIK 1–6, 30 ng�
 ## Tính năng
 
 - Bốn phần chuyển qua lại: 🗂️ TOPIK 1–6, 🗣️ 30 ngày giao tiếp, 🤖 Khảo bài và 🇰🇷 Quốc tịch (귀화 면접 — 250 câu hỏi–đáp mẫu theo 6 chủ đề: Thẻ lật · Trắc nghiệm · Đọc nhanh · 🎧 MP3)
-- 🤖 Khảo bài (chatbot cô giáo K-Talk): mỗi lượt 10 câu ngẫu nhiên trong Ngày 01–30 (Ngày 01 miễn phí; Ngày 02–30 dùng chung mật mã với Thẻ lật 30 ngày), chọn kiểu 🎯 Trắc nghiệm (4 đáp án) / ⌨️ Gõ câu tiếng Hàn (bỏ qua dấu câu, khoảng trắng dư) / 🎧 Nghe & chọn đáp án; bot phản hồi ngay kèm giải thích, tự động đọc phát âm (bật/tắt), tổng kết điểm x/10 với 🔁 Ôn lại câu sai và ▶️ Khảo lượt mới
+- 🤖 Khảo bài (chatbot cô giáo K-Talk): **chọn nguồn khảo bài** ngay đầu tab bằng thanh 3 lựa chọn — **🗣️ 30 ngày** (Ngày 01 miễn phí; Ngày 02–30 dùng chung mật mã với Thẻ lật 30 ngày; kiểu 🎯 Trắc nghiệm / ⌨️ Gõ câu tiếng Hàn / 🎧 Nghe & chọn đáp án), **🗂️ TOPIK 1–6** (chọn cấp 1–6, theo đúng khóa TOPIK hiện tại: TOPIK 1–2 tặng kèm khi mở TOPIK 3–6, TOPIK 3–6 mở bằng mã cấp đó hoặc mã VIP; từ vựng cấp đã mở, kiểu 🎯 Trắc nghiệm / ⌨️ Gõ từ tiếng Hàn / 🎧 Nghe & chọn nghĩa) và **🇰🇷 Quốc tịch (250 câu)** (chọn Tất cả hoặc 1 trong 6 chủ đề; chưa có mã khảo trong 20 câu đầu STT 1–20 miễn phí, mã Quốc tịch hoặc mã VIP mở đủ 250 câu; kiểu 🎯 Trắc nghiệm chọn đáp án mẫu / ✍️ Tự kiểm tra rồi chấm điểm). Mỗi lượt 10 câu ngẫu nhiên, bot phản hồi ngay kèm giải thích (TOPIK có thêm câu ví dụ), tự động đọc phát âm (bật/tắt), tổng kết điểm x/10 với 🔁 Ôn lại câu sai và ▶️ Khảo lượt mới; khung khóa có ô mật mã mở nhanh (mã gói nào mở đúng gói đó, mã VIP mở cả 3), giữ nguyên mã và quy tắc khóa của 4 tab
 - Lọc theo cấp / ngày, chủ đề, trạng thái (chưa học / cần ôn / đã thuộc)
 - Tìm kiếm theo từ Hàn, nghĩa Việt, English
 - Trộn thẻ, lật thẻ, vuốt trái/phải để chuyển thẻ
@@ -56,7 +56,7 @@ Trang là tệp tĩnh, không cần build. Bản đang chạy nằm trong repo
 Để cập nhật: sửa `index.html` hoặc các tệp `vocab*.js` rồi commit & push vào nhánh `main`
 của repo đó; sau khoảng 1 phút trang mới sẽ lên.
 
-- Bản gộp được dựng bằng `work/nat-merge/build_merged.py web` (đọc `work/nat-merge/base_topik_index.html` + `work/nat-merge/base_nat_index.html`); bản mini-app Pickle dựng bằng `build_merged.py miniapp` ra `work/topik-flashcards/index.html` (không có MP3: `AUDIO = null`, thanh nghe 30 ngày ẩn, chân trang Quốc tịch có link mở bản web).
+- Bản gộp được dựng bằng `work/nat-merge/build_merged.py web` (đọc `work/nat-merge/base_topik_index.html` + `work/nat-merge/base_nat_index.html`); bản mini-app Pickle dựng bằng `build_merged.py miniapp` ra `work/topik-flashcards/index.html` (không có MP3: `AUDIO = null`, thanh nghe 30 ngày ẩn, chân trang Quốc tịch có link mở bản web). Phần chọn nguồn Khảo bài (30 ngày / TOPIK 1–6 / Quốc tịch) nằm trong `work/nat-merge/quiz_sources.py` + `work/nat-merge/quiz_block_new.js`, được `build_merged.py` gọi vào (và cầu `window.KTALK_NAT` có thêm `topics` / `getItems` / `isTopicLocked` để lấy dữ liệu Quốc tịch theo chủ đề).
 
 - Nguồn: `work/topik-flashcards/` (bản gộp mini-app Pickle: `index.html`, `vocab.js`, `vocab-locked.js`, `vocab-30d.js`, `vocab-30d-locked.js`)
 - Ảnh chia sẻ mạng xã hội: `og.png` (1200×630), tạo bằng `work/make_og_topik.py`
