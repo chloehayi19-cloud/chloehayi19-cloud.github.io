@@ -202,6 +202,129 @@
   }
   #towers .tCard:last-child{grid-column:1 / -1;}
   .tCard:last-child .tEm{font-size:clamp(23px,7vw,31px);}
+
+  /* ---------- 함께 하기 (무료 방) ---------- */
+  #menu{justify-content:flex-start;}
+  #menu > .logo{margin-top:auto;}
+  #menu > .keyhint{margin-bottom:auto;}
+  .desc.hidden{display:none;}
+  .together{display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.1vh,8px);width:min(100%,360px);}
+  .togTitle{font-size:clamp(10px,2.9vw,12px);font-weight:900;letter-spacing:.2px;opacity:.95;display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center;}
+  .togTitle span{color:#9ff0c4;font-size:.92em;}
+  .nickInput{
+    width:min(100%,220px);height:34px;border-radius:99px;border:2px solid rgba(255,255,255,.45);
+    background:rgba(255,255,255,.14);color:#fff;text-align:center;font-weight:900;
+    font-size:clamp(12px,3.4vw,14px);font-family:inherit;outline:none;padding:0 12px;
+  }
+  .nickInput::placeholder{color:rgba(255,255,255,.6);font-weight:800;}
+  .nickInput:focus{border-color:#ffe066;background:rgba(255,255,255,.22);}
+  .togRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+  .togBtn{
+    -webkit-appearance:none;appearance:none;border:none;cursor:pointer;font-family:inherit;color:#fff;
+    padding:clamp(8px,1.8vh,11px) clamp(15px,5vw,24px);border-radius:99px;font-weight:900;
+    font-size:clamp(13px,3.8vw,16px);letter-spacing:-.4px;display:flex;align-items:center;gap:5px;
+    transition:transform .1s, filter .1s;white-space:nowrap;
+  }
+  .togBtn:active{transform:translateY(3px) scale(.97);filter:brightness(1.06);}
+  .togBtn.make{background:linear-gradient(180deg,#ffb0ea,#ff62ae 58%,#e23a8c);box-shadow:0 5px 0 #a51f63,0 10px 20px rgba(0,0,0,.25);}
+  .togBtn.join{background:linear-gradient(180deg,#9af5da,#31d6a1 58%,#12a878);box-shadow:0 5px 0 #0c7050,0 10px 20px rgba(0,0,0,.25);}
+  .togBtn.small{padding:7px 13px;font-size:clamp(11px,3vw,13px);box-shadow:0 4px 0 rgba(0,0,0,.28),0 8px 16px rgba(0,0,0,.2);}
+  .joinRow{display:flex;gap:6px;align-items:center;justify-content:center;}
+  .joinRow.hidden{display:none;}
+  #codeInput{
+    width:clamp(118px,35vw,146px);height:38px;border-radius:14px;border:2px solid #ffe066;
+    background:rgba(255,255,255,.95);color:#22305e;text-align:center;font-weight:900;
+    font-size:clamp(18px,5.2vw,22px);letter-spacing:5px;outline:none;font-family:inherit;padding:0 0 0 5px;
+  }
+  #codeInput::placeholder{letter-spacing:1px;color:#9aa5c8;font-size:.62em;font-weight:800;}
+  #joinGoBtn{
+    -webkit-appearance:none;appearance:none;border:none;cursor:pointer;font-family:inherit;
+    height:38px;padding:0 16px;border-radius:14px;font-weight:900;font-size:clamp(13px,3.8vw,16px);
+    background:linear-gradient(180deg,#ffe98a,#ffc93c 60%,#ff9f1c);color:#4a2a00;
+    box-shadow:0 4px 0 #c97a00,0 8px 16px rgba(0,0,0,.22);
+  }
+  #joinGoBtn:active{transform:translateY(3px);}
+  .netMsg{font-size:clamp(10px,2.9vw,12px);font-weight:800;min-height:1.25em;color:#ffe066;max-width:min(100%,340px);line-height:1.4;}
+  .netMsg.err{color:#ffb3c7;}
+
+  /* ---------- 방 로비 ---------- */
+  .lobbyPanel{width:min(100%,400px);gap:clamp(7px,1.8vh,12px);}
+  .lobbyCodeWrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;}
+  .lobbyCode{
+    font-size:clamp(34px,11vw,52px);font-weight:900;letter-spacing:clamp(4px,1.8vw,9px);
+    color:#ffe066;background:rgba(0,0,0,.26);border:2px dashed rgba(255,224,102,.65);
+    border-radius:18px;padding:1px 10px 1px 16px;line-height:1.18;font-variant-numeric:tabular-nums;
+    text-shadow:0 3px 0 rgba(120,60,0,.5);
+  }
+  .lobbyTower{font-weight:900;font-size:clamp(13px,3.6vw,15px);background:rgba(255,255,255,.14);border-radius:99px;padding:5px 14px;}
+  .lobbyTowers{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:300px;}
+  .lobbyTowers.hidden{display:none;}
+  .ltBtn{
+    -webkit-appearance:none;appearance:none;cursor:pointer;width:34px;height:34px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.13);font-size:17px;line-height:1;
+    display:flex;align-items:center;justify-content:center;padding:0;transition:transform .1s;
+  }
+  .ltBtn.sel{border-color:#ffe066;background:rgba(255,224,102,.3);transform:scale(1.1);box-shadow:0 0 0 2px rgba(255,224,102,.3);}
+  .lobbyList{display:flex;flex-direction:column;gap:5px;width:min(100%,280px);}
+  .lobbyRow{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.1);
+    border-radius:14px;padding:5px 10px;font-weight:900;font-size:clamp(12px,3.4vw,14px);text-align:left;}
+  .lobbyRow.me{background:rgba(255,224,102,.2);border-color:rgba(255,224,102,.55);}
+  .lobbyRow .em{font-size:1.25em;line-height:1;}
+  .lobbyRow .hostTag,.lobbyRow .meTag{margin-left:auto;font-size:.78em;border-radius:99px;padding:1px 8px;font-weight:900;white-space:nowrap;}
+  .lobbyRow .hostTag{background:#ffe066;color:#3a2200;}
+  .lobbyRow .meTag{background:rgba(255,255,255,.24);color:#fff;}
+  .lobbyRow .meTag + .hostTag,.lobbyRow .hostTag + .meTag{margin-left:3px;}
+  .bigBtn.small2{padding:clamp(7px,1.6vh,10px) clamp(18px,6vw,30px);font-size:clamp(12px,3.4vw,15px);box-shadow:0 5px 0 #5d86bd,0 9px 16px rgba(0,0,0,.2);}
+  .bigBtn.wait{filter:grayscale(.55) brightness(.9);cursor:default;transform:none;}
+  .bigBtn.hidden{display:none;}
+
+  /* ---------- 방 배지 / 친구 목록 / 축하 배너 ---------- */
+  #roomBar{
+    position:absolute;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top));z-index:26;
+    display:flex;align-items:center;gap:5px;padding:4px 5px 4px 11px;border-radius:99px;
+    background:linear-gradient(90deg,rgba(255,230,128,.97),rgba(255,170,225,.97));
+    color:#40175e;font-weight:900;font-size:clamp(11px,3.2vw,14px);white-space:nowrap;
+    box-shadow:0 5px 14px rgba(30,10,60,.35),inset 0 1px 0 rgba(255,255,255,.75);
+  }
+  #roomBar.hidden{display:none;}
+  #roomBar b{font-variant-numeric:tabular-nums;}
+  .rbBtn{
+    -webkit-appearance:none;appearance:none;border:none;cursor:pointer;font-family:inherit;
+    font-weight:900;font-size:.9em;color:#40175e;background:rgba(255,255,255,.78);border-radius:99px;
+    padding:4px 9px;display:flex;align-items:center;gap:3px;
+  }
+  .rbBtn:active{transform:scale(.93);}
+  .rbX{
+    -webkit-appearance:none;appearance:none;border:none;cursor:pointer;width:24px;height:24px;border-radius:50%;
+    background:rgba(120,30,90,.85);color:#fff;font-weight:900;font-size:12px;line-height:1;padding:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .rbX:active{transform:scale(.9);}
+  body.inroom #progWrap{top:calc(98px + env(safe-area-inset-top));}
+  #roomList{
+    position:absolute;left:50%;transform:translateX(-50%);top:calc(98px + env(safe-area-inset-top));z-index:26;
+    display:flex;flex-direction:column;gap:4px;min-width:190px;max-width:calc(100vw - 24px);
+    background:rgba(22,28,54,.88);border:2px solid rgba(255,255,255,.22);border-radius:16px;
+    padding:8px 11px;color:#fff;font-weight:900;font-size:clamp(11px,3vw,13px);
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  #roomList.hidden{display:none;}
+  .rlRow{display:flex;align-items:center;gap:6px;white-space:nowrap;}
+  .rlRow .em{font-size:1.15em;line-height:1;}
+  .rlRow.me{color:#ffe066;}
+  .rlRow .rlFl{margin-left:auto;color:#9ff0c4;font-variant-numeric:tabular-nums;}
+  .rlRow.me .rlFl{color:#ffe066;}
+  #roomBanner{
+    position:absolute;left:50%;transform:translateX(-50%);top:calc(126px + env(safe-area-inset-top));z-index:30;
+    max-width:min(92vw,430px);padding:10px 18px;border-radius:22px;font-weight:900;
+    font-size:clamp(13px,3.8vw,17px);color:#3a1a00;text-align:center;line-height:1.35;
+    background:linear-gradient(90deg,#fff3a0,#ffd166,#ffb3e6);
+    box-shadow:0 8px 24px rgba(60,20,80,.42),inset 0 1px 0 rgba(255,255,255,.8);
+    animation:bannerPop .35s cubic-bezier(.2,1.6,.4,1);
+  }
+  #roomBanner.soft{background:linear-gradient(90deg,#cfe8ff,#a8c8ff,#d7c6ff);color:#1c2a5e;}
+  #roomBanner.hidden{display:none;}
+  @keyframes bannerPop{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
   @media (orientation:landscape) and (max-height:540px){
     #menu{gap:6px;}
     #towers{grid-template-columns:repeat(4,1fr);width:min(100%,700px);gap:5px;}
@@ -218,6 +341,12 @@
     .chars .charCard{padding:3px 9px;border-width:2px;}
     .charCard .em{font-size:22px;}
     .bigBtn{padding:9px 34px;font-size:18px;}
+    .together{gap:3px;}
+    .nickInput{height:28px;font-size:11px;}
+    .togBtn{padding:6px 16px;font-size:12px;}
+    #roomBar{top:calc(46px + env(safe-area-inset-top));font-size:11px;}
+    body.inroom #progWrap{top:calc(82px + env(safe-area-inset-top));}
+    #roomBanner{top:calc(100px + env(safe-area-inset-top));}
   }
 </style>
 </head>
@@ -237,6 +366,15 @@
 </div>
 <div id="progWrap" class="hidden"><div id="progBar"></div></div>
 
+<div id="roomBar" class="hidden">
+  <span class="rbCode">🚪 방 <b id="roomCodeTxt">0000</b></span>
+  <button class="rbBtn" id="roomCopyBtn">📋 복사</button>
+  <button class="rbBtn" id="roomCountBtn">👥 <b id="roomCountTxt">1</b>명</button>
+  <button class="rbX" id="roomLeaveBtn" aria-label="방 나가기">✕</button>
+</div>
+<div id="roomList" class="hidden"></div>
+<div id="roomBanner" class="hidden"></div>
+
 <div id="controls" class="hidden">
   <button class="ctl ctlMove" id="btnLeft" aria-label="왼쪽">◀</button>
   <button class="ctl ctlMove" id="btnRight" aria-label="오른쪽">▶</button>
@@ -250,7 +388,20 @@
   <div id="towers"></div>
   <div class="pickLbl">함께 갈 친구</div>
   <div class="chars" id="chars"></div>
-  <button class="bigBtn" id="startBtn">시작!</button>
+  <button class="bigBtn" id="startBtn">🌈 혼자 하기</button>
+  <div class="together">
+    <div class="togTitle">🎈 함께 하기 <span>무료 · 로그인 없이 4자리 코드로!</span></div>
+    <input class="nickInput" id="nickInput" maxlength="10" placeholder="닉네임 (비우면 친구)" autocomplete="off" spellcheck="false">
+    <div class="togRow">
+      <button class="togBtn make" id="makeRoomBtn">🏠 방 만들기</button>
+      <button class="togBtn join" id="joinRoomBtn">🔑 방 참여</button>
+    </div>
+    <div class="joinRow hidden" id="joinRow">
+      <input id="codeInput" inputmode="numeric" maxlength="4" placeholder="4자리 코드" autocomplete="off" spellcheck="false">
+      <button id="joinGoBtn">입장!</button>
+    </div>
+    <div class="netMsg" id="netMsg"></div>
+  </div>
   <div class="keyhint">📱 왼쪽 ◀▶ 이동 · 오른쪽 JUMP 점프<br>⌨️ 방향키 / A·D 이동 · 스페이스 점프</div>
 </div>
 
@@ -258,8 +409,10 @@
   <div class="panel">
     <h2>잠깐 쉬는 중 ⏸</h2>
     <div class="desc"><b id="pauseTower">🌈 무지개 타워</b> · <b id="pauseFloor">1</b>층 · <span id="pauseTime">00:00.0</span></div>
+    <div class="desc hidden" id="pauseRoomNote" style="color:#9ff0c4">🌈 방에 있는 동안 친구들은 계속 오르고 있어요!</div>
     <button class="bigBtn" id="resumeBtn">계속하기</button>
     <button class="bigBtn ghost" id="restartBtn2">처음부터</button>
+    <button class="bigBtn ghost hidden" id="pauseLeaveBtn">방 나가기</button>
   </div>
 </div>
 
@@ -279,6 +432,24 @@
       <button class="bigBtn" id="againBtn">한 번 더!</button>
       <button class="bigBtn ghost" id="menuBtn">다른 타워</button>
     </div>
+  </div>
+</div>
+
+<div id="lobbyOv" class="overlay hidden">
+  <div class="panel lobbyPanel">
+    <h2 id="lobbyTitle">🏠 방 만들기</h2>
+    <div class="lobbyCodeWrap">
+      <div class="lobbyCode" id="lobbyCode">····</div>
+      <button class="togBtn make small" id="lobbyCopyBtn">📋 복사</button>
+    </div>
+    <div class="desc" id="lobbyHint">친구에게 이 4자리 코드를 알려 주세요!</div>
+    <div class="lobbyTower" id="lobbyTower">🌈 무지개 타워</div>
+    <div class="lobbyTowers" id="lobbyTowers"></div>
+    <div class="lobbyList" id="lobbyList"></div>
+    <div class="desc" id="lobbyCount">👥 1 / 6명 함께</div>
+    <div class="netMsg" id="lobbyMsg"></div>
+    <button class="bigBtn" id="lobbyStartBtn">👥 친구를 기다리는 중…</button>
+    <button class="bigBtn ghost small2" id="lobbyLeaveBtn">나가기</button>
   </div>
 </div>
 
@@ -721,6 +892,7 @@ var CSSW = 0, CSSH = 0, dpr = 1;
 var hitFlash = 0, winFlash = 0;
 var toast = { text:'', t: 0 };
 var tGlobal = 0;
+var platClock = 0;      // 이동 발판 전용 시계 (방에선 방장 시계에 맞춤)
 
 /* =====================================================================
    4. 화면 크기
@@ -1017,6 +1189,7 @@ function togglePause(){
 }
 
 function toMenu(){
+  if (net.mode) leaveRoom(false);
   state = 'menu';
   elClear.classList.add('hidden');
   elPause.classList.add('hidden');
@@ -1083,6 +1256,7 @@ function doClear(){
   else if (falls === 0) msg = '한 번도 안 떨어지고 완주! 완벽해요 👏';
   else if (elapsed < 120) msg = '정말 잘했어요! 이제 더 빨리 도전해 볼까요? ⚡';
   $('clearMsg').textContent = msg;
+  if (net.mode && net.started) onLocalClear();
   elControls.classList.add('hidden');
   setTimeout(function(){
     if (state === 'cleared'){
@@ -1107,7 +1281,7 @@ function updatePlatforms(dt){
     var p = platforms[i];
     p.prevX = p.x;
     if (p.type === 'moving'){
-      p.x = p.baseX + Math.sin(tGlobal * p.spd + p.phase) * p.amp;
+      p.x = p.baseX + Math.sin(platClock * p.spd + p.phase) * p.amp;
     }
     if (p.type === 'blink'){
       if (p.state === 'fade'){
@@ -2004,31 +2178,37 @@ function drawPearl(cx, gy){
 }
 
 /* --- 캐릭터 --- */
-function drawPlayer(){
-  var cx = SX(player.x);
-  var fy = SY(player.y);
-  var u = player.h * scale;
-  var ch = CHARS[charIdx];
+function drawCharAt(wx, wy, ch, opt){
+  opt = opt || {};
+  var cx = SX(wx);
+  var fy = SY(wy);
+  var u = (opt.h || 38) * scale;
+  var face = (opt.face == null ? 1 : opt.face);
+  var squash = opt.squash || 0;
+  var grounded = opt.grounded !== false;
+  var invuln = opt.invuln || 0;
+  var blinkT = opt.blinkT || 0;
 
   ctx.save();
 
   /* 그림자 */
-  ctx.globalAlpha = player.grounded ? 0.22 : 0.12;
+  ctx.globalAlpha = grounded ? 0.22 : 0.12;
   ctx.fillStyle = '#1a2444';
   ctx.beginPath();
   ctx.ellipse(cx, fy + 1.5*scale, u*0.30, u*0.075, 0, 0, 6.2832);
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  if (player.invuln > 0 && Math.floor(tGlobal * 16) % 2 === 0) ctx.globalAlpha = 0.45;
+  var invBlink = (invuln > 0 && Math.floor(tGlobal * 16) % 2 === 0);
+  if (invBlink) ctx.globalAlpha = 0.45;
 
-  var sq = clamp(player.squash, 0, 1);
-  var st = clamp(-player.squash, 0, 1);
+  var sq = clamp(squash, 0, 1);
+  var st = clamp(-squash, 0, 1);
   var sxx = 1 + sq * 0.22 - st * 0.10;
   var syy = 1 - sq * 0.22 + st * 0.12;
 
   ctx.translate(cx, fy);
-  ctx.scale(player.face >= 0 ? sxx : -sxx, syy);
+  ctx.scale(face >= 0 ? sxx : -sxx, syy);
   ctx.translate(-cx, -fy);
 
   var bodyW = u * 0.50;
@@ -2063,7 +2243,7 @@ function drawPlayer(){
   ctx.globalAlpha *= 0.95;
   rr(ctx, cx - u*0.20, fy - u*0.085, u*0.17, u*0.085, u*0.04); ctx.fill();
   rr(ctx, cx + u*0.03, fy - u*0.085, u*0.17, u*0.085, u*0.04); ctx.fill();
-  ctx.globalAlpha = (player.invuln > 0 && Math.floor(tGlobal * 16) % 2 === 0) ? 0.45 : 1;
+  ctx.globalAlpha = invBlink ? 0.45 : 1;
 
   /* 머리 */
   ctx.fillStyle = ch.ear === 'astro' ? '#ffffff' : ch.body;
@@ -2103,7 +2283,7 @@ function drawPlayer(){
   }
 
   /* 얼굴 */
-  var blink = (player.blinkT % 3.4) > 3.25;
+  var blink = (blinkT % 3.4) > 3.25;
   if (ch.ear === 'astro'){
     /* 헬멧 유리 */
     var vg = ctx.createLinearGradient(cx - headR, headCY - headR, cx + headR, headCY + headR);
@@ -2190,6 +2370,13 @@ function drawPlayer(){
   ctx.restore();
 }
 
+function drawPlayer(){
+  drawCharAt(player.x, player.y, CHARS[charIdx], {
+    face: player.face, squash: player.squash, grounded: player.grounded,
+    invuln: player.invuln, blinkT: player.blinkT
+  });
+}
+
 /* --- 파티클 --- */
 function drawParts(){
   for (var i = 0; i < parts.length; i++){
@@ -2243,7 +2430,9 @@ function render(){
   drawGoal();
   drawPlatforms();
   drawParts();
+  drawRemotes();
   drawPlayer();
+  drawRemoteMarkers();
   drawToast();
 
   /* 피격/클리어 플래시 */
@@ -2266,6 +2455,7 @@ var last = 0;
 
 function update(dt){
   tGlobal += dt;
+  platClock += dt;
   if (toast.t > 0) toast.t -= dt;
   if (hitFlash > 0) hitFlash = Math.max(0, hitFlash - dt * 1.6);
   if (winFlash > 0) winFlash = Math.max(0, winFlash - dt * 0.9);
@@ -2282,6 +2472,7 @@ function update(dt){
   }
 
   updateParts(dt);
+  roomUpdate(dt);
 
   /* 카메라 */
   if (state === 'playing' || state === 'cleared'){
@@ -2355,7 +2546,7 @@ function selectTower(t, silent){
     c.classList.toggle('sel', c.getAttribute('data-tower') === t.id);
   });
   var sb = document.getElementById('startBtn');
-  if (sb) sb.textContent = t.em + ' 시작!';
+  if (sb) sb.textContent = t.em + ' 혼자 하기';
   if (!silent) tone(520, 780, 0.09, 'triangle', 0.05);
 }
 
@@ -2391,6 +2582,770 @@ selectTower(TOWERS[0], true);
 document.addEventListener('visibilitychange', function(){
   if (document.hidden && state === 'playing') togglePause();
 });
+
+/* =====================================================================
+   12.5. 무료 온라인 방 (PeerJS WebRTC · 4자리 코드 · 로그인 없음)
+   ===================================================================== */
+var PEER_ID_PREFIX = 'tj5-yuna-';
+var MAX_ROOM = 6;
+var PEER_ICE = {
+  iceServers: [
+    { urls: ['stun:stun.l.google.com:19302'] },
+    { urls: ['stun:stun1.l.google.com:19302'] }
+  ]
+};
+var net = {
+  mode: '', code: '', peer: null, conn: null, conns: {},
+  mySlot: 0, myName: '친구', players: [], started: false,
+  towerId: TOWERS[0].id, firstClear: null,
+  sendT: 0, listT: 0, firstSync: false
+};
+var NICK_KEY = 'towerjump.nick.v1';
+function escHtml(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+  });
+}
+function myNick(){
+  var inp = $('nickInput');
+  var v = inp ? String(inp.value || '') : '';
+  v = v.replace(/\s+/g, ' ').trim().slice(0, 10);
+  return v || '친구';
+}
+function saveNick(){ try { window.localStorage.setItem(NICK_KEY, myNick()); } catch(e){} }
+function loadNick(){
+  try {
+    var v = window.localStorage.getItem(NICK_KEY);
+    if (v && $('nickInput')) $('nickInput').value = v;
+  } catch(e){}
+}
+function findPlayer(slot){
+  for (var i = 0; i < net.players.length; i++) if (net.players[i].slot === slot) return net.players[i];
+  return null;
+}
+function makePlayer(slot, name, ch, isHost){
+  return { slot: slot, name: name || '친구', ch: clamp(parseInt(ch, 10) || 0, 0, CHARS.length - 1),
+    isHost: !!isHost, x: null, y: null, tx: null, ty: null, face: 1, floor: 1, cleared: false, tm: 0 };
+}
+function lobbyList(){
+  return net.players.map(function(p){ return { slot: p.slot, name: p.name, ch: p.ch, host: !!p.isHost }; });
+}
+function guestCount(){
+  var n = 0;
+  for (var s in net.conns) if (net.conns[s]) n++;
+  return n;
+}
+
+/* ---- PeerJS: 방을 쓸 때만 불러오기 (CDN 2곳 fallback) ---- */
+var peerLoad = 0, peerQueue = [];
+function ensurePeer(cb){
+  if (window.Peer){ cb(true); return; }
+  if (peerLoad === 3){ cb(false); return; }
+  peerQueue.push(cb);
+  if (peerLoad === 1) return;
+  peerLoad = 1;
+  var urls = [
+    'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+    'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'
+  ];
+  var i = 0;
+  function tryNext(){
+    if (i >= urls.length){ peerLoad = 3; flushPeer(false); return; }
+    var sc = document.createElement('script');
+    sc.src = urls[i++];
+    sc.onload = function(){ peerLoad = 2; flushPeer(true); };
+    sc.onerror = function(){ try { sc.parentNode.removeChild(sc); } catch(e){} tryNext(); };
+    document.head.appendChild(sc);
+  }
+  function flushPeer(ok){
+    var q = peerQueue.slice(); peerQueue.length = 0;
+    for (var k = 0; k < q.length; k++){ try { q[k](ok); } catch(e){} }
+  }
+  tryNext();
+}
+
+function setNetMsg(txt, err, el){
+  var e = el || $('netMsg');
+  if (!e) return;
+  e.textContent = txt || '';
+  e.classList.toggle('err', !!err);
+}
+function sendToHost(obj){
+  try { if (net.conn && net.conn.open){ net.conn.send(obj); return true; } } catch(e){}
+  return false;
+}
+function broadcast(obj){
+  var n = 0;
+  for (var s in net.conns){
+    var c = net.conns[s];
+    try { if (c && c.open){ c.send(obj); n++; } } catch(e){}
+  }
+  return n;
+}
+function closePeer(){
+  var p = net.peer;
+  net.peer = null;
+  try { if (net.conn) net.conn.close(); } catch(e){}
+  if (net.conns) for (var s in net.conns){ try { net.conns[s].close(); } catch(e){} }
+  net.conn = null; net.conns = {};
+  if (p){ try { p.destroy(); } catch(e){} }
+}
+function genRoomCode(){ return String(1000 + Math.floor(Math.random() * 9000)); }
+
+var bannerTO = 0;
+function banner(text, ms, cls){
+  var el = $('roomBanner');
+  if (!el) return;
+  el.textContent = text;
+  el.className = cls || '';
+  el.classList.remove('hidden');
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  clearTimeout(bannerTO);
+  bannerTO = setTimeout(function(){ el.classList.add('hidden'); }, ms || 3200);
+}
+
+/* ---------------- 방 만들기 (호스트) ---------------- */
+function doCreateRoom(){
+  if (net.mode) leaveRoom(true);
+  net.myName = myNick(); saveNick();
+  setNetMsg('방을 만드는 중…');
+  ensurePeer(function(ok){
+    if (!ok){
+      setNetMsg('온라인 연결을 불러오지 못했어요. 인터넷을 확인하거나 혼자 하기로 플레이해 주세요!', true);
+      return;
+    }
+    hostRoom(genRoomCode(), 0);
+  });
+}
+function hostRoom(code, attempt){
+  net.mode = 'host'; net.code = code; net.mySlot = 0;
+  net.started = false; net.conns = {}; net.conn = null;
+  net.towerId = selTower.id; net.firstClear = null; net.firstSync = false;
+  net.players = [makePlayer(0, net.myName, charIdx, true)];
+  net.players[0].x = player.x; net.players[0].y = player.y;
+  net.players[0].tx = player.x; net.players[0].ty = player.y;
+  var peer;
+  try { peer = new Peer(PEER_ID_PREFIX + code, { config: PEER_ICE, debug: 0 }); }
+  catch(e){ setNetMsg('연결을 시작하지 못했어요. 다시 해 보세요!', true); net.mode = ''; net.code = ''; return; }
+  net.peer = peer;
+  var opened = false;
+  openLobby();
+  setNetMsg('방 코드를 준비하는 중…', false, $('lobbyMsg'));
+  peer.on('open', function(){
+    opened = true;
+    if (net.peer !== peer) return;
+    setNetMsg('', false, $('lobbyMsg'));
+    try { tone(660, 990, 0.12, 'triangle', 0.05); } catch(e){}
+  });
+  peer.on('connection', function(conn){ acceptGuest(conn, peer); });
+  peer.on('error', function(err){
+    if (net.peer !== peer) return;
+    var t = err && err.type;
+    if (t === 'unavailable-id' && !net.started && (attempt || 0) < 4){
+      try { peer.destroy(); } catch(e){}
+      hostRoom(genRoomCode(), (attempt || 0) + 1);
+      return;
+    }
+    if (t === 'unavailable-id'){ hostLostConn('방 코드가 겹쳤어요. 다시 한 번 눌러 주세요!'); return; }
+    if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed'){
+      hostLostConn();
+    }
+  });
+  setTimeout(function(){
+    if (net.peer !== peer || opened || net.mode !== 'host') return;
+    setNetMsg('연결이 느려요… 잠시만 기다려 주세요.', false, $('lobbyMsg'));
+  }, 8000);
+}
+function hostLostConn(msg){
+  if (net.mode !== 'host') return;
+  var playing = net.started;
+  closePeer();
+  net.mode = ''; net.code = ''; net.mySlot = 0;
+  net.started = false; net.players = []; net.firstClear = null; net.firstSync = false;
+  hideRoomBar();
+  $('lobbyOv').classList.add('hidden');
+  if (playing && (state === 'playing' || state === 'paused' || state === 'cleared')){
+    banner(msg || '📴 방 연결이 끊겼어요 — 혼자서 계속 플레이할 수 있어요!', 3800, 'soft');
+  } else {
+    setNetMsg(msg || '무료 연결 서버에 닿지 않아요. 인터넷을 확인하거나 혼자 하기로 플레이해 주세요!', true);
+  }
+}
+function acceptGuest(conn, hostPeer){
+  conn.__slot = null;
+  conn.on('data', function(msg){ onHostMsg(conn, msg); });
+  conn.on('close', function(){
+    if (net.peer !== hostPeer) return;
+    var slot = conn.__slot;
+    if (slot == null) return;
+    if (net.conns[slot] === conn) delete net.conns[slot];
+    var p = findPlayer(slot);
+    if (p){
+      net.players = net.players.filter(function(q){ return q.slot !== slot; });
+      if (net.started) banner('👋 ' + p.name + ' 님이 방을 나갔어요', 2400, 'soft');
+      broadcastLobby();
+    }
+  });
+  conn.on('error', function(){});
+}
+function onHostMsg(conn, msg){
+  if (!msg || !msg.t) return;
+  if (msg.t === 'hello'){
+    var slot = conn.__slot;
+    if (slot == null){
+      if (net.players.length >= MAX_ROOM){
+        try { conn.send({ t: 'full' }); } catch(e){}
+        setTimeout(function(){ try { conn.close(); } catch(e){} }, 400);
+        return;
+      }
+      slot = 1;
+      while (findPlayer(slot)) slot++;
+      conn.__slot = slot;
+      net.conns[slot] = conn;
+      var hp = makePlayer(slot, String(msg.name || '친구').trim().slice(0, 10) || '친구', msg.ch, false);
+      net.players.push(hp);
+      net.players.sort(function(a, b){ return a.slot - b.slot; });
+      if (net.started) banner('🎉 ' + hp.name + ' 님이 들어왔어요!', 2600);
+    } else {
+      var ex = findPlayer(slot);
+      if (ex){
+        ex.name = String(msg.name || '친구').trim().slice(0, 10) || '친구';
+        ex.ch = clamp(parseInt(msg.ch, 10) || 0, 0, CHARS.length - 1);
+      }
+    }
+    try { conn.send({ t: 'lobby', code: net.code, tower: net.towerId, list: lobbyList(), you: slot, started: net.started }); } catch(e){}
+    broadcastLobby();
+    if (net.started){
+      try { conn.send({ t: 'start', tower: net.towerId, first: net.firstClear }); } catch(e){}
+    }
+    return;
+  }
+  var sl = conn.__slot;
+  if (sl == null) return;
+  var p = findPlayer(sl);
+  if (!p) return;
+  if (msg.t === 'p'){
+    var nx = Number(msg.x), ny = Number(msg.y);
+    if (!isFinite(nx) || !isFinite(ny)) return;
+    p.tx = clamp(nx, -70, WORLD_W + 70);
+    p.ty = clamp(ny, -60, TOP_ELEV + 500);
+    p.face = (Number(msg.f) < 0) ? -1 : 1;
+    p.floor = clamp(parseInt(msg.fl, 10) || 1, 1, FLOORS);
+    p.cleared = !!msg.c;
+    p.tm = Number(msg.tm) || 0;
+    if (msg.ch != null) p.ch = clamp(parseInt(msg.ch, 10) || 0, 0, CHARS.length - 1);
+  } else if (msg.t === 'win'){
+    onPlayerWin(sl, Number(msg.tm) || 0);
+  }
+}
+function broadcastLobby(){
+  if (net.mode !== 'host') return;
+  broadcast({ t: 'lobby', code: net.code, tower: net.towerId, list: lobbyList(), started: net.started });
+  renderLobbyList();
+}
+
+/* ---------------- 로비 UI ---------------- */
+function openLobby(){
+  elMenu.classList.add('hidden');
+  $('lobbyOv').classList.remove('hidden');
+  updateLobbyUI();
+  renderLobbyList();
+}
+function updateLobbyUI(){
+  var isHost = (net.mode === 'host');
+  $('lobbyCode').textContent = net.code || '····';
+  $('lobbyTitle').textContent = isHost ? '🏠 방이 만들어졌어요!' : '🔑 방에 들어왔어요!';
+  $('lobbyHint').textContent = isHost ? '친구에게 이 4자리 코드를 알려 주세요!' : '방장이 시작하기를 기다리는 중…';
+  var tw = TOWERS_BY_ID[net.towerId] || selTower;
+  $('lobbyTower').textContent = tw.em + ' ' + tw.name + ' · ' + tw.floors + '층';
+  $('lobbyTowers').classList.add('hidden');
+  var cnt = net.players.length;
+  $('lobbyCount').textContent = '👥 ' + cnt + ' / ' + MAX_ROOM + '명 함께';
+  var sb = $('lobbyStartBtn');
+  if (isHost){
+    sb.classList.remove('hidden');
+    sb.disabled = cnt < 2;
+    sb.classList.toggle('wait', cnt < 2);
+    sb.textContent = cnt < 2 ? '👥 친구를 기다리는 중…' : '🚀 같이 출발! (' + cnt + '명)';
+  } else {
+    sb.classList.add('hidden');
+  }
+}
+function renderLobbyList(){
+  var box = $('lobbyList');
+  if (box){
+    var h = '';
+    for (var i = 0; i < net.players.length; i++){
+      var p = net.players[i];
+      var ch = CHARS[p.ch] || CHARS[0];
+      h += '<div class="lobbyRow' + (p.slot === net.mySlot ? ' me' : '') + '">' +
+             '<span class="em">' + ch.em + '</span><span>' + escHtml(p.name) + '</span>' +
+             (p.isHost ? '<span class="hostTag">방장</span>' : '') +
+             (p.slot === net.mySlot ? '<span class="meTag">나</span>' : '') +
+           '</div>';
+    }
+    box.innerHTML = h;
+  }
+  updateLobbyUI();
+  renderRoomList();
+}
+function renderRoomList(){
+  var cntEl = $('roomCountTxt');
+  if (cntEl) cntEl.textContent = net.players.length;
+  var box = $('roomList');
+  if (!box || box.classList.contains('hidden')) return;
+  var h = '';
+  for (var i = 0; i < net.players.length; i++){
+    var p = net.players[i];
+    var ch = CHARS[p.ch] || CHARS[0];
+    var first = net.firstClear && net.firstClear.slot === p.slot;
+    var fl = p.cleared ? '🏁 완주' : ((p.floor || 1) + '층');
+    h += '<div class="rlRow' + (p.slot === net.mySlot ? ' me' : '') + '">' +
+           '<span class="em">' + ch.em + '</span><span>' + escHtml(p.name) + (p.isHost ? ' · 방장' : '') + (first ? ' 🥇' : '') + '</span>' +
+           '<span class="rlFl">' + fl + '</span></div>';
+  }
+  box.innerHTML = h;
+}
+function showRoomBar(){
+  if (!net.mode) return;
+  $('roomBar').classList.remove('hidden');
+  document.body.classList.add('inroom');
+  $('roomCodeTxt').textContent = net.code;
+  $('roomCountTxt').textContent = net.players.length;
+  $('roomList').classList.add('hidden');
+  $('pauseRoomNote').classList.remove('hidden');
+}
+function hideRoomBar(){
+  $('roomBar').classList.add('hidden');
+  $('roomList').classList.add('hidden');
+  document.body.classList.remove('inroom');
+  $('pauseRoomNote').classList.add('hidden');
+}
+function leaveRoom(silent){
+  var was = net.mode;
+  if (!was){ hideRoomBar(); return; }
+  if (was === 'guest') sendToHost({ t: 'bye' });
+  if (was === 'host') broadcast({ t: 'bye' });
+  closePeer();
+  net.mode = ''; net.code = ''; net.mySlot = 0; net.started = false;
+  net.players = []; net.firstClear = null; net.firstSync = false;
+  net.sendT = 0; net.listT = 0;
+  hideRoomBar();
+  $('lobbyOv').classList.add('hidden');
+  setNetMsg('', false, $('lobbyMsg'));
+  renderLobbyList();
+  if (!silent) setNetMsg('방에서 나왔어요. 다시 초대하거나 혼자 해도 좋아요!');
+}
+
+/* ---------------- 방 참여 (게스트) ---------------- */
+function doJoinRoom(){
+  var inp = $('codeInput');
+  var code = String(inp ? inp.value : '').replace(/\D/g, '');
+  if (code.length !== 4 || code === '0000'){
+    setNetMsg('4자리 방 코드를 네 자리 모두 입력해 주세요!', true);
+    try { if (inp) inp.focus(); } catch(e){}
+    return;
+  }
+  if (net.mode) leaveRoom(true);
+  net.myName = myNick(); saveNick();
+  setNetMsg('방 ' + code + '에 들어가는 중…');
+  ensurePeer(function(ok){
+    if (!ok){
+      setNetMsg('온라인 연결을 불러오지 못했어요. 인터넷을 확인하거나 혼자 하기로 플레이해 주세요!', true);
+      return;
+    }
+    guestJoin(code);
+  });
+}
+function guestJoin(code){
+  net.mode = 'guest'; net.code = code; net.mySlot = -1;
+  net.started = false; net.players = []; net.firstClear = null; net.firstSync = false;
+  var peer;
+  try { peer = new Peer(null, { config: PEER_ICE, debug: 0 }); }
+  catch(e){ setNetMsg('연결을 시작하지 못했어요. 다시 해 보세요!', true); net.mode = ''; net.code = ''; return; }
+  net.peer = peer;
+  var connected = false;
+  peer.on('open', function(){
+    if (net.peer !== peer) return;
+    var conn = peer.connect(PEER_ID_PREFIX + code, { reliable: true });
+    net.conn = conn;
+    conn.on('open', function(){
+      if (net.peer !== peer) return;
+      connected = true;
+      conn.send({ t: 'hello', name: net.myName, ch: charIdx });
+      setNetMsg('');
+    });
+    conn.on('data', onGuestMsg);
+    conn.on('close', function(){
+      if (net.peer !== peer) return;
+      onHostLost();
+    });
+    conn.on('error', function(){});
+  });
+  peer.on('error', function(err){
+    if (net.peer !== peer) return;
+    var t = err && err.type;
+    if (t === 'peer-unavailable'){
+      setNetMsg('그 코드의 방을 찾을 수 없어요. 코드를 다시 확인해 주세요!', true);
+      closePeer(); net.mode = ''; net.code = '';
+    } else if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed'){
+      setNetMsg('무료 연결 서버에 닿지 않아요. 인터넷을 확인하거나 혼자 하기로 플레이해 주세요!', true);
+      closePeer(); net.mode = ''; net.code = '';
+    }
+  });
+  setTimeout(function(){
+    if (net.peer !== peer || connected || net.mode !== 'guest') return;
+    setNetMsg('방을 찾는 데 시간이 걸려요. 같은 와이파이인지 확인하거나 잠시 뒤 다시 해 보세요.', true);
+  }, 9000);
+}
+function onGuestMsg(msg){
+  if (!msg || !msg.t) return;
+  if (msg.t === 'lobby'){
+    if (msg.tower && TOWERS_BY_ID[msg.tower]) net.towerId = msg.tower;
+    if (typeof msg.you === 'number') net.mySlot = msg.you;
+    if (msg.code) net.code = msg.code;
+    syncRoster(msg.list);
+    if (!net.started && !msg.started) openLobby();
+    renderLobbyList();
+    setNetMsg('', false, $('lobbyMsg'));
+  } else if (msg.t === 'full'){
+    setNetMsg('방이 가득 찼어요 (최대 6명)!', true);
+    closePeer(); net.mode = ''; net.code = '';
+    $('lobbyOv').classList.add('hidden');
+  } else if (msg.t === 'start'){
+    if (net.started) return;
+    net.started = true;
+    if (msg.first) net.firstClear = msg.first;
+    var tw = TOWERS_BY_ID[msg.tower] || TOWERS_BY_ID[net.towerId] || selTower;
+    beginRoomGame(tw, true);
+  } else if (msg.t === 's'){
+    applySnapshot(msg);
+  } else if (msg.t === 'first'){
+    net.firstClear = { slot: msg.slot, name: msg.name, tm: msg.tm };
+    var pf = findPlayer(msg.slot); if (pf) pf.cleared = true;
+    showWinBanner(msg.slot, msg.name, msg.tm, true);
+  } else if (msg.t === 'done'){
+    var pd = findPlayer(msg.slot); if (pd) pd.cleared = true;
+    showWinBanner(msg.slot, msg.name, msg.tm, false);
+  } else if (msg.t === 'bye'){
+    onHostLost();
+  }
+}
+function syncRoster(list){
+  if (!Array.isArray(list)) return;
+  var old = {};
+  for (var i = 0; i < net.players.length; i++) old[net.players[i].slot] = net.players[i];
+  var arr = [];
+  for (i = 0; i < list.length; i++){
+    var q = list[i] || {};
+    var o = old[q.slot] || {};
+    var np = makePlayer(q.slot, q.name, q.ch, q.host);
+    np.x = (o.x == null) ? null : o.x;
+    np.y = (o.y == null) ? null : o.y;
+    np.tx = (o.tx == null) ? null : o.tx;
+    np.ty = (o.ty == null) ? null : o.ty;
+    np.face = o.face || 1; np.floor = o.floor || 1;
+    np.cleared = !!o.cleared; np.tm = o.tm || 0;
+    arr.push(np);
+  }
+  net.players = arr;
+}
+function onHostLost(){
+  if (net.mode !== 'guest') return;
+  var playing = net.started;
+  closePeer();
+  net.mode = ''; net.code = ''; net.mySlot = -1;
+  net.started = false; net.players = []; net.firstClear = null; net.firstSync = false;
+  hideRoomBar();
+  $('lobbyOv').classList.add('hidden');
+  if (playing && (state === 'playing' || state === 'paused' || state === 'cleared')){
+    banner('📴 방 연결이 끊겼어요 — 혼자서 계속 플레이할 수 있어요!', 3800, 'soft');
+  } else {
+    setNetMsg('방 연결이 끊겼어요. 코드를 확인하고 다시 들어와 주세요!', true);
+  }
+}
+function beginRoomGame(t, isGuest){
+  selTower = t || TOWERS_BY_ID[net.towerId] || selTower;
+  [].forEach.call(towersEl.children, function(c){
+    c.classList.toggle('sel', c.getAttribute('data-tower') === selTower.id);
+  });
+  var sb = document.getElementById('startBtn');
+  if (sb) sb.textContent = selTower.em + ' 혼자 하기';
+  $('lobbyOv').classList.add('hidden');
+  platClock = 0;
+  startGame();
+  showRoomBar();
+  renderRoomList();
+  if (isGuest) banner('🎉 방에 들어왔어요! 같이 올라가요~', 2400, 'soft');
+}
+function hostStartRoomGame(){
+  if (net.mode !== 'host' || net.started) return;
+  if (net.players.length < 2) return;
+  net.started = true;
+  net.firstClear = null;
+  net.towerId = selTower.id;
+  net.sendT = 0;
+  broadcast({ t: 'lobby', code: net.code, tower: net.towerId, list: lobbyList(), started: true });
+  broadcast({ t: 'start', tower: net.towerId, first: null });
+  beginRoomGame(selTower, false);
+}
+
+/* ---------------- 위치·클리어 동기화 ---------------- */
+function roomUpdate(dt){
+  if (!net.mode) return;
+  for (var i = 0; i < net.players.length; i++){
+    var p = net.players[i];
+    if (p.slot === net.mySlot) continue;
+    if (p.tx == null || p.ty == null) continue;
+    if (p.x == null){ p.x = p.tx; p.y = p.ty; }
+    else {
+      var k = 1 - Math.exp(-dt * 14);
+      p.x = lerp(p.x, p.tx, k);
+      p.y = lerp(p.y, p.ty, k);
+    }
+  }
+  net.listT += dt;
+  if (net.listT >= 0.35){
+    net.listT = 0;
+    var rl = $('roomList');
+    if (rl && !rl.classList.contains('hidden')) renderRoomList();
+  }
+  if (net.mode === 'guest'){
+    if (state === 'playing' || state === 'cleared'){
+      net.sendT += dt;
+      if (net.sendT >= 0.05){ net.sendT = 0; sendGuestState(); }
+    }
+    return;
+  }
+  if (net.mode === 'host' && net.started){
+    net.sendT += dt;
+    if (net.sendT >= 0.05){
+      net.sendT = 0;
+      var me = findPlayer(0);
+      if (me && (state === 'playing' || state === 'cleared')){
+        me.x = player.x; me.y = player.y; me.tx = player.x; me.ty = player.y;
+        me.face = player.face >= 0 ? 1 : -1;
+        me.floor = curFloor(); me.cleared = (state === 'cleared'); me.tm = elapsed;
+        me.ch = charIdx;
+      }
+      if (guestCount() > 0) broadcast(hostSnapshot());
+    }
+  }
+}
+function sendGuestState(){
+  var me = findPlayer(net.mySlot);
+  if (me){
+    me.x = player.x; me.y = player.y; me.face = player.face >= 0 ? 1 : -1;
+    me.floor = curFloor(); me.cleared = (state === 'cleared'); me.tm = elapsed; me.ch = charIdx;
+  }
+  sendToHost({
+    t: 'p',
+    x: Math.round(player.x * 10) / 10,
+    y: Math.round(player.y * 10) / 10,
+    f: player.face >= 0 ? 1 : -1,
+    fl: curFloor(),
+    c: (state === 'cleared') ? 1 : 0,
+    tm: Math.round(elapsed * 10) / 10,
+    ch: charIdx
+  });
+}
+function hostSnapshot(){
+  var arr = [];
+  for (var i = 0; i < net.players.length; i++){
+    var p = net.players[i];
+    if (p.slot !== net.mySlot && (p.x == null || p.tx == null)){
+      arr.push([p.slot, null, null, 1, p.floor || 1, 0, 0, p.ch]);
+      continue;
+    }
+    arr.push([p.slot,
+      Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10,
+      p.face >= 0 ? 1 : -1, p.floor || 1, p.cleared ? 1 : 0,
+      Math.round((p.tm || 0) * 10) / 10, p.ch]);
+  }
+  return { t: 's', pc: Math.round(platClock * 100) / 100, p: arr };
+}
+function applySnapshot(msg){
+  if (!msg || !msg.p) return;
+  for (var i = 0; i < msg.p.length; i++){
+    var a = msg.p[i];
+    if (!a || a.length < 8) continue;
+    var p = findPlayer(a[0]);
+    if (!p) continue;
+    if (a[1] != null && a[2] != null){
+      p.tx = a[1]; p.ty = a[2];
+      if (p.x == null){ p.x = p.tx; p.y = p.ty; }
+    }
+    p.face = a[3] >= 0 ? 1 : -1;
+    p.floor = a[4] || 1;
+    p.cleared = !!a[5];
+    p.tm = a[6] || 0;
+    p.ch = clamp(parseInt(a[7], 10) || 0, 0, CHARS.length - 1);
+  }
+  if (typeof msg.pc === 'number' && net.mode === 'guest'){
+    var d = msg.pc - platClock;
+    if (!net.firstSync || Math.abs(d) > 3){ platClock = msg.pc; net.firstSync = true; }
+    else platClock += d * 0.06;
+  }
+}
+function onLocalClear(){
+  if (!net.mode || !net.started) return;
+  if (net.mode === 'guest'){ sendToHost({ t: 'win', tm: Math.round(elapsed * 10) / 10 }); }
+  else onPlayerWin(net.mySlot, elapsed);
+}
+function onPlayerWin(slot, tm){
+  if (net.mode !== 'host' || !net.started) return;
+  var p = findPlayer(slot);
+  var name = p ? p.name : '친구';
+  if (p) p.cleared = true;
+  if (!net.firstClear){
+    net.firstClear = { slot: slot, name: name, tm: tm };
+    broadcast({ t: 'first', slot: slot, name: name, tm: tm });
+    showWinBanner(slot, name, tm, true);
+  } else {
+    broadcast({ t: 'done', slot: slot, name: name, tm: tm });
+    showWinBanner(slot, name, tm, false);
+  }
+}
+function showWinBanner(slot, name, tm, isFirst){
+  var mine = (slot === net.mySlot);
+  var text;
+  if (isFirst) text = mine ? ('🥇 내가 1등으로 정상 도착! ' + fmt(tm)) : ('🥇 ' + name + ' 님이 먼저 정상 도착! ' + fmt(tm));
+  else text = mine ? ('🎉 정상에 도착했어요! ' + fmt(tm)) : ('🎉 ' + name + ' 님이 정상에 도착했어요! ' + fmt(tm));
+  banner(text, 4200);
+  if (!mine){ try { if (isFirst) SFX.clear(); else SFX.check(); } catch(e){} }
+}
+
+/* ---------------- 초대 복사 ---------------- */
+var TOWER_URL = 'https://chloehayi19-cloud.github.io/tower/';
+function towerLink(){
+  var u = '';
+  try {
+    if (location && location.protocol && location.protocol.indexOf('http') === 0 && location.host) u = location.origin + location.pathname;
+  } catch(e){}
+  return u || TOWER_URL;
+}
+function copyText(txt, okMsg){
+  function fallback(){
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, txt.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch(e){ ok = false; }
+    banner(ok ? okMsg : '복사가 안 돼요. 코드를 직접 알려 주세요: ' + net.code, 2600, ok ? '' : 'soft');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ banner(okMsg, 2200); }, fallback);
+  } else fallback();
+}
+function copyInvite(){
+  if (!net.code) return;
+  var txt = '🗼 타워 점프 같이 하자! 방 코드: ' + net.code + ' · ' + towerLink();
+  copyText(txt, '📋 초대 문구를 복사했어요! 친구에게 보내 주세요');
+}
+
+/* ---------------- 친구 캐릭터 그리기 ---------------- */
+function drawNameTag(cx, bottomY, text, isMarker){
+  ctx.save();
+  var fs = Math.round(clamp(CSSW * 0.032, 10, 14));
+  ctx.font = '900 ' + fs + 'px -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+  var tw = ctx.measureText(text).width;
+  var pw = tw + 16, ph = fs + 9;
+  var x = cx - pw / 2, y = bottomY - ph;
+  if (x < 4) x = 4;
+  if (x + pw > CSSW - 4) x = CSSW - 4 - pw;
+  if (y < 4) y = 4;
+  ctx.fillStyle = isMarker ? 'rgba(20,26,60,0.74)' : 'rgba(26,32,70,0.72)';
+  rr(ctx, x, y, pw, ph, ph / 2);
+  ctx.fill();
+  if (!isMarker){
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 1.5;
+    rr(ctx, x, y, pw, ph, ph / 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + pw / 2, y + ph / 2 + 0.5);
+  ctx.restore();
+}
+function drawRemotes(){
+  if (!net.mode || !net.players.length) return;
+  for (var i = 0; i < net.players.length; i++){
+    var p = net.players[i];
+    if (p.slot === net.mySlot || p.x == null) continue;
+    var sx = SX(p.x), sy = SY(p.y);
+    if (sx < -90 || sx > CSSW + 90 || sy < -120 || sy > CSSH + 160) continue;
+    var ch = CHARS[p.ch] || CHARS[0];
+    drawCharAt(p.x, p.y, ch, { face: p.face, blinkT: tGlobal + p.slot * 1.3 });
+    drawNameTag(sx, sy - 38 * scale * 1.20 - 4, (p.cleared ? '👑 ' : '') + p.name, false);
+  }
+}
+function drawRemoteMarkers(){
+  if (!net.mode || !net.players.length) return;
+  var up = 0, down = 0;
+  for (var i = 0; i < net.players.length; i++){
+    var p = net.players[i];
+    if (p.slot === net.mySlot || p.x == null) continue;
+    var sx = SX(p.x), sy = SY(p.y);
+    if (sy > -20 && sy < CSSH + 20 && sx > -20 && sx < CSSW + 20) continue;
+    var above = sy <= -20;
+    var ch = CHARS[p.ch] || CHARS[0];
+    var text = (p.cleared ? '👑 ' : '') + ch.em + ' ' + p.name + ' · ' + (p.cleared ? '완주' : ((p.floor || 1) + '층')) + (above ? ' ↑' : ' ↓');
+    var y;
+    if (above){ y = 118 + up * 28 + 24; up++; }
+    else { y = CSSH - 140 - down * 28; down++; }
+    drawNameTag(CSSW / 2, y, text, true);
+  }
+}
+
+/* ---------------- 함께 하기 UI 연결 ---------------- */
+(function initRoomUI(){
+  loadNick();
+  var nick = $('nickInput');
+  if (nick){
+    nick.addEventListener('change', saveNick);
+    nick.addEventListener('blur', saveNick);
+    nick.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); nick.blur(); } });
+  }
+  $('makeRoomBtn').addEventListener('click', function(){ try { tone(560, 840, 0.09, 'triangle', 0.05); } catch(e){} doCreateRoom(); });
+  $('joinRoomBtn').addEventListener('click', function(){
+    var row = $('joinRow');
+    if (row.classList.contains('hidden')){
+      row.classList.remove('hidden');
+      setNetMsg('친구에게 받은 4자리 코드를 넣고 [입장!]을 눌러요', false);
+      try { $('codeInput').focus(); } catch(e){}
+    } else {
+      doJoinRoom();
+    }
+  });
+  var ci = $('codeInput');
+  ci.addEventListener('input', function(){ this.value = String(this.value || '').replace(/\D/g, '').slice(0, 4); });
+  ci.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); doJoinRoom(); } });
+  $('joinGoBtn').addEventListener('click', function(){ try { tone(620, 900, 0.08, 'triangle', 0.05); } catch(e){} doJoinRoom(); });
+  $('lobbyCopyBtn').addEventListener('click', copyInvite);
+  $('lobbyStartBtn').addEventListener('click', function(){ hostStartRoomGame(); });
+  $('lobbyLeaveBtn').addEventListener('click', function(){ leaveRoom(false); });
+  $('roomCopyBtn').addEventListener('click', copyInvite);
+  $('roomCountBtn').addEventListener('click', function(){
+    var rl = $('roomList');
+    rl.classList.toggle('hidden');
+    if (!rl.classList.contains('hidden')) renderRoomList();
+  });
+  $('roomLeaveBtn').addEventListener('click', function(){
+    if (net.mode) leaveRoom(false);
+    toMenu();
+  });
+  $('pauseLeaveBtn').addEventListener('click', function(){
+    if (net.mode) leaveRoom(false);
+    toMenu();
+  });
+})();
 
 /* =====================================================================
    13. 검증용 디버그 훅  ( ?debug=1 )
@@ -2658,6 +3613,16 @@ document.addEventListener('visibilitychange', function(){
       records = {}; saveRecords(); buildTowerCards(); return true;
     },
     errors: function(){ return window.__errors.slice(); },
+    net: function(){
+      return {
+        mode: net.mode, code: net.code, mySlot: net.mySlot, started: net.started, tower: net.towerId,
+        connected: !!(net.peer && net.peer.open),
+        players: net.players.map(function(p){
+          return { slot: p.slot, name: p.name, ch: p.ch, host: !!p.isHost, x: p.x, y: p.y, floor: p.floor || 1, cleared: !!p.cleared, tm: p.tm || 0 };
+        }),
+        firstClear: net.firstClear
+      };
+    },
     goal: function(){ return { x: goal.x, y: goal.y }; }
   };
 })();
