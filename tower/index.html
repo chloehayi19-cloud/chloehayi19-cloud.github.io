@@ -325,6 +325,19 @@
   #roomBanner.soft{background:linear-gradient(90deg,#cfe8ff,#a8c8ff,#d7c6ff);color:#1c2a5e;}
   #roomBanner.hidden{display:none;}
   @keyframes bannerPop{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+
+  /* ---------- 같이 하기 (원클릭 자동 입장) ---------- */
+  .quickBtn{
+    -webkit-appearance:none;appearance:none;border:none;cursor:pointer;font-family:inherit;color:#fff;
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    padding:clamp(10px,2.4vh,14px) clamp(22px,8vw,44px);border-radius:24px;
+    background:linear-gradient(180deg,#9be7ff,#5ab8ff 45%,#8b6bff 100%);
+    box-shadow:0 6px 0 #4a3fb0,0 12px 26px rgba(40,20,130,.35),inset 0 2px 0 rgba(255,255,255,.5);
+    transition:transform .1s, box-shadow .1s;
+  }
+  .quickBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #4a3fb0,0 6px 12px rgba(40,20,130,.3);}
+  .quickBtn .qBig{font-size:clamp(19px,5.6vw,26px);font-weight:900;letter-spacing:-.6px;text-shadow:0 2px 4px rgba(30,20,110,.45);}
+  .quickBtn .qSub{font-size:clamp(10px,2.9vw,12px);font-weight:900;color:#fff6b0;text-shadow:0 1px 3px rgba(30,20,110,.45);}
   @media (orientation:landscape) and (max-height:540px){
     #menu{gap:6px;}
     #towers{grid-template-columns:repeat(4,1fr);width:min(100%,700px);gap:5px;}
@@ -341,6 +354,9 @@
     .chars .charCard{padding:3px 9px;border-width:2px;}
     .charCard .em{font-size:22px;}
     .bigBtn{padding:9px 34px;font-size:18px;}
+    .quickBtn{padding:6px 20px;border-radius:16px;}
+    .quickBtn .qBig{font-size:16px;}
+    .quickBtn .qSub{font-size:9px;}
     .together{gap:3px;}
     .nickInput{height:28px;font-size:11px;}
     .togBtn{padding:6px 16px;font-size:12px;}
@@ -384,6 +400,7 @@
 
 <div id="menu" class="overlay">
   <div class="logo"><span><em class="em">🗼</em><b class="t1">타워 점프</b></span><span class="sub2">7개 타워 · 꼭대기를 향해!</span></div>
+  <button class="quickBtn" id="quickPlayBtn"><span class="qBig">🎉 같이 하기</span><span class="qSub">클릭 한 번! 코드 없이 친구와 바로 만나기</span></button>
   <div class="pickLbl">타워를 골라요 <span class="cnt">7개</span></div>
   <div id="towers"></div>
   <div class="pickLbl">함께 갈 친구</div>
@@ -2845,6 +2862,55 @@ function broadcastLobby(){
   renderLobbyList();
 }
 
+/* ---------------- 같이 하기: 버튼 한 번으로 자동 입장 (공용 방) ---------------- */
+var OPEN_ROOM_CODE = '0000';
+function quickPlay(){
+  if (net.mode) leaveRoom(true);
+  net.myName = myNick(); saveNick();
+  setNetMsg('같이 하기 방에 들어가는 중…');
+  ensurePeer(function(ok){
+    if (!ok){
+      setNetMsg('온라인 연결을 불러오지 못했어요. 인터넷을 확인하거나 혼자 하기로 플레이해 주세요!', true);
+      return;
+    }
+    quickHostOrJoin(OPEN_ROOM_CODE, 0);
+  });
+}
+function quickHostOrJoin(code, attempt){
+  net.mode = 'host'; net.code = code; net.mySlot = 0;
+  net.started = true; net.conns = {}; net.conn = null;
+  net.towerId = selTower.id; net.firstClear = null; net.firstSync = false;
+  net.players = [makePlayer(0, net.myName, charIdx, true)];
+  net.players[0].x = player.x; net.players[0].y = player.y;
+  net.players[0].tx = player.x; net.players[0].ty = player.y;
+  var peer;
+  try { peer = new Peer(PEER_ID_PREFIX + code, { config: PEER_ICE, debug: 0 }); }
+  catch(e){ setNetMsg('연결을 시작하지 못했어요. 다시 해 보세요!', true); net.mode = ''; net.code = ''; return; }
+  net.peer = peer;
+  peer.on('open', function(){
+    if (net.peer !== peer) return;
+    beginRoomGame(selTower, false);
+    banner('🌈 같이 하기 방! 친구도 [같이 하기]를 누르면 바로 만나요', 3600);
+    try { tone(660, 990, 0.12, 'triangle', 0.05); } catch(e){}
+  });
+  peer.on('connection', function(conn){ acceptGuest(conn, peer); });
+  peer.on('error', function(err){
+    if (net.peer !== peer) return;
+    var t = err && err.type;
+    if (t === 'unavailable-id'){
+      /* 이미 친구가 방을 열어 뒀어요 → 게스트로 바로 입장 */
+      try { peer.destroy(); } catch(e){}
+      net.peer = null; net.mode = ''; net.code = ''; net.started = false; net.players = [];
+      setNetMsg('친구가 연 방에 들어가는 중…');
+      guestJoin(code);
+      return;
+    }
+    if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed'){
+      hostLostConn();
+    }
+  });
+}
+
 /* ---------------- 로비 UI ---------------- */
 function openLobby(){
   elMenu.classList.add('hidden');
@@ -3328,6 +3394,7 @@ function drawRemoteMarkers(){
   ci.addEventListener('input', function(){ this.value = String(this.value || '').replace(/\D/g, '').slice(0, 4); });
   ci.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); doJoinRoom(); } });
   $('joinGoBtn').addEventListener('click', function(){ try { tone(620, 900, 0.08, 'triangle', 0.05); } catch(e){} doJoinRoom(); });
+  $('quickPlayBtn').addEventListener('click', function(){ try { tone(620, 980, 0.1, 'triangle', 0.05); } catch(e){} quickPlay(); });
   $('lobbyCopyBtn').addEventListener('click', copyInvite);
   $('lobbyStartBtn').addEventListener('click', function(){ hostStartRoomGame(); });
   $('lobbyLeaveBtn').addEventListener('click', function(){ leaveRoom(false); });
