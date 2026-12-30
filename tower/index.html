@@ -2607,8 +2607,9 @@ var PEER_ID_PREFIX = 'tj5-yuna-';
 var MAX_ROOM = 6;
 var PEER_ICE = {
   iceServers: [
-    { urls: ['stun:stun.l.google.com:19302'] },
-    { urls: ['stun:stun1.l.google.com:19302'] }
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }
   ]
 };
 var net = {
@@ -3008,7 +3009,7 @@ function leaveRoom(silent){
 function doJoinRoom(){
   var inp = $('codeInput');
   var code = String(inp ? inp.value : '').replace(/\D/g, '');
-  if (code.length !== 4 || code === '0000'){
+  if (code.length !== 4){
     setNetMsg('4자리 방 코드를 네 자리 모두 입력해 주세요!', true);
     try { if (inp) inp.focus(); } catch(e){}
     return;
